@@ -2,7 +2,7 @@
 
 Randomizador para **Boundless Black 2 v1.0.1**. Genera una ROM con tu semilla y tus ajustes desde el navegador.
 
-[Descargar el randomizador 1.6.2](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.6.2/randomizador-1.6.2.zip) · [Ver publicaciones](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases)
+[Descargar el randomizador 1.6.2](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.6.2/randomizador-1.6.2.zip) · [Ver publicaciones](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases) · [Historial de cambios](CHANGELOG.md)
 
 ## Empezar una partida
 
