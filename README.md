@@ -23,8 +23,8 @@ Si ya tienes una partida y quieres actualizarla, abre `actualizar.html` y sigue 
    git clone https://github.com/GalexY3/Boundless-Black-Global-Randomizer.git
    ```
 
-3. Crea una rama para tu cambio. Edita el HTML, ábrelo directamente en el navegador y prueba el resultado con una copia de tu ROM. Puedes guardar las ROM y partidas de prueba en una carpeta `local/` dentro del repo, que Git ignora.
-4. Sube la rama con tu cuenta de GitHub y abre un pull request contra `main`.
+3. Consulta el [tablón de tareas](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/1) y asígnate la issue antes de crear tu rama. Edita el HTML, ábrelo en el navegador y prueba con una copia de tu ROM. Git ignora la carpeta `local/`, donde puedes guardar tus archivos de prueba.
+4. Sube la rama con tu cuenta de GitHub y abre un pull request contra `main`. Escribe `Closes #N` en la descripción con el número de la issue.
 
 | Archivo | Para qué sirve |
 | --- | --- |
