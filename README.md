@@ -26,7 +26,7 @@ El modo dinámico decide **cuándo** se sortea. El modo por ejemplar decide **qu
 
 ## Desarrollo sobre la base 1.0.1
 
-La rama [base-1.0.1](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/tree/base-1.0.1) parte de la versión oficial que utiliza la publicación actual. Para esa rama están pendientes el [modo configurable por ejemplar](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/15) y la [incorporación de correcciones oficiales seleccionadas](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/16).
+La rama [base-1.0.1](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/tree/base-1.0.1) parte de la versión oficial que utiliza la publicación actual. Para esa rama están pendientes el [sorteo configurable de movimientos por nivel por ejemplar](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/15) y la [incorporación de correcciones oficiales seleccionadas](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/16). Las habilidades y la compatibilidad de MT seguirán compartiéndose por especie o forma cuando se activen sus respectivos sorteos. Así, la Pokédex puede mostrar las habilidades normales y la oculta de cada ficha.
 
 ## Colaborar desde Codex
 
