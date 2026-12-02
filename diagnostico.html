@@ -1,0 +1,51 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diagnóstico de Boundless Black 2</title>
+<style>html{color-scheme:dark;font:18px/1.5 system-ui;background:#111718;color:#eef5ef}main{max-width:700px;margin:8vh auto;padding:20px}button,a{background:#a4ebc0;color:#14251b;padding:10px 16px;display:inline-block;border-radius:6px;font:inherit;border:0;text-decoration:none}input{font:inherit;width:100%}progress{width:100%}small{color:#bbcac3}[hidden]{display:none}</style><main><h1>Diagnóstico ampliado</h1><p>Selecciona tu ROM original de Boundless Black 2 v1.0 o v1.0.1. Obtendrás un archivo comprimido con las tablas y los módulos necesarios para comprobar los cambios de iniciales, objetos y tiendas.</p><input type="file" id="file" accept=".nds"><p role="status" id="msg"></p><progress id="bar" max="100" value="0" hidden></progress><p><a id="download" hidden>Guardar diagnóstico ampliado</a></p><small>El archivo se prepara en tu dispositivo. Tú eliges si lo adjuntas en el chat.</small></main><script>
+const WINDOWS101=[[8388608,3698861575],[8388608,4266383466],[8388608,3224584897],[8388608,2109446958],[8388608,3992160333],[8388608,1715430969],[8388608,1056851924],[8388608,3653421872],[8388608,2791859471],[8388608,190811722],[8388608,3748523462],[8388608,2842365271],[8388608,2750427336],[8388608,1803453557],[8388608,3039818294],[8388608,1378988505],[8388608,2272415450],[8388608,4271527661],[8388608,2192467926],[8388608,3022099069],[8388608,2572225460],[8388608,3568000802],[8388608,2346741419],[8388608,194315252],[8388608,1954321339],[8388608,3627148159],[8388608,3870202209],[8388608,449103438],[8388608,3525290336],[8388608,2185555355],[8388608,1166090387],[8388608,651360011],[8388608,2899289343],[8388608,312980271],[8388608,1842238393],[8388608,822278021],[8388608,2394937300],[8388608,3059282652],[8388608,1993483004],[8388608,216395337],[8388608,1639684748],[8388608,1998722956],[8388608,3634060000],[8388608,2964674399],[8388608,2901762374],[8388608,2386119629],[8388608,3936787276],[8388608,3693896143],[8388608,1065259822],[8388608,3107666775],[8388608,3051609753],[8388608,2350072865],[8388608,3146753942],[8388608,660360287],[8388608,1413717292],[8388608,4088191173],[8388608,111336819],[8388608,2749612325],[8388608,295888783],[8388608,1212643562],[8388608,1212643562],[8388608,1212643562],[8388608,1212643562],[8388608,1212643562]];
+const WINDOWS=[[8388608,102180502],[8388608,4266383466],[8388608,3224584897],[8388608,2109446958],[8388608,3992160333],[8388608,1715430969],[8388608,1056851924],[8388608,3653421872],[8388608,2791859471],[8388608,190811722],[8388608,3748523462],[8388608,2842365271],[8388608,2750427336],[8388608,1803453557],[8388608,3039818294],[8388608,1378988505],[8388608,2272415450],[8388608,4271527661],[8388608,2192467926],[8388608,3022099069],[8388608,2572225460],[8388608,3568000802],[8388608,2346741419],[8388608,194315252],[8388608,1954321339],[8388608,3627148159],[8388608,3870202209],[8388608,449103438],[8388608,3525290336],[8388608,2185555355],[8388608,1166090387],[8388608,1333203395],[8388608,2899289343],[8388608,312980271],[8388608,1842238393],[8388608,822278021],[8388608,2394937300],[8388608,3059282652],[8388608,1993483004],[8388608,216395337],[8388608,1639684748],[8388608,1998722956],[8388608,3634060000],[8388608,2964674399],[8388608,2901762374],[8388608,2386119629],[8388608,3936787276],[8388608,3693896143],[8388608,1065259822],[8388608,3107666775],[8388608,3051609753],[8388608,2350072865],[8388608,3146753942],[8388608,660360287],[8388608,1413717292],[8388608,4088191173],[8388608,111336819],[8388608,2749612325],[8388608,295888783],[8388608,1212643562],[8388608,1212643562],[8388608,1212643562],[8388608,1212643562],[8388608,1212643562]];
+function insist(ok,msg){if(!ok)throw Error(msg);}
+function adler(bytes){
+  let a=1,b=0;
+  for(let p=0;p<bytes.length;){
+    const end=Math.min(p+5552,bytes.length);
+    while(p<end){a+=bytes[p++];b+=a;}
+    a%=65521;b%=65521;
+  }
+  return b*65536+a;
+}
+async function verify(file,progress){
+  let matches=[["1.0",WINDOWS],["1.0.1",WINDOWS101]];
+  const size=WINDOWS.reduce((n,[s])=>n+s,0);
+  insist(file.size===size,"Se esperaba una ROM .nds de Boundless Black 2 de 512 MiB. Extrae el archivo si está comprimido.");
+  let p=0;
+  for(const [i,[length]] of WINDOWS.entries()){
+    const bytes=new Uint8Array(await file.slice(p,p+length).arrayBuffer()),sum=adler(bytes);
+    matches=matches.filter(([,blocks])=>blocks[i][0]===bytes.length && blocks[i][1]===sum);
+    insist(matches.length,"Esta ROM no coincide con los parches oficiales 1.0 ni 1.0.1 (bloque "+(i+1)+"). Selecciona la copia recién parcheada.");
+    p+=length;progress(Math.round(100*p/size));
+  }
+  return matches[0][0];
+}
+
+const el=id=>document.getElementById(id),u32=(a,p)=>new DataView(a.buffer,a.byteOffset,a.byteLength).getUint32(p,true);
+let current=0,oldURL=null;
+el("file").onchange=async()=>{
+ const f=el("file").files[0],ticket=++current;
+ el("download").hidden=true;if(oldURL)URL.revokeObjectURL(oldURL);if(!f)return;
+ try{
+  el("msg").textContent="Verificando la ROM…";el("bar").hidden=false;
+  const romVersion=await verify(f,n=>{insist(ticket===current,"Selección sustituida.");el("bar").value=n;});
+  const bytes=async(lo,hi)=>new Uint8Array(await f.slice(lo,hi).arrayBuffer());
+  const h=await bytes(0,512),fatBase=u32(h,0x48),fat=await bytes(fatBase,fatBase+u32(h,0x4c)),lo9=u32(h,0x50),y9=await bytes(lo9,lo9+u32(h,0x54));
+  const chunks=[],files=[];
+  function add(key,lo,hi){insist(lo>=0&&hi>lo&&hi<=f.size,"Límites inesperados en "+key);files.push({key,lo,length:hi-lo});chunks.push(f.slice(lo,hi));}
+  function addNamed(key,n){const at=0x3648d0+(n-127)*8-fatBase;insist(at>=0&&at+8<=fat.length,"FAT inesperada");add(key,u32(fat,at),u32(fat,at+4));}
+  add("header",0,4096);add("fat",fatBase,fatBase+fat.length);add("fnt",u32(h,0x40),u32(h,0x40)+u32(h,0x44));add("arm9",u32(h,0x20),u32(h,0x20)+u32(h,0x2c));add("y9",lo9,lo9+y9.length);
+  const needOv=new Set([12,21,24,32,36,53,144,162,166,167,168,284,294,316]);
+  for(let p=0;p+32<=y9.length;p+=32){const id=u32(y9,p),at=u32(y9,p+24)*8;if(needOv.has(id)||id>=335){const lo=u32(fat,at),hi=u32(fat,at+4);if(hi>lo&&hi-lo<8*1024*1024)add("ov"+id,lo,hi);}}
+  for(const [key,n] of Object.entries({text:2,story:3,stats:16,moves:18,evolutions:19,items:24,scripts:56,info:91,parties:92,wild:127,trades:163,starterGraphics:202,shops:282,shopCounts:283}))addNamed(key,n);
+  const file=new Blob([JSON.stringify({format:"BB2-DIAG",version:2,romVersion,files})+"\n",...chunks]);el("msg").textContent="Comprimiendo los datos…";
+  const compressed=typeof CompressionStream!=="undefined",data=compressed?await new Response(file.stream().pipeThrough(new CompressionStream("gzip"))).blob():file;
+  if(ticket!==current)return;oldURL=URL.createObjectURL(data);const a=el("download");a.href=oldURL;a.download="Boundless-diagnostico.bb2"+(compressed?".gz":"");a.hidden=false;el("msg").textContent="Listo. Pulsa el botón y adjunta el archivo en el chat ("+(data.size/1048576).toFixed(1)+" MiB).";
+ }catch(e){if(ticket===current)el("msg").textContent=e.message;}finally{if(ticket===current)el("bar").hidden=true;}
+};
+</script></html>

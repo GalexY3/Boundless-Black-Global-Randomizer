@@ -1,0 +1,180 @@
+Boundless Black 2 · Randomizador 1.6.2
+
+En el modo Nuzlocke, la Poké Ball junto a la barra del Pokémon salvaje se pone verde si cuenta como captura válida y dorada si es un shiny que puedes capturar. La marca roja original sigue indicando una especie que consta como capturada en la Pokédex.
+
+En las zonas con encuentros, la Poké Ball de la esquina superior derecha de la pantalla táctil indica si te queda una captura normal o de rescate (verde) o si la zona está gastada (gris). Funciona con el C-Gear encendido y apagado. El radar del Holomisor sigue mostrando los detalles.
+
+Para aplicar los indicadores a una partida empezada, abre actualizar.html y usa el guardado normal (.sav) con Continuar.
+
+VERSIÓN 1.6.1
+
+Si aleatorizas entrenadores, los puestos que podían megaevolucionar sortean otra línea con megaevolución y llevan la megapiedra correspondiente. El reparto por medallas, los filtros de especies y la adaptación de movimientos siguen aplicándose. Si las reglas solo dejan a la especie original, se conserva su megaevolución.
+
+Para empezar de cero, abre Randomizador-Boundless.html y selecciona tu ROM original de Boundless Black 2 v1.0.1. Comparte este ZIP y, si queréis usar la misma semilla y ajustes, exporta también los ajustes del randomizador.
+
+Para añadir la regla a una ROM con entrenadores que se sortean al entrar en combate, abre actualizar.html y conserva los ajustes de entrenadores. Usa el guardado normal (.sav) y selecciona Continuar. Las ROM antiguas con equipos ya sorteados de forma fija necesitan los equipos originales para recuperar los puestos de megaevolución.
+
+VERSIÓN 1.6.0
+
+Para las nuevas ROM generadas en la 1.6.0, la semilla fija los tres iniciales de Bel y su orden. Para compartirlos, usa la misma ROM de origen e importa el mismo archivo de ajustes antes de generar. El informe de la ROM muestra los tres iniciales. El actualizador conserva los iniciales y el comportamiento de las partidas anteriores.
+
+VERSIÓN 1.5.9
+
+El Radar Nuzlocke aparece en la pantalla superior del Holomisor al abrir Mochila > Objetos clave > Xtransceiver > Usar. Lee el registro de la partida y muestra el estado de captura del lugar, las capturas extra que quedan tras un wipe o si aún está pendiente el tutorial de Bel.
+
+Para añadirlo a una partida en curso, usa actualizar.html con tu ROM randomizada. Desde el título, elige Continuar para cargar el guardado normal (.sav). El radar se instala cuando esa ROM tiene activado el Nuzlocke.
+
+VERSIÓN 1.5.8
+
+
+Se corrige un bloqueo al abrir la ficha de un Pokémon para reemplazar un ataque, incluido el Move Relearner del equipo. Si ya tienes una partida, abre actualizar.html con tu ROM randomizada y continúa desde el guardado normal (.sav). Para una partida nueva, genera la ROM en Randomizador-Boundless.html.
+
+Para aplicar solo la corrección, conserva los ajustes actuales de entrenadores y desmarca las dos casillas de regalos y MT. Usa la ROM que ya estabas jugando.
+
+VERSIÓN 1.5.7
+
+En combate, abre Lucha y señala un ataque con la cruceta. Mantén Y para ver qué hace, su tipo, su potencia base y su precisión base. «Sin tirada» indica que el juego omite la comprobación de precisión. Suelta Y para volver a los cuatro ataques sin gastar el turno. Mantén R para mostrar los tipos actuales de los Pokémon en sus barras de PS. Suelta R para volver a ver sus nombres.
+
+Pueden cambiar regalos como el Mineral Evolutivo o el Casco Dentado. Cada personaje mantiene la cantidad y las condiciones de entrega. Se conservan los objetos clave, los regalos de historia, las MO y las diez Poké Balls de Bel. El actualizador permite activar el sorteo de regalos pendientes en una partida en curso.
+
+VERSIÓN 1.5.6
+La Criapokémon reconoce las medallas que ya has ganado. Con un hueco libre en el equipo, habla con ella para recoger un huevo pendiente. Si te quedan varios, vuelve a hablarle por cada huevo. Se mantienen las especies sorteadas para tu ROM y la pérdida de un premio por wipe. Para continuar tu partida, usa actualizar.html con la ROM randomizada actual y el guardado normal del juego.
+
+VERSIÓN 1.5.5
+Guillotina, Perforador, Fisura y Frío Polar están vetados para todos los Pokémon, incluidos los que ya están en tu partida. Se sustituyen por Cuchillada, Cornada, Terratemblor y Viento Hielo, respectivamente. Metrónomo también los excluye. El veto se aplica automáticamente al generar o actualizar una ROM.
+
+VERSIÓN 1.5.4
+En la ficha INFO de un Pokémon capturado, pulsa L para leer la primera habilidad, R para la segunda o L y R a la vez para la oculta. START recupera la lista y SELECT muestra el texto de la Pokédex.
+El Pokévial aparece en Objetos clave. La descripción indica las cargas disponibles y la capacidad. Se recarga al curar el equipo en un Centro Pokémon. El vial vacío permanece en la mochila.
+La opción de sortear objetos del mapa incluye MT. Se conservan las diez Poké Balls de Bel, los objetos clave y las MO. Para añadir las MT a una ROM que ya hayas generado, usa actualizar.html.
+
+VERSIÓN 1.5.3
+Puedes sustituir movimientos MO como Vuelo o Buceo cuando aprendas otro ataque. Al curar el equipo en un Centro Pokémon recibes cargas de Pokévial en el bolsillo de medicinas. Empiezas con una carga y ganas capacidad para otra por medalla, hasta nueve. Cada uso recupera los PS, los PP y el estado de todos los Pokémon en pie.
+Para ver qué hace una habilidad de un Pokémon capturado, mantén L al abrir su ficha para la primera, R para la segunda o L y R a la vez para la oculta. SELECT muestra el texto original de la especie.
+
+VERSIÓN 1.5.2
+Bel abre el maletín y te enseña tres Pokémon. Puedes mirar las tres Poké Balls antes de elegir. En cada partida nueva se sortean de nuevo. Si tu ROM mostraba la lista de nombres, abre actualizar.html y selecciona tu ROM actual. Para ver la escena, entra desde un guardado anterior a la elección.
+
+VERSIÓN 1.5.1
+Si tu ROM 1.5.0 muestra dos pantallas blancas antes del título, abre reparar.html y selecciona esa misma .nds. Descarga la copia corregida y ábrela desde Archivo → Abrir ROM en melonDS. El archivo .ml1 guardado en blanco vuelve al momento del bloqueo. Para retomar una partida usa el .sav y elige Continuar en el título.
+
+VERSIÓN 1.5.0
+Bianca muestra tres nombres. Puedes ver cada Pokémon y volver a la lista antes de elegir. En una partida nueva se hace otro sorteo. A partir del nivel 50, los encuentros, los rivales y los regalos aparecen en su evolución final. Tus Pokémon evolucionan por sus propios métodos. Los intercambios simples pasan a nivel 37. Si la evolución exigía llevar un objeto al intercambiar, basta con subir un nivel llevándolo.
+
+Al subir un nivel con el objeto se mantiene la rama elegida. Onix con Revestimiento Metálico pasa a Steelix. El Cordón Unión también sigue funcionando. Los métodos que pedían conocer un movimiento o llevar otra especie en el equipo pasan a nivel 35. Los de 1.000 pasos pasan a nivel 30, y Sliggoo evoluciona al 50 incluso sin lluvia. Para Sylveon puedes usar una Piedra Día. Los métodos habituales por nivel, piedras o amistad se conservan salvo estas sustituciones.
+
+VERSIÓN 1.4.8
+Las 17 tablas de Arceus pueden salir al sortear objetos. Cualquier Pokémon puede llevar una para potenciar los movimientos de su tipo. Los demás objetos propios de legendarios y singulares siguen fuera del sorteo. El actualizador conserva el reparto de objetos de tu partida.
+
+VERSIÓN 1.4.7
+La Banda Focus vuelve a su portador al terminar el combate. Una gema se gasta si potencia un ataque. El sorteo excluye los objetos propios de legendarios y singulares. Se retiran los objetos de entrenamiento de EV, incluidas las seis bayas que los reducen.
+La actualización conserva la mochila de la partida.
+La Poké Ball básica se vende en el mostrador normal de los Centros Pokémon. El segundo vendedor conserva los demás artículos de su localidad, los Caramelos Raros y los objetos de habilidad.
+
+VERSIÓN 1.4.5
+El actualizador comprueba un bloque libre y copia allí los inventarios ampliados de los Centros Pokémon. Puedes usar la misma ROM que dio el aviso sobre el espacio contiguo a las tiendas.
+
+VERSIÓN 1.4.4
+Todos los mostradores especiales de los Centros venden Caramelo Raro por 1 ₽, Cápsula y Parche Habilidad por 15.000 ₽ cada uno, además de su selección local. La opción de Balls baratas fija un precio de compra de 1 ₽ para las 26 clases cuando se venden por dinero. Un wipe total se confirma al curar el equipo cuando todos tus Pokémon del equipo y del PC están retirados. Recuperas uno y puedes capturar cinco Pokémon normales en cualquier ruta, incluso en la misma. Solo cuentan las capturas que consigues. Los shiny conservan su excepción. Tras la quinta vuelven los límites normales, incluidas las rutas usadas durante la recuperación. Cada wipe te hace perder el siguiente huevo de medalla pendiente de la Criapokémon, aunque todavía no hayas ganado esa medalla. Un nuevo wipe vuelve a dejar el contador en cinco.
+
+VERSIÓN 1.4.3
+El perfil Vuestra partida sortea los equipos rivales en cada combate según las medallas. El modo por medallas de los salvajes se elige por separado en Encuentros salvajes. Los objetos equipados de los rivales también se pueden sortear y las casillas vacías quedan vacías. Para una partida en curso, abre actualizar.html.
+
+VERSIÓN 1.4.2
+Ciudad Engobe, segundo mostrador: Caramelo Raro 1 ₽, Cápsula Habilidad 15.000 ₽, Parche Habilidad 15.000 ₽. La Poké Ball básica se vende en el mostrador normal. El Caramelo Raro queda sin valor de reventa.
+Las bajas permanentes y el límite de capturas por lugar empiezan al terminar la explicación de Bell en la Ruta 19. Puedes perder el primer combate contra tu rival y curar al inicial. La demostración de Bell deja libre la captura de la Ruta 19. Si ya capturaste un Shinx, puedes huir de Shinx, Luxio o Luxray y seguir buscando en esa ruta. Si decides atrapar al repetido, gastas la captura normal. Un shiny se puede capturar incluso en una ruta gastada. Si aparece solo, conserva tu oportunidad normal. Huir de una especie nueva o debilitarla gasta la oportunidad. Los Pokémon de tu equipo que caen en combate quedan a 0 PS. El juego usa la grabación de Chatot para recordar las rutas. Si todo el equipo y las 40 cajas del PC se han quedado sin combatientes, al curar el equipo se recupera el primer Pokémon retirado del equipo. Colócalo primero para elegirlo. Si solo hay candidatos en el PC, se recupera el primero por orden de caja. Los huevos no cuentan.
+
+Versión 1.4.1. Abrir actualizar.html para corregir la pantalla negra al pulsar SELECT en una partida existente. Si no hay hábitats disponibles, la Pokédex vuelve a la lista de especies. Si activaste el Nuzlocke, las reglas empiezan después de la explicación de Bell en la Ruta 19. Un inicial único marcado antes del tutorial vuelve a estar disponible al consultar el equipo. En melonDS, iniciar la ROM y elegir Continuar para cargar el .sav.
+
+BOUNDLESS BLACK 2 v1.0 y v1.0.1 — RANDOMIZADOR 1.4.1
+
+INICIO
+Extrae el ZIP y abre Randomizador-Boundless.html. Selecciona la ROM original del
+hack v1.0 o v1.0.1. El perfil «Vuestra partida» activa las opciones que pidió el grupo.
+Cada casilla puede ajustarse antes de pulsar «Generar ROM». Descarga la copia
+.nds y empieza una partida nueva. El juego aleatorizado mantiene su idioma.
+
+MISMA PARTIDA PARA TODOS
+Comparte el JSON de «Guardar ajustes». Con la misma ROM de entrada y esta
+versión de la herramienta producirá los mismos cambios. El TSV de spoilers es
+opcional. Los JSON de la versión 1.0 se pueden importar como punto de partida
+para una semilla de 1.2. También se admiten ajustes de 1.1. Las estadísticas base mantienen sus valores originales.
+
+CÓMO SE SORTEAN LOS POKÉMON SALVAJES
+«Mismo sustituto dentro de cada zona»: si Patrat cambia a Shinx en la Ruta 19,
+cada Patrat de esa zona será Shinx. En la Ruta 20 podría tocar Bidoof.
+«Mismo sustituto en todo el mapa»: si Patrat cambia a Shinx, pasa a ser Shinx
+en todos los lugares del juego donde aparecía salvaje.
+«Una especie puede tener varios sustitutos en la misma zona»: si Patrat ocupaba dos huecos de la misma lista,
+cada hueco puede recibir un sustituto distinto y conserva su probabilidad.
+Los tres modos anteriores fijan el sorteo al generar la ROM. Una zona es una lista
+de encuentros del juego; dos plantas de la misma cueva pueden usar listas
+distintas. El Nuzlocke cuenta las capturas por el nombre del lugar.
+
+INICIALES Y ESPECIES
+El sorteo de Bianca usa la tabla real de evoluciones de Boundless. Selecciona
+tres especies base distintas que pueden evolucionar dos veces. Se modifican
+la entrega, los nombres, los tipos y los gritos de selección. Las ilustraciones
+se extraen de la propia ROM. Los equipos del rival siguen las opciones de
+entrenadores. Los combates fijos conservan sus niveles y los actores del mapa.
+
+Los intercambios cambian la especie que ofrece el personaje y conservan sus
+peticiones. El informe incluye los encuentros fijos y las ofertas editadas.
+Los encuentros con lógica especial en huecos, Ultra Warp y los dos Kyurem
+fusionados de la historia conservan su comportamiento propio.
+
+HABILIDADES, APRENDIZAJE Y MT
+Los filtros de ZX para habilidades negativas y poco útiles son independientes del filtro de habilidades demasiado fuertes. También pueden limpiar habilidades originales sin sortear las demás. Las listas completas aparecen en la web y en el HTML sin conexión.
+Puedes sortear las habilidades normales y ocultas y aplicar por separado el
+filtro de Superguarda, Potencia, Energía Pura, Amor Filial, Veleta, Trampa Arena
+y Sombratrampa. Se respetan las habilidades que intervienen en transformaciones
+especiales. Se incluyen los registros adicionales de Mega y Gigamax.
+Los ataques por nivel se pueden sustituir por otros ataques que existen en
+Boundless, con o sin preferencia por el tipo. La mezcla de orden de la versión
+anterior sigue disponible. Los niveles y el número de movimientos se conservan.
+Las 119 MT entran en el sorteo de compatibilidad, manteniendo las siete MO.
+Las tiendas de dinero y el mostrador de MT por Puntos de Batalla usan el mismo
+sorteo. Los precios en PB de cada puesto se conservan.
+
+OBJETOS Y ECONOMÍA
+El sorteo cambia objetos visibles, objetos ocultos y entregas de personajes. Siempre conserva las diez Poké Balls que Bianca entrega al principio. Los objetos clave y las
+MO se conservan. El filtro de curativos incluye pociones, antídotos, remedios
+de estado y restauradores de PS y PP, y mantiene las bayas. Los puestos que
+solo ofrecían objetos retirados pasan a vender Poké Balls, Repelentes y Cuerdas Huida. El filtro de
+cartas y megapiedras las excluye del sorteo. Los vendedores especializados de
+megapiedras pueden conservar su mercancía fija.
+La opción de Poké Balls a 1 ₽ afecta a la compra en tiendas que usan dinero.
+Desactiva la reventa de esas Balls. Los premios, máquinas expendedoras y
+servicios con guiones propios pueden tener reglas diferentes de un Poké Mart.
+
+NUZLOCKE Y EV
+Activa «Modo Nuzlocke» antes de generar la ROM y usa una partida nueva. La ROM
+permite las siguientes excepciones. Si ya capturaste un Shinx, puedes huir de Shinx, Luxio o Luxray y seguir buscando en esa ruta. Si decides atrapar al repetido, gastas la captura normal. Un shiny se puede capturar incluso en una ruta gastada. Si aparece solo, conserva tu oportunidad normal. Huir de una especie nueva o debilitarla gasta la oportunidad. Los Pokémon de tu equipo que caen en combate quedan a 0 PS. El juego usa la grabación de Chatot para recordar las rutas.
+El perfil del grupo usa 1/1.024 por tirada shiny. El cuaderno admite varios shiny en el mismo lugar.
+El modo sin EV elimina los puntos que otorgan las especies al derrotarlas,
+las ganancias de vitaminas y plumas y la bonificación de los seis objetos recios.
+El motor del juego devuelve cero en los seis EV, tanto para tu equipo como
+para los rivales, y bloquea los intentos de asignarlos.
+
+VERIFICACIÓN
+Se trabajó con las tablas, los guiones y los ejecutables extraídos de la copia
+aportada por el grupo, con el parche oficial v1.0 y con la guía del autor.
+Se comprobaron opciones independientes, ajustes combinados, reproducción por
+semilla, campos de los ficheros y código del juego. La prueba de una partida
+jugable completa en emulador sigue pendiente.
+
+Referencias
+https://magickappy.github.io/boundless-black-2/docs/
+https://magickappy.github.io/boundless-black-2/download/
+https://github.com/Ajarmar/universal-pokemon-randomizer-zx/tree/v4.6.1
+https://github.com/fuddlesworth/pokebw2
+
+ENCUENTROS POR MEDALLAS Y HUEVOS
+En Encuentros salvajes, elige «Sorteo en cada encuentro según tus medallas». Se mantiene el nivel de cada zona con el ajuste de niveles que elijas. La suma de estadísticas admitida va de 0–400 con 0 o 1 medallas a 460–800 desde la séptima. Referencia: https://wikipokemonanil.com/random.html
+En los Centros Pokémon de Teselia, habla con la Criapokémon de la planta baja. Cada medalla permite retirar un Huevo de primera etapa. El registro es común a todos los centros. Con el equipo lleno conservas el premio hasta que vuelvas con espacio. Los Huevos son regalos y mantienen la oportunidad de captura de la ruta.
+
+PANTALLA EN BLANCO ANTES DEL TÍTULO
+Para una ROM generada con una versión anterior, abre reparar.html y selecciona la ROM que falla. La herramienta actualiza la cabecera del cartucho y conserva la semilla. La versión 1.4 aplica esta corrección al generar.
+
+POKÉDEX Y PARTIDAS EXISTENTES
+La ficha de una especie capturada muestra las habilidades de su forma en esta ROM. Mantén SELECT al abrir la ficha para leer el texto original. Si todavía no has visto ninguna especie regional, se abre la lista nacional. actualizar.html aplica estos cambios a una ROM anterior y conserva su semilla.

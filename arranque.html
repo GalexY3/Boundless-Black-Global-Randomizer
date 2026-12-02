@@ -1,0 +1,285 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Revisar un arranque en blanco · Boundless Black 2</title>
+<style>
+:root{color-scheme:dark;font:17px/1.5 "Source Sans 3",system-ui,sans-serif;color:#eaf1ee;background:#101516}*{box-sizing:border-box}main{max-width:780px;margin:3rem auto;padding:0 1rem}h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.14;margin:0}h2{font-size:1.22rem}p{margin:.8rem 0}label{display:block;font-weight:650}small{display:block;color:#bac9c4}fieldset{border:1px solid #455651;border-radius:.7rem;background:#192020;margin:1rem 0;padding:1rem}input{display:block;margin:.6rem 0 0;max-width:100%;font-size:.94rem}button,a.action{display:inline-block;font:inherit;font-weight:650;color:#0c2116;background:#91dfb4;border:0;padding:.65rem 1rem;border-radius:.45rem;cursor:pointer;text-decoration:none;margin:.2rem .4rem .2rem 0}button:disabled{opacity:.45;cursor:default}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #f6c472;outline-offset:3px}#status{color:#ffc975}li{margin:.4rem 0}details{margin:1rem 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}[hidden]{display:none!important}
+</style><main><h1>Revisar un arranque en blanco</h1><p>Elige las dos ROM que has probado en melonDS. La comparación se hace en tu dispositivo. Puedes usar los archivos que ya descargaste.</p>
+<fieldset><label for="bad">ROM que se queda en blanco</label><small>En vuestro caso, la que termina en 6jjuco.nds.</small><input type="file" id="bad" accept=".nds"></fieldset>
+<fieldset><label for="good">ROM que llega al título</label><small>La que termina en 12ddvu1.nds.</small><input type="file" id="good" accept=".nds"></fieldset>
+<button id="analyze" disabled>Comparar las ROM</button><p id="status" role="status"></p><section id="result" hidden><h2>Resultado</h2><p id="boundary" hidden>Esta ROM coloca datos después del límite de lectura en modo DS. <a href="./reparar.html" style="color:#91dfb4">Reparar el arranque conservando la semilla</a></p><p id="summary"></p><a class="action" id="report">Descargar informe de arranque</a><p>Adjunta el archivo <strong>arranque.bb2.gz</strong> al chat. Contiene las comprobaciones de integridad, fragmentos de arranque y las diferencias entre las ROM.</p>
+<section id="recovery" hidden><h2>Recuperar datos dañados</h2><p>Hay bloques que el randomizador conserva y cuya suma difiere de la oficial. La ROM que arranca contiene una copia con la suma correcta. Puedes restaurarlos en un archivo nuevo que mantiene la configuración de tu semilla.</p><a id="recover" class="action">Descargar la copia recuperada</a></section>
+<section id="control" hidden><h2>Prueba en melonDS</h2><p>La copia de prueba usa los Pokémon, iniciales y guiones de la ROM que falla, junto con el ejecutable principal y los módulos de campo y combate de la ROM que arranca. Durante esta prueba pueden cambiar el modo Nuzlocke, los encuentros progresivos, los EV, la probabilidad shiny y algunos ajustes de tiendas.</p><button id="make">Crear copia para probar el arranque</button><a class="action" id="save" hidden>Descargar ROM de prueba</a><p>Ábrela en melonDS con su nombre nuevo y comprueba si aparece el título. Basta con llegar a esa pantalla. Tus dos ROM originales se conservan.</p></section>
+<details><summary>Ver comprobaciones de cada ROM</summary><pre id="details"></pre></details></section></main>
+<script>
+const BASE_HEADER='44dcfe0739f75460e6aeeb6c545a6517f793ccdf329cbd8b19d7bb9f4a210dc1', BASE_Y9='684ead77f8283794976897820a0b10a0734ca08076622fd4f0a2c9dca34718e6';
+const INVARIANT={"1": 4266383466, "2": 3224584897, "3": 2109446958, "4": 3992160333, "5": 1715430969, "6": 1056851924, "7": 3653421872, "10": 3748523462, "11": 2842365271, "14": 3039818294, "15": 1378988505, "16": 2272415450, "17": 4271527661, "18": 2192467926, "19": 3022099069, "22": 2346741419, "23": 194315252, "26": 3870202209, "27": 449103438, "30": 1166090387, "32": 2899289343, "33": 312980271, "34": 1842238393, "35": 822278021, "36": 2394937300, "37": 3059282652, "38": 1993483004, "39": 216395337, "40": 1639684748, "41": 1998722956, "42": 3634060000, "43": 2964674399, "44": 2901762374, "45": 2386119629, "46": 3936787276, "47": 3693896143, "48": 1065259822, "49": 3107666775, "50": 3051609753, "51": 2350072865, "52": 3146753942, "53": 660360287, "54": 1413717292, "55": 4088191173, "56": 111336819, "57": 2749612325, "60": 1212643562, "61": 1212643562, "62": 1212643562, "63": 1212643562};
+// TWL-enhanced cartridge headers give both boundaries in units of 512 KiB.
+// melonDS enforces the start of the TWL region on ordinary DS card reads.
+function bbHeaderCRC(head){
+  let crc=0xffff;
+  for(const value of head.subarray(0,0x15e)){
+    crc^=value;
+    for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xa001:0);
+  }
+  return crc;
+}
+function bbFinishCartHeader(head){
+  const view=new DataView(head.buffer,head.byteOffset,head.byteLength);
+  const used=view.getUint32(0x80,true);
+  const dsEnd=view.getUint16(0x90,true),dsiStart=view.getUint16(0x92,true);
+  if(dsEnd!==dsiStart)throw Error("La distribución del cartucho no corresponde a Boundless.");
+  const pages=Math.max(dsEnd,Math.ceil(used/0x80000));
+  view.setUint16(0x90,pages,true);
+  view.setUint16(0x92,pages,true);
+  view.setUint16(0x15e,bbHeaderCRC(head),true);
+}
+
+// Backwards LZ used by DS ARM9 executables and overlays. Keep the original loaded
+// ROM extent when possible, including any extra bytes in the SDK footer padding.
+function bbBlzUnpack(packed){
+  const end=packed.length;
+  if(end<8)throw Error("Bloque BLZ incompleto.");
+  const header=packed[end-5],encoded=packed[end-8]+256*packed[end-7]+65536*packed[end-6];
+  const extra=new DataView(packed.buffer,packed.byteOffset+end-4,4).getUint32(0,true);
+  if(header<8||encoded<header||encoded>end||extra>0x800000)throw Error("Cabecera BLZ desconocida.");
+  const boundary=end-encoded,out=new Uint8Array(end+extra);
+  out.set(packed.subarray(0,boundary));
+  let read=end-header,write=out.length;
+  while(read>boundary){
+    const flags=packed[--read];
+    for(let bit=128;bit && read>boundary;bit>>=1){
+      if(flags&bit){
+        if(read-2<boundary)throw Error("Referencia BLZ incompleta.");
+        const high=packed[--read],low=packed[--read],length=3+(high>>>4),distance=3+256*(high&15)+low;
+        if(write+distance>out.length || write-length<boundary)throw Error("Distancia BLZ inválida.");
+        for(let j=0;j<length;j++){--write;out[write]=out[write+distance];}
+      }else{
+        if(write<=boundary)throw Error("Literal BLZ fuera del archivo.");
+        out[--write]=packed[--read];
+      }
+    }
+  }
+  if(write!==boundary)throw Error("Tamaño BLZ descomprimido inesperado.");
+  return {decoded:out,rawPrefix:boundary};
+}
+const mib = 1024 ** 2, cartSize = 512 * mib;
+const armLayouts = new Map([[0x1d0da000,0x900a4],[0x1dc00000,0x920a4]]);
+const modules = [[36,895488,1151832],[167,1594368,1784560]];
+const u32 = (a,i) => new DataView(a.buffer,a.byteOffset).getUint32(i,true);
+const u16 = (a,i) => new DataView(a.buffer,a.byteOffset).getUint16(i,true);
+function crc16(bytes) {
+  let crc = 0xffff;
+  for (const b of bytes) {
+    crc ^= b;
+    for (let bit=0; bit<8; bit++) crc = (crc>>>1) ^ (crc&1 ? 0xa001 : 0);
+  }
+  return crc;
+}
+async function digest(bytes) {
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  return Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('');
+}
+function check(value,message) { if (!value) throw new Error(message); }
+async function read(file,start,length) {
+  check(Number.isSafeInteger(start) && Number.isSafeInteger(length) && start>=0 && length>0 && start+length<=file.size,'Hay una región fuera del archivo.');
+  return new Uint8Array(await file.slice(start,start+length).arrayBuffer());
+}
+async function inspect(file) {
+  const meta={nombre:file.name,bytes:file.size,avisos:[],huellas:{},opciones:{}}, parts={};
+  async function region(key,start,length) {
+    const bytes=await read(file,start,length);
+    parts[key]=bytes;
+    meta.huellas[key]=await digest(bytes);
+    return bytes;
+  }
+  try {
+    check(file.size===cartSize,'Tamaño inesperado. Esta versión de Boundless ocupa exactamente 536.870.912 bytes.');
+    const h=await region('cabecera',0,4096), mold=h.slice();
+    for(const [lo,hi] of [[32,36],[44,48],[128,132],[144,148],[350,352]]) mold.fill(0,lo,hi);
+    check(await digest(mold)===BASE_HEADER,'La cabecera difiere de las versiones conocidas de Boundless.');
+    check(crc16(h.slice(0,350))===u16(h,350),'La suma de control de la cabecera falla.');
+    const armAt=u32(h,32), armLen=u32(h,44);
+    Object.assign(meta,{inicioARM9:armAt,tamanoARM9:armLen,finDeclarado:u32(h,128)});
+    check(armLayouts.get(armAt)===armLen||(armAt===0x1dc00000&&armLen===0x92ca4),'La ubicación o el tamaño del ejecutable principal es inesperado.');
+    await region('arm7',u32(h,48),u32(h,60));
+    await region('arm9i',u32(h,448),u32(h,460));
+    await region('arm7i',u32(h,464),u32(h,476));
+    await region('tablaModulos',u32(h,80),u32(h,84));
+    check(meta.huellas.tablaModulos===BASE_Y9,'La tabla de módulos no coincide con Boundless.');
+    const fat=await region('fat',u32(h,72),u32(h,76));
+    let maxEnd=0;
+    for(let p=0;p<fat.length;p+=8){
+      const start=u32(fat,p),end=u32(fat,p+4);
+      check(start<=end && end<=file.size,'Una entrada de la tabla de archivos sale de la ROM.');
+      maxEnd=Math.max(end,maxEnd);
+    }
+    meta.ultimoArchivo=maxEnd;
+    await region('arm9ConPie',armAt,armLen+12);
+    for(const [id,lo,hi] of modules){
+      check(u32(fat,8*id)===lo && u32(fat,8*id+4)===hi,'La ubicación del módulo '+id+' es inesperada.');
+      await region('modulo'+id,lo,hi-lo);
+    }
+    const packed=parts.arm9ConPie.subarray(0,armLen);
+    const arm=bbBlzUnpack(packed).decoded, field=bbBlzUnpack(parts.modulo36).decoded;
+    const battle=bbBlzUnpack(parts.modulo167).decoded;
+    check(u32(arm,0xfc4)===0x2004000+armLen,'El tamaño del ejecutable no coincide con el que usa su descompresor.');
+    check(u32(arm,0xfb4)===0x2004000+arm.length,'El final de la tabla de arranque es incorrecto.');
+    const expected=(v,on,offValue)=>v===on ? 'sí' : v===offValue ? 'no' : 'desconocido';
+    meta.opciones={
+      'Encuentros progresivos':expected(u32(field,136800),4283363473,4291360767),
+      'Probabilidad shiny 1/1024':expected(u16(arm,0x18df0),0x2840,0x2808),
+      'Sin EV (código)':expected(u16(arm,0x1a114),0x2400,0x7c2c),
+      'Nuzlocke (capturas)':expected(u32(battle,35232600-0x21998c0),4203933848,4189253632)
+    };
+    meta.estructuraValida=true;
+  } catch(e) {meta.avisos.push(e.message);meta.estructuraValida=false;}
+  return {file,meta,parts};
+}
+function base64(a) {
+  let text='';
+  for(let i=0;i<a.length;i+=0x6000) text+=String.fromCharCode(...a.subarray(i,i+0x6000));
+  return btoa(text);
+}
+async function compareFiles(a,b,progress) {
+  const differences=[];
+  if(a.file.size!==cartSize || b.file.size!==cartSize) return {differences,delta:null};
+  const stream=new CompressionStream('gzip'), writer=stream.writable.getWriter();
+  const collected=(async()=>{
+    const reader=stream.readable.getReader();let kept=[],total=0;
+    while(true){
+      const {done,value}=await reader.read();if(done)break;
+      total+=value.length;
+      if(total<=5*mib) kept.push(value);else kept=[];
+    }
+    return total<=5*mib ? new Blob(kept) : null;
+  })();
+  for(const row of [a,b])row.meta.bloquesAlterados=[];
+  let checkA=[1,0],checkB=[1,0];
+  function update(state,bytes){
+    let [x,y]=state;
+    for(let i=0;i<bytes.length;){
+      const end=Math.min(i+5552,bytes.length);
+      while(i<end){x+=bytes[i++];y+=x;}
+      x%=65521;y%=65521;
+    }
+    return [x,y];
+  }
+  for(let pos=0;pos<cartSize;pos+=2*mib){
+    const [left,right]=await Promise.all([read(a.file,pos,2*mib),read(b.file,pos,2*mib)]);
+    const block=Math.floor(pos/(8*mib));
+    if(Object.hasOwn(INVARIANT,block)){
+      if(pos%(8*mib)===0){checkA=[1,0];checkB=[1,0];}
+      checkA=update(checkA,left);checkB=update(checkB,right);
+      if((pos+2*mib)%(8*mib)===0){
+        for(const [row,[x,y]] of [[a,checkA],[b,checkB]])
+          if((y*65536+x)!==INVARIANT[block])row.meta.bloquesAlterados.push(block);
+      }
+    }
+    let count=0,first=-1,last=-1;
+    for(let i=0;i<left.length;i++){
+      left[i]^=right[i];
+      if(left[i]) {if(!count) first=i;last=i;count++;}
+    }
+    if(count){
+      differences.push({inicio:pos+first,fin:pos+last+1,bytesDistintos:count});
+      // Sparse XOR records: uint32 little endian ROM offset, length, then that window's XOR bytes.
+      const header=new Uint8Array(8),v=new DataView(header.buffer);
+      v.setUint32(0,pos+first,true);v.setUint32(4,last-first+1,true);
+      await writer.write(header);await writer.write(left.subarray(first,last+1));
+    }
+    progress(Math.round((pos+2*mib)*100/cartSize));
+  }
+  await writer.close();
+  const compressed=await collected;
+  return {differences,delta:compressed?base64(new Uint8Array(await compressed.arrayBuffer())):null};
+}
+function shouldTry(a,b) {
+  return a.meta.estructuraValida && b.meta.estructuraValida &&
+    ['arm7','arm9i','arm7i','tablaModulos'].every(k=>a.meta.huellas[k]===b.meta.huellas[k]) &&
+    ['arm9ConPie','modulo36','modulo167'].some(k=>a.meta.huellas[k]!==b.meta.huellas[k]);
+}
+async function trial(bad,good) {
+  check(shouldTry(bad,good),'Estas dos ROM no permiten esta prueba.');
+  const h=bad.parts.cabecera.slice(),v=new DataView(h.buffer),at=good.meta.inicioARM9;
+  const donor=good.parts.arm9ConPie;
+  if(at===0x1dc00000 && at!==bad.meta.inicioARM9){
+    const target=await read(bad.file,at,donor.length);
+    check(target.every(b=>b===255),'El espacio para el código de prueba está ocupado.');
+  }
+  v.setUint32(32,at,true);v.setUint32(44,good.meta.tamanoARM9,true);
+  v.setUint32(128,Math.ceil(Math.max(0x1d16a200,bad.meta.ultimoArchivo,at+donor.length)/512)*512,true);
+  bbFinishCartHeader(h);
+  const changes=[[0,h],[at,donor],...modules.map(([id,lo])=>[lo,good.parts['modulo'+id]])];
+  const parts=[];let pos=0;
+  for(const [start,data] of changes.sort(([a],[b])=>a-b)){
+    check(pos<=start,'Las regiones de prueba se solapan.');
+    parts.push(bad.file.slice(pos,start),data);pos=start+data.length;
+  }
+  parts.push(bad.file.slice(pos));
+  const blob=new Blob(parts,{type:'application/octet-stream'});
+  check(blob.size===cartSize,'El tamaño de la copia es incorrecto.');
+  return blob;
+}
+
+function repairable(bad,good){
+  return bad.meta.estructuraValida && good.meta.estructuraValida && bad.meta.bloquesAlterados?.length>0 &&
+    bad.meta.bloquesAlterados.every(i=>!good.meta.bloquesAlterados.includes(i));
+}
+function recoverBlocks(bad,good){
+  check(repairable(bad,good),'Falta una referencia válida para recuperar estos bloques.');
+  const pieces=[];let pos=0;
+  for(const id of bad.meta.bloquesAlterados){
+    const start=id*8*mib,end=start+8*mib;
+    pieces.push(bad.file.slice(pos,start),good.file.slice(start,end));pos=end;
+  }
+  pieces.push(bad.file.slice(pos));
+  return new Blob(pieces,{type:'application/octet-stream'});
+}
+
+const el=id=>document.getElementById(id), uploaded=id=>el(id).files[0];
+let pair=null;
+const urls=[];
+function link(id,blob,name){
+  const url=URL.createObjectURL(blob);urls.push(url);
+  const a=el(id);a.href=url;a.download=name;a.hidden=false;
+}
+function reset(){
+  for (const url of urls.splice(0)) URL.revokeObjectURL(url);
+  pair=null;el('result').hidden=true;el('save').hidden=true;el('make').hidden=false;
+  el('status').textContent='';el('analyze').disabled=!uploaded('bad')||!uploaded('good');
+}
+el('bad').onchange=el('good').onchange=reset;
+el('analyze').onclick=async()=>{
+  reset();el('bad').disabled=el('good').disabled=el('analyze').disabled=true;
+  try{
+    const [bad,good]=await Promise.all([inspect(uploaded('bad')),inspect(uploaded('good'))]);
+    const {differences,delta}=await compareFiles(bad,good,p=>{el('status').textContent='Comparando los archivos completos… '+p+' %';});
+    const count=differences.reduce((sum,entry)=>sum+entry.bytesDistintos,0);
+    const valid=bad.meta.estructuraValida&&good.meta.estructuraValida;
+    const records=[bad,good].map(({meta,parts})=>({meta,datos:Object.fromEntries(Object.entries(parts).map(([key,bytes])=>[key,base64(bytes)]))}));
+    const payload={formato:'BB2-ARRANQUE-1',orden:['falla','funciona'],roms:records,diferencias:differences,xorGzip:delta};
+    const stream=new Blob([JSON.stringify(payload)]).stream().pipeThrough(new CompressionStream('gzip'));
+    link('report',await new Response(stream).blob(),'arranque.bb2.gz');
+    el('details').textContent=[bad,good].map(({meta})=>[meta.nombre,...meta.avisos,...Object.entries(meta.opciones).map(([k,v])=>k+' · '+v)].join('\n')).join('\n\n');
+    const qualify=(r,label)=>r.meta.avisos.map(x=>label+' · '+x);
+    el('summary').textContent=!valid ? [...qualify(bad,'ROM que falla'),...qualify(good,'ROM que arranca')].join(' ') :
+      !count ? 'Los archivos son idénticos byte a byte. El contenido de estas dos ROM no explica la diferencia al arrancar.' :
+      shouldTry(bad,good) ? 'El código que ejecuta el juego difiere entre las dos ROM. La copia de prueba permite comprobar si esa diferencia interviene en el bloqueo.' :
+      ['arm7','arm9i','arm7i'].some(k=>bad.meta.huellas[k]!==good.meta.huellas[k]) ? 'Los procesadores tienen código distinto en zonas que el randomizador conserva. El informe identifica cuáles difieren.' :
+      'El ejecutable principal y los módulos de campo y combate coinciden. El informe localiza las diferencias en el resto del cartucho.';
+    const damaged=bad.meta.bloquesAlterados?.length||0;
+    if(damaged)el('summary').textContent+=' Se detectaron '+damaged+' bloques alterados fuera de las zonas editadas por el randomizador.';
+    el('recovery').hidden=!repairable(bad,good);
+    if(repairable(bad,good))link('recover',recoverBlocks(bad,good),bad.file.name.replace(/\.nds$/i,'')+'-recuperada.nds');
+    const tooShort=bad.meta.estructuraValida && u16(bad.parts.cabecera,0x92)*0x80000<bad.meta.finDeclarado;
+    el('boundary').hidden=!tooShort;el('control').hidden=tooShort||!shouldTry(bad,good);pair=[bad,good];el('result').hidden=false;el('status').textContent='Comparación terminada.';
+  }catch(e){el('status').textContent='No se pudo completar la comparación. '+e.message;}
+  finally{el('bad').disabled=el('good').disabled=el('analyze').disabled=false;}
+};
+el('make').onclick=async()=>{
+  el('make').disabled=el('bad').disabled=el('good').disabled=el('analyze').disabled=true;
+  try{
+    const output=await trial(...pair);
+    link('save',output,pair[0].file.name.replace(/\.nds$/i,'')+'-prueba-arranque.nds');el('make').hidden=true;
+  }catch(e){el('status').textContent=e.message;}
+  finally{el('make').disabled=el('bad').disabled=el('good').disabled=el('analyze').disabled=false;}
+};
+</script></html>

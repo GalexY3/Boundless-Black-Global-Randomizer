@@ -13,3 +13,24 @@ Randomizador para **Boundless Black 2 v1.0.1**. Genera una ROM con tu semilla y 
 Para compartir una semilla, exporta los ajustes y pásale el archivo a tu amigo. Usad la misma versión del randomizador y la misma ROM de partida.
 
 Si ya tienes una partida y quieres actualizarla, abre `actualizar.html` y sigue las instrucciones de `LEEME.txt`. El ZIP contiene la herramienta y sus instrucciones. Cada jugador aporta su propia ROM.
+
+## Colaborar desde Codex
+
+1. Acepta la invitación de GitHub con tu propia cuenta.
+2. Clona el repositorio y abre la carpeta `Boundless-Black-Global-Randomizer` como proyecto en Codex.
+
+   ```sh
+   git clone https://github.com/GalexY3/Boundless-Black-Global-Randomizer.git
+   ```
+
+3. Crea una rama para tu cambio. Edita el HTML, ábrelo directamente en el navegador y prueba el resultado con una copia de tu ROM. Puedes guardar las ROM y partidas de prueba en una carpeta `local/` dentro del repo, que Git ignora.
+4. Sube la rama con tu cuenta de GitHub y abre un pull request contra `main`.
+
+| Archivo | Para qué sirve |
+| --- | --- |
+| `Randomizador-Boundless.html` | Generar una ROM con semilla y ajustes |
+| `actualizar.html` | Aplicar cambios a una ROM ya randomizada |
+| `arranque.html`, `reparar.html`, `diagnostico.html` | Herramientas de arranque, reparación y diagnóstico |
+| `nativo/` | Código ARM del radar de captura, sus indicadores y las megas de entrenadores |
+
+Para editar el radar del Holomisor, ejecuta `python nativo/compilar-radar.py` con las herramientas de LLVM accesibles desde la terminal. El script integra el radar en ambos HTML principales. `AGENTS.md` recoge las indicaciones del proyecto para Codex.

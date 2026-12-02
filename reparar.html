@@ -1,0 +1,222 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reparar el arranque · Boundless Black 2</title>
+<style>
+:root{color-scheme:dark;font:17px/1.5 "Source Sans 3",system-ui,sans-serif;color:#eaf1ee;background:#101516}*{box-sizing:border-box}main{max-width:780px;margin:3rem auto;padding:0 1rem}h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.14;margin:0}h2{font-size:1.22rem}p{margin:.8rem 0}label{display:block;font-weight:650}small{display:block;color:#bac9c4}fieldset{border:1px solid #455651;border-radius:.7rem;background:#192020;margin:1rem 0;padding:1rem}input{display:block;margin:.6rem 0 0;max-width:100%;font-size:.94rem}button,a.action{display:inline-block;font:inherit;font-weight:650;color:#0c2116;background:#91dfb4;border:0;padding:.65rem 1rem;border-radius:.45rem;cursor:pointer;text-decoration:none;margin:.2rem .4rem .2rem 0}button:disabled{opacity:.45;cursor:default}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #f6c472;outline-offset:3px}#status{color:#ffc975}li{margin:.4rem 0}details{margin:1rem 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}[hidden]{display:none!important}
+</style><main><h1>Reparar el arranque de Boundless</h1><p>Si melonDS se queda en blanco antes del título, selecciona la ROM randomizada que falla. La herramienta comprueba la memoria de arranque y el límite de lectura del cartucho y crea una copia con la misma semilla, los mismos Pokémon y las mismas reglas.</p>
+<fieldset><label for="input">ROM que se queda en blanco (.nds)</label><input id="input" type="file" accept=".nds"></fieldset><p id="status" role="status"></p><a class="action" id="download" hidden>Descargar la ROM corregida</a><p id="how" hidden>Abre el archivo que termina en <strong>-corregida.nds</strong> con «Abrir ROM» en melonDS. Si tenías partida, coloca la copia en otra carpeta junto con tu .sav y dales el mismo nombre antes de la extensión. Elige «Continuar» desde el título. Cargar el .ml1 guardado en blanco te devuelve al bloqueo.</p></main><script>const BASE_HEADER='44dcfe0739f75460e6aeeb6c545a6517f793ccdf329cbd8b19d7bb9f4a210dc1', BASE_Y9='684ead77f8283794976897820a0b10a0734ca08076622fd4f0a2c9dca34718e6';
+// TWL-enhanced cartridge headers give both boundaries in units of 512 KiB.
+// melonDS enforces the start of the TWL region on ordinary DS card reads.
+function bbHeaderCRC(head){
+  let crc=0xffff;
+  for(const value of head.subarray(0,0x15e)){
+    crc^=value;
+    for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xa001:0);
+  }
+  return crc;
+}
+function bbFinishCartHeader(head){
+  const view=new DataView(head.buffer,head.byteOffset,head.byteLength);
+  const used=view.getUint32(0x80,true);
+  const dsEnd=view.getUint16(0x90,true),dsiStart=view.getUint16(0x92,true);
+  if(dsEnd!==dsiStart)throw Error("La distribución del cartucho no corresponde a Boundless.");
+  const pages=Math.max(dsEnd,Math.ceil(used/0x80000));
+  view.setUint16(0x90,pages,true);
+  view.setUint16(0x92,pages,true);
+  view.setUint16(0x15e,bbHeaderCRC(head),true);
+}
+async function fixCartStartup(file){
+  const size=512*1024*1024;
+  if(file.size!==size)throw Error('El tamaño esperado para esta ROM es de 512 MiB.');
+  const head=new Uint8Array(await file.slice(0,4096).arrayBuffer());
+  const v=new DataView(head.buffer),u32=i=>v.getUint32(i,true),u16=i=>v.getUint16(i,true);
+  const shape=head.slice();
+  for(const [a,b] of [[32,36],[44,48],[128,132],[144,148],[350,352]])shape.fill(0,a,b);
+  const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',shape));
+  if(Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('')!==BASE_HEADER || u16(350)!==bbHeaderCRC(head))
+    throw Error('La cabecera no coincide con una ROM válida de Boundless 1.0 o 1.0.1.');
+  const from=u32(32),armLen=u32(44);
+  if(!((from===0x1d0da000 && armLen===0x900a4)||(from===0x1dc00000 && (armLen===0x920a4||armLen===0x92ca4))))
+    throw Error('La ubicación del ejecutable no coincide con la del randomizador.');
+  const used=u32(128),old=u16(144);
+  if(old!==u16(146) || used>size || used<0x1d16a200)throw Error('Los límites del cartucho son inesperados.');
+  if(old*0x80000>=used)return null;
+  if(old!==0x3a3)throw Error('El límite de lectura no corresponde a las versiones afectadas.');
+  const fat=new DataView(await file.slice(u32(72),u32(72)+u32(76)).arrayBuffer());
+  let last=from+armLen+12;
+  for(let i=0;i<fat.byteLength;i+=8){
+    const lo=fat.getUint32(i,true),hi=fat.getUint32(i+4,true);
+    if(lo>hi||hi>size)throw Error('Hay una entrada de archivo dañada.');
+    last=Math.max(last,hi);
+  }
+  if(Math.ceil(last/512)*512!==used)throw Error('El tamaño declarado no coincide con los datos del cartucho.');
+  const eggStarts=[[350,0x1d400000],[403,0x1d280000],[473,0x1d200000]];
+  if(from!==0x1dc00000 && !eggStarts.every(([id,at])=>fat.getUint32(id*8,true)===at))
+    throw Error('La ROM no presenta el patrón de las versiones afectadas.');
+  bbFinishCartHeader(head);
+  return new Blob([head,file.slice(head.length)],{type:'application/octet-stream'});
+}
+const word=(a,p)=>a[p]+256*a[p+1];const dword=(a,p)=>(word(a,p)+65536*word(a,p+2))>>>0;function insist(ok,msg){if(!ok)throw Error(msg);}// Backwards LZ used by DS ARM9 executables and overlays. Keep the original loaded
+// ROM extent when possible, including any extra bytes in the SDK footer padding.
+function bbBlzUnpack(packed){
+  const end=packed.length;
+  if(end<8)throw Error("Bloque BLZ incompleto.");
+  const header=packed[end-5],encoded=packed[end-8]+256*packed[end-7]+65536*packed[end-6];
+  const extra=new DataView(packed.buffer,packed.byteOffset+end-4,4).getUint32(0,true);
+  if(header<8||encoded<header||encoded>end||extra>0x800000)throw Error("Cabecera BLZ desconocida.");
+  const boundary=end-encoded,out=new Uint8Array(end+extra);
+  out.set(packed.subarray(0,boundary));
+  let read=end-header,write=out.length;
+  while(read>boundary){
+    const flags=packed[--read];
+    for(let bit=128;bit && read>boundary;bit>>=1){
+      if(flags&bit){
+        if(read-2<boundary)throw Error("Referencia BLZ incompleta.");
+        const high=packed[--read],low=packed[--read],length=3+(high>>>4),distance=3+256*(high&15)+low;
+        if(write+distance>out.length || write-length<boundary)throw Error("Distancia BLZ inválida.");
+        for(let j=0;j<length;j++){--write;out[write]=out[write+distance];}
+      }else{
+        if(write<=boundary)throw Error("Literal BLZ fuera del archivo.");
+        out[--write]=packed[--read];
+      }
+    }
+  }
+  if(write!==boundary)throw Error("Tamaño BLZ descomprimido inesperado.");
+  return {decoded:out,rawPrefix:boundary};
+}
+function bbBlzPack(decoded,desiredSize,minRawPrefix=0,capacity=desiredSize){
+  // Dynamic programming over (decoded position, tokens used in flag byte).
+  // Every permitted match has length 3..18 and distance 3..4098.
+  const raw=Uint8Array.from(decoded).reverse(),N=raw.length,limit=N-minRawPrefix;
+  const inf=0x3fffffff,cost=new Int32Array((limit+1)*8).fill(inf);
+  const prevLen=new Uint8Array(cost.length),distances=new Uint16Array(limit);
+  const next=new Int32Array(limit),heads=new Map();cost[0]=0;
+  let stop=0,state=0,footer=0,outputSize=desiredSize,best=Infinity,bestEnd=0,bestState=0;
+  for(let pos=0;pos<=limit;pos++){
+    const here=pos*8;
+    let m=0;for(let j=1;j<8;j++)if(cost[here+j]<cost[here+m])m=j;
+    const minimum=N-pos+cost[here+m]+8;
+    if(minimum<best){best=minimum;bestState=m;bestEnd=pos;}
+    if(minimum<=desiredSize){
+      stop=pos;state=m;footer=desiredSize-minimum+8;break;
+    }
+    if(pos===limit)break;
+    let longest=0,dist=0;
+    const maxLength=Math.min(18,limit-pos);
+    if(maxLength>=3){
+      const key=raw[pos]*65536+raw[pos+1]*256+raw[pos+2];
+      let candidate=heads.get(key)??-1;next[pos]=candidate;heads.set(key,pos);
+      while(candidate>=0 && pos-candidate<=4098){
+        const delta=pos-candidate;
+        if(delta>=3){
+          let n=3;while(n<maxLength && raw[pos+n]===raw[candidate+n])n++;
+          if(n>longest){longest=n;dist=delta;if(n===maxLength)break;}
+        }
+        candidate=next[candidate];
+      }
+    }
+    distances[pos]=dist;
+    for(let used=0;used<8;used++){
+      const c=cost[here+used]+(used===0?1:0),newState=(used+1)&7;
+      const literal=here+8+newState;
+      if(c+1<cost[literal]){cost[literal]=c+1;prevLen[literal]=1;}
+      for(let n=3;n<=longest;n++){
+        const dest=here+8*n+newState;
+        if(c+2<cost[dest]){cost[dest]=c+2;prevLen[dest]=n;}
+      }
+    }
+  }
+  if(!footer){
+    outputSize=Math.ceil(best/4)*4;
+    if(outputSize>capacity)throw Error("El código editado excede el espacio disponible en la ROM.");
+    stop=bestEnd;state=bestState;footer=8+outputSize-best;
+  }
+  if(footer>255||outputSize>=N)throw Error("No se pudo conservar el formato del ejecutable BLZ.");
+  const lengths=[];
+  for(let p=stop,m=state;p>0;m=(m+7)&7){
+    const n=prevLen[p*8+m];if(!n)throw Error("Secuencia BLZ incompleta.");
+    lengths.push(n);p-=n;
+  }
+  const out=new Uint8Array(outputSize),prefix=N-stop;
+  out.set(decoded.subarray(0,prefix));out.fill(255,outputSize-footer,outputSize-8);
+  let at=outputSize-footer,pos=0,flagsAt=0,flag=0;
+  while(lengths.length){
+    if(!flag){flagsAt=--at;out[at]=0;flag=128;}
+    const n=lengths.pop();
+    if(n===1)out[--at]=raw[pos];
+    else{
+      out[flagsAt]|=flag;
+      const d=distances[pos]-3;
+      out[--at]=((n-3)<<4)|(d>>>8);out[--at]=d&255;
+    }
+    pos+=n;flag>>=1;
+    // The DS reads and expands in place, going backwards; no unread source
+    // byte may be overwritten by the expanded prefix of the current token.
+    if(N-pos<at)throw Error("Solapamiento en la expansión BLZ.");
+  }
+  if(at!==prefix)throw Error("Tamaño de salida BLZ inconsistente.");
+  const trailer=new DataView(out.buffer,outputSize-8,8);
+  trailer.setUint32(0,(footer<<24)|(outputSize-prefix),true);
+  trailer.setUint32(4,N-outputSize,true);
+  return out;
+}
+// SDK ARM9 autoload entries after the six built-in descriptors have contiguous
+// data immediately before the table. Later updates may append another entry.
+function extensionRegions(arm){
+  const table=dword(arm,0xfb0)-0x2004000,end=dword(arm,0xfb4)-0x2004000;
+  insist(end===arm.length && table>=0xc367c && (end-table)%16===0 && end-table>=96 && end-table<=272,"Tabla de memoria de Boundless desconocida.");
+  const rows=[];let start=table;
+  for(let p=end-16;p>=table+96;p-=16){
+    const size=dword(arm,p+4),address=dword(arm,p);
+    start-=size;
+    insist(size>0 && !(size&3) && start>=0xc367c && address>=0x2232080 && address+size<=0x2240000,"Sección adicional de Boundless desconocida.");
+    rows.push({address,size,start});
+  }
+  return rows;
+}
+// DS mode has a 4 MiB main arena. OS_GetInitArenaHi returns 0x023e0000.
+// In both supported builds, SDK startup plus GFL's first heap consume at most
+// 0x7c60 bytes from the 32-byte-aligned end of the autoload sections, before
+// it requests the large second heap. Leave another 1 KiB for the arena.
+function fitBootHeap(arm){
+  const regions=extensionRegions(arm);
+  if(!regions.some(r=>dword(arm,r.start+r.size-4)===0x314f5645))return false;
+  const end=dword(arm,0x773f0),normal=0x1a3e00,at=0x8ae70;
+  const budget=address=>Math.min(normal,Math.floor((0x23e0000-Math.ceil(address/32)*32-0x7c60-0x400)/32)*32);
+  const size=budget(end),current=dword(arm,at);
+  insist(regions[0].address+regions[0].size===end && dword(arm,0x77358)===0x23e0000 &&
+    dword(arm,at-8)===0x6000 && dword(arm,at-4)===0 && dword(arm,at+4)===0 &&
+    dword(arm,at-16)===0x48ae00 && size>=0x1a0000,
+    "La distribución de memoria al arrancar difiere de Boundless.");
+  // An update can append the trainer section after an already repaired game.
+  insist(current===normal || current===size || current===budget(end-0xa00) || ([0x314c4956,0x34353142,0x354f484b,0x37354242].includes(dword(arm,regions[0].start+regions[0].size-4)) && current===budget(end-regions[0].size)),
+    "El tamaño de memoria de esta ROM fue modificado por otra herramienta.");
+  if(current===size)return false;
+  new DataView(arm.buffer,arm.byteOffset,arm.byteLength).setUint32(at,size,true);
+  return true;
+}
+async function fixStartup(file){
+  const boundary=await fixCartStartup(file),source=boundary||file;
+  const h=new Uint8Array(await source.slice(0,512).arrayBuffer());
+  const start=dword(h,32),size=dword(h,44);
+  if(start!==0x1dc00000)return boundary;
+  const {decoded,rawPrefix}=bbBlzUnpack(new Uint8Array(await source.slice(start,start+size).arrayBuffer()));
+  if(!fitBootHeap(decoded))return boundary;
+  const packed=bbBlzPack(decoded,size,Math.min(rawPrefix,0x447a));
+  const verified=bbBlzUnpack(packed).decoded;
+  insist(verified.length===decoded.length && verified.every((v,i)=>v===decoded[i]),"No se ha podido verificar la copia reparada.");
+  return new Blob([source.slice(0,start),packed,source.slice(start+size)],{type:"application/octet-stream"});
+}
+
+const input=document.getElementById('input'),download=document.getElementById('download'),statusLine=document.getElementById('status');
+let url=null;
+input.onchange=async()=>{
+  const file=input.files[0];if(url){URL.revokeObjectURL(url);url=null;}
+  download.hidden=true;document.getElementById('how').hidden=true;if(!file)return;
+  input.disabled=true;statusLine.textContent='Comprobando la ROM…';
+  try{
+    const fixed=await fixStartup(file);
+    if(!fixed){statusLine.textContent='Esta ROM ya supera las dos comprobaciones de arranque. Si sigue fallando, la causa es otra.';return;}
+    url=URL.createObjectURL(fixed);download.href=url;download.download=file.name.replace(/\.nds$/i,'')+'-corregida.nds';
+    download.hidden=false;document.getElementById('how').hidden=false;statusLine.textContent='La copia corregida está lista.';
+  }catch(e){statusLine.textContent=e.message;}finally{input.disabled=false;}
+};
+</script></html>
