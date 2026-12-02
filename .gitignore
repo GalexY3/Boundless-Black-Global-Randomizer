@@ -1,5 +1,7 @@
 /local/
 /dist/
+/windows/bin/
+/windows/obj/
 *.nds
 *.dsi
 *.srl

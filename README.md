@@ -21,6 +21,22 @@ Para compartir una semilla, exporta los ajustes y pásale el archivo a tu amigo.
 
 Este procedimiento actualiza el randomizador sobre una base compatible. Pasar de una versión oficial de Boundless Black 2 a otra requiere comprobar la migración por separado.
 
+## Parcheador de Windows
+
+El proyecto `windows/` empaqueta el generador y el actualizador en un ejecutable. Funciona con archivos locales y usa el runtime de Microsoft Edge WebView2.
+
+- **Generar una partida.** Selecciona tu copia de Boundless Black 2 v1.0.1, o pega la ruta completa, elige la semilla y exporta la ROM.
+- **Actualizar una partida.** Cierra melonDS y selecciona la ROM randomizada que ya juegas. El parcheador detecta un `.sav` con el mismo nombre junto a ella. También puedes buscarlo si usas otra carpeta o desactivar la copia. Al exportar, elige un nombre nuevo. El ejecutable crea el nuevo par `.nds` y `.sav` sin sobrescribir los originales.
+- **Instalar una versión nueva del parcheador.** Abre el nuevo ejecutable y vuelve a seleccionar la ROM que estás jugando. El actualizador integrado aplica las migraciones que incluye esa versión. En melonDS puedes abrir la ROM nueva y elegir **Continuar**.
+
+Para compilar el ejecutable de Windows x64, instala el SDK de .NET 8 y ejecuta desde la raíz:
+
+```powershell
+dotnet publish windows/BoundlessRandomizer.csproj -c Release -o dist/windows-x64
+```
+
+El resultado es `dist/windows-x64/BoundlessRandomizer.exe`.
+
 ## Qué cambia en cada encuentro
 
 | Ajuste | Cómo funciona en 1.6.2 |
