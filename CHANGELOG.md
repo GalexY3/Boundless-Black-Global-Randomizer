@@ -2,6 +2,8 @@
 
 Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.6.2).
 
+La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
+
 ## Probados en la ROM de trabajo · pendientes de incorporar al ZIP
 
 - **Pokéstar Studios.** Los Pokémon de alquiler de las películas conservan sus habilidades y EV de guion para que las escenas se puedan resolver como estaban diseñadas.
@@ -33,7 +35,7 @@ Cambios del randomizador para Boundless Black 2. La última versión pública se
 ## 1.5.7
 
 - En combate, mantén **Y** sobre un ataque para consultar su descripción, tipo, potencia y precisión. Mantén **R** para ver los tipos actuales junto a las barras de PS.
-- Se amplió el sorteo de regalos de personajes. Se conservan las cantidades, las condiciones de entrega, los objetos clave, las MO, los regalos de historia y las diez Poké Balls iniciales de Bel.
+- Se amplió el sorteo a 194 recompensas de personajes, como el Mineral Evolutivo y el Casco Dentado. Se conservan las cantidades, las condiciones de entrega, los regalos ya recogidos y las entregas clave de historia. Algunos diálogos aún mencionan el objeto original. El aviso de obtención indica el que recibes.
 
 ## 1.5.6
 
@@ -43,36 +45,104 @@ Cambios del randomizador para Boundless Black 2. La última versión pública se
 
 - Se sustituyen Guillotina, Perforador, Fisura y Frío Polar, incluidos los que ya conocían tus Pokémon. Metrónomo también los excluye.
 
-## 1.5.4 y 1.5.3
+## 1.5.4
 
-- **Pokédex.** En la ficha de una especie capturada, **L** muestra la primera habilidad, **R** la segunda y **L + R** la oculta. **START** vuelve a la lista y **SELECT** muestra el texto original.
-- **Pokévial.** Recupera los PS, los PP y el estado de los integrantes del equipo que siguen en pie. Empieza con una carga, gana otra por medalla y se recarga al curar en un Centro Pokémon. El vial vacío permanece en Objetos clave.
-- El sorteo de objetos del mapa incorpora MT. Las MO pueden sustituirse al aprender otro movimiento.
+- **Pokédex.** Se pueden consultar las descripciones con **INFO** ya abierta. **L** muestra la primera habilidad, **R** la segunda y **L + R** la oculta. **START** vuelve a la lista de habilidades y **SELECT** muestra la descripción de la especie.
+- **Pokévial.** Pasa a Objetos clave y conserva las cargas que ya tenía. Sigue visible cuando se vacía y muestra las cargas disponibles y la capacidad.
+- Las 119 MT pueden salir como regalos y en objetos visibles, ocultos y papeleras normales. La ubicación fija qué MT puede aparecer. Si ya tienes la MT de una papelera, esta aparece vacía.
 
-## 1.5.2 a 1.5.0
+## 1.5.3
 
-- Bel vuelve a mostrar los tres iniciales en el maletín. La selección usa especies de primera etapa con dos evoluciones. Desde la 1.6.0, la semilla fija las opciones.
-- Desde el nivel 50, los Pokémon de encuentros, rivales y regalos se llevan a la última evolución de su familia.
-- Se añadieron alternativas para evoluciones por intercambio y otros métodos que interferían con el randomizador. Entre ellas, nivel 37 para intercambios sin objeto, subir de nivel con el objeto para intercambios equipados y Piedra Día para Sylveon.
-- Corregido un fallo que dejaba el juego en blanco antes del título. Las ROM afectadas se pueden reparar mediante el HTML incluido.
+- Los movimientos de MO, como Vuelo y Buceo, se pueden sustituir al aprender otro ataque y volver a enseñar después.
+- Se añadieron las descripciones de las habilidades normales y ocultas de los Pokémon capturados en la Pokédex. Inicialmente se consultaban manteniendo **L**, **R** o **L + R** al entrar en la ficha.
+- Se añadió el **Pokévial**. Empieza con una carga, gana otra por medalla hasta llegar a nueve y se rellena en los Centros Pokémon. Cada uso recupera PS, PP y estado de los integrantes del equipo que siguen en pie. Si el equipo está bien, se conserva la carga.
 
-## 1.4.8 a 1.4.4
+## 1.5.2
 
-- Las 17 tablas de Arceus entran en el sorteo de objetos y se pueden equipar para potenciar movimientos de su tipo. Los demás objetos propios de legendarios y singulares se excluyen.
-- La Banda Focus regresa al portador al acabar el combate. Las gemas se gastan al potenciar un ataque. Se retiraron los objetos de entrenamiento de EV.
-- Se ampliaron los mostradores especiales de los Centros Pokémon, conservando su surtido local. Venden Caramelos Raros a 1 ₽ y Cápsulas y Parches Habilidad a 15.000 ₽. La opción de Balls baratas fija en 1 ₽ las que se venden por dinero.
-- **Rescate tras un wipe total.** Cuando el equipo y las cajas se quedan sin combatientes, se recupera uno y se habilitan cinco capturas normales. Solo cuentan las capturas conseguidas. La excepción shiny sigue activa y se pierde el siguiente huevo de medalla.
+- Se restauró la animación del maletín de Bel. Se pueden mirar las tres Poké Balls antes de elegir y se mantiene el sorteo de iniciales de la 1.5.0. La 1.6.0 pasó a fijarlos por semilla.
 
-## 1.4.3 a 1.4.1
+## 1.5.1
 
-- Se incorporaron sorteos de equipos rivales y encuentros salvajes por número de medallas, con ajustes independientes. También se pueden sortear los objetos equipados de los rivales y ganar un huevo de primera etapa por medalla.
-- Las bajas permanentes y la captura por lugar empiezan después del tutorial de Bel en la Ruta 19. Puedes huir de duplicados de la misma familia sin gastar la captura. Huir de una especie nueva o debilitarla gasta la oportunidad. Los shiny tienen su propia excepción.
-- La Pokédex muestra las habilidades de cada forma en la ROM y abre la lista nacional si aún no has visto especies regionales. Se corrigió el bloqueo al pulsar **SELECT** con la lista de hábitats vacía.
+- Se corrigió un segundo fallo de pantalla blanca antes del título, causado por falta de memoria durante el arranque en modo DS. El reparador conserva la semilla y los cambios de la ROM.
 
-## Funciones de partida documentadas en las primeras versiones
+## 1.5.0
 
-- La semilla y el JSON de ajustes permiten reproducir los cambios fijados al generar la ROM. Los encuentros y equipos que se sortean en combate se resuelven durante la partida.
-- El randomizador admite encuentros salvajes por zona, globales o por puesto, además de regalos, combates fijos e intercambios compatibles.
-- Se pueden sortear las habilidades normales y ocultas, incluidas las de Mega y Gigamax. Hay filtros separados para habilidades negativas, poco útiles o demasiado fuertes.
-- El aprendizaje por nivel se puede mezclar, sortear por completo o sortear con preferencia por el tipo. Las 119 MT entran en el sorteo de compatibilidad y las siete MO se conservan.
-- El sorteo de objetos cubre objetos visibles, ocultos y regalos, con filtros para curativos, cartas y megapiedras. El modo sin EV elimina la obtención y asignación de EV.
+- Bel empezó a sortear tres iniciales con dos evoluciones por delante al iniciar una partida nueva.
+- Desde el nivel 50, los Pokémon salvajes, los de entrenadores y los de encuentros de evento, regalos e intercambios aparecen en su última evolución. Los Pokémon del jugador siguen sus métodos de evolución habituales.
+- Se añadieron métodos para evolucionar en solitario. Los intercambios sin objeto pasan a nivel 37, y los que exigían objeto se resuelven subiendo de nivel con él equipado. El Cordón Unión sigue disponible. Se simplificaron otros requisitos, como los de caminar, conocer un ataque y el clima de Sliggoo.
+
+## 1.4.8
+
+- Las 17 tablas de Arceus volvieron al sorteo de objetos. Pueden equiparse a cualquier Pokémon para potenciar los ataques del tipo correspondiente. Se conservó la ubicación de los objetos ya repartidos al actualizar.
+
+## 1.4.7
+
+- La Banda Focus y otros objetos reutilizables, como Globo Helio y Seguro Debilidad, se restauran al terminar el combate. Las gemas se gastan al activarse.
+- Se retiraron los objetos de entrenamiento de EV de tiendas, recompensas, objetos del suelo y equipo rival. Se conservaron los que el jugador ya tenía.
+- Los objetos exclusivos de legendarios y singulares quedaron fuera del sorteo. Se conservaron sus entregas de historia.
+
+## 1.4.6
+
+- Se quitó la Poké Ball básica del mostrador especial de los 18 Centros Pokémon cuando duplicaba la oferta del mostrador normal. Las Balls especiales siguieron en su surtido local.
+
+## 1.4.5
+
+- El actualizador empezó a buscar espacio libre para guardar los inventarios ampliados, corrigiendo el fallo que se producía cuando el espacio contiguo a las tiendas estaba ocupado.
+
+## 1.4.4
+
+- Los 18 mostradores especiales añadieron Caramelo Raro a 1 ₽ y Cápsula y Parche Habilidad a 15.000 ₽, además del surtido local. La opción de Balls baratas se aplicó a las 26 variedades que se venden por dinero.
+- **Rescate tras un wipe total.** Al curar después de quedarse sin combatientes en el equipo y en el PC, se recupera uno y se pierde el siguiente huevo de medalla, incluso si todavía falta ganarla. Se conceden cinco capturas normales en cualquier zona. Huir, fallar una Ball o capturar un shiny no descuenta una. Tras la quinta vuelven los límites para las zonas gastadas, incluidas las usadas durante el rescate.
+
+## 1.4.3
+
+- Se añadió el sorteo de entrenadores por medallas al empezar cada combate. El rival conserva el número de Pokémon y sus niveles. Se puede activar por separado del sorteo de salvajes.
+- Los objetos equipados también se pueden sortear por medallas. Al principio salen bayas, desde la segunda medalla entran potenciadores de tipo y desde la quinta entran más objetos de combate. Los puestos sin objeto siguen vacíos.
+
+## 1.4.2
+
+- Se añadió el rescate de un Pokémon al curar si no queda ninguno utilizable en el equipo ni en las 40 cajas. Se prioriza el primero del equipo y, si solo hay candidatos en el PC, se sigue el orden de las cajas. Los huevos quedan fuera.
+- El mostrador especial de Ciudad Engobe añadió Caramelo Raro a 1 ₽ y Cápsula y Parche Habilidad a 15.000 ₽. El Caramelo Raro queda sin valor de reventa y la Poké Ball básica se vende en el mostrador normal.
+
+## 1.4.1
+
+- Las reglas Nuzlocke se activan al terminar el tutorial de Bel en la Ruta 19. Perder el primer combate contra el rival permite volver a curar al inicial y la demostración conserva la captura de la ruta.
+- Se recupera al inicial si una versión anterior lo dejó a 0 PS, siempre que sea el único Pokémon y aún no se haya completado el tutorial.
+- Se corrigió el bloqueo al pulsar **SELECT** en la Pokédex con la lista de hábitats vacía. En ese caso vuelve a la lista de especies.
+
+## 1.4
+
+- Se corrigió el bloqueo al abrir la Pokédex sin especies regionales vistas. En ese caso se abre la lista nacional. Las fichas de especies capturadas muestran sus habilidades normales y oculta tal como quedaron en la ROM.
+- Las tiendas cuyo surtido queda vacío al filtrar objetos pasan a vender Poké Balls, Repelentes y Cuerdas Huida. Las demás conservan los artículos permitidos.
+
+## 1.3.2
+
+- Se corrigió el primer fallo de pantalla blanca antes del título. El texto de la Criapokémon podía quedar fuera de la zona que la cabecera del cartucho dejaba leer en modo DS. El reparador actualiza la cabecera y conserva el sorteo.
+
+## 1.3.1
+
+- Se añadió compatibilidad con **Boundless Black 2 v1.0.1**, manteniendo la v1.0. La revisión oficial corrigió un bloqueo al hacer en distinto orden los eventos del Equipo Plasma y Pokéstar. El randomizador conserva esa corrección.
+
+## 1.3
+
+- Se añadió el modo de encuentros salvajes por medallas, inspirado en Pokémon Añil. Se sortea la especie en cada combate de hierba, surf o pesca, según la suma de estadísticas base admitida por las medallas. Se respeta el ajuste de niveles elegido.
+- La Criapokémon da un huevo por medalla. Son ocho especies distintas fijadas por la semilla. Los Centros Pokémon comparten el registro y puedes cobrar los premios pendientes cuando tengas espacio, sin gastar la captura de la zona.
+
+## 1.2
+
+- Se incorporaron los filtros separados de habilidades perjudiciales y poco útiles del Universal Pokémon Randomizer ZX, además del filtro para habilidades demasiado fuertes.
+- Se protegieron las diez Poké Balls iniciales de Bel al sortear objetos.
+- El perfil **Vuestra partida** fija una probabilidad shiny de **1 entre 1.024 por tirada**. Un shiny se puede capturar en una zona gastada. En un combate doble, la excepción se aplica al shiny.
+- Se añadió la cláusula de duplicados por familia evolutiva. Huir permite seguir buscando. Capturar al repetido usa la oportunidad normal.
+
+## 1.1
+
+- Se añadió el perfil **Vuestra partida**, el sorteo de los tres iniciales con dos evoluciones por delante y la aleatorización de encuentros fijos, intercambios, habilidades y movimientos por nivel. Cambia la especie que entrega el NPC en un intercambio y se conserva la que pide.
+- Se añadieron el sorteo de MT de las tiendas, la compatibilidad de las 119 MT y los filtros de objetos. Los objetos clave y las MO quedaron protegidos.
+- Se añadieron las Poké Balls a 1 ₽ sin valor de reventa y el modo sin EV para el jugador y los rivales.
+- El Nuzlocke pasó del cuaderno al código del juego. La ROM empezó a aplicar la captura por lugar y las bajas permanentes, usando el espacio de la grabación de Chatot para guardar el registro.
+- Se aclararon los nombres de los modos de encuentros con ejemplos de sustitución por zona, global o por puesto. Estos modos fijan el sorteo al generar la ROM. Una cueva puede tener varias tablas de encuentros y compartir un único lugar para el Nuzlocke.
+
+## Versión inicial
+
+- Primer randomizador en español para **Boundless Black 2 v1.0**, ejecutado en el navegador. Permitía personalizar encuentros, entrenadores y niveles, compartir la semilla en un archivo de ajustes y llevar un cuaderno Nuzlocke manual.
