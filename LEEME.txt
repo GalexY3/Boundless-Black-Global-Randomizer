@@ -1,4 +1,8 @@
-Boundless Black 2 · Randomizador 1.6.2
+Boundless Black 2 · Randomizador 1.6.3
+
+Las MT repetidas de objetos visibles, objetos ocultos, papeleras normales y regalos compatibles se sustituyen por un objeto al azar del conjunto normal de campo. Se aplican los filtros del sorteo. Si la MT todavía no está en la mochila, la recibes como estaba prevista. Para incorporar el cambio a una ROM que ya jugabas, ábrela con actualizar.html y continúa con una copia de tu guardado normal.
+
+VERSIÓN 1.6.2
 
 En el modo Nuzlocke, la Poké Ball junto a la barra del Pokémon salvaje se pone verde si cuenta como captura válida y dorada si es un shiny que puedes capturar. La marca roja original sigue indicando una especie que consta como capturada en la Pokédex.
 

@@ -8,7 +8,10 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 - **Pokéstar Studios.** Los Pokémon de alquiler de las películas conservan sus habilidades y EV de guion para que las escenas se puedan resolver como estaban diseñadas.
 - **Regalos del público de Pokéstar.** Se sortean al recibirlos, con el mismo conjunto de objetos y filtros que los objetos del suelo. Se mantiene la cantidad del regalo y se evita repetir el último objeto del mismo admirador.
-- **MT repetidas.** Si un objeto del suelo, un objeto oculto o un regalo iba a dar una MT que ya tienes, el juego elige otra entre las que te faltan. El sorteo consulta el bolsillo ampliado, que admite las 119 MT y las 7 MO. Cuando ya tienes las 119 MT, recibes un objeto del sorteo de campo.
+
+## 1.6.3
+
+- **MT repetidas.** Si un objeto visible, un objeto oculto, una papelera normal o un regalo compatible va a dar una MT que ya tienes, recibes un objeto al azar del conjunto normal de campo. Se respetan los filtros del sorteo y se conserva la cantidad del premio. También se puede aplicar a una partida empezada mediante el actualizador.
 
 ## 1.6.2
 
