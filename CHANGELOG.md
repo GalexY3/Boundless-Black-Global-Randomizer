@@ -1,15 +1,13 @@
 # Historial de cambios
 
-Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.6.2).
+Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.6.4).
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
 
-## Probados en la ROM de trabajo · pendientes de incorporar al ZIP
+## 1.6.4
 
 - **Pokéstar Studios.** Los Pokémon de alquiler de las películas conservan sus habilidades y EV de guion para que las escenas se puedan resolver como estaban diseñadas.
 - **Regalos del público de Pokéstar.** Se sortean al recibirlos, con el mismo conjunto de objetos y filtros que los objetos del suelo. Se mantiene la cantidad del regalo y se evita repetir el último objeto del mismo admirador.
-
-## Cambios pendientes de publicación
 
 - **Grutas ocultas.** Dos casillas independientes para sortear sus Pokémon y dar a cada gruta un registro de captura Nuzlocke propio.
 - **Movimientos por ejemplar.** Sorteo reproducible por semilla y Pokémon para los ataques iniciales y los movimientos por nivel. El Recordador usa el mismo reparto.
