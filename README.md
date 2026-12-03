@@ -2,8 +2,8 @@
 
 Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El generador y el actualizador funcionan en el navegador con archivos locales.
 
-- **Último ZIP publicado.** [Descargar el randomizador 1.6.2](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.6.2/randomizador-1.6.2.zip).
-- **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para usar las opciones documentadas aquí que aún están pendientes de publicación.
+- **Último ZIP publicado.** [Descargar el randomizador 1.6.4](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.6.4/randomizador-1.6.4.zip).
+- **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
 ## Empezar una partida
