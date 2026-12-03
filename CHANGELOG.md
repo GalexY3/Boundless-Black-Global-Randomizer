@@ -11,6 +11,7 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## 1.6.3
 
+- **Megaevoluciones en la Pokédex.** Pulsa Y en INFO tras capturar la especie para consultar cada ficha Mega y su habilidad de combate. Funciona al generar una ROM o al actualizar una partida con el panel de habilidades.
 - **MT repetidas.** Si un objeto visible, un objeto oculto, una papelera normal o un regalo compatible va a dar una MT que ya tienes, recibes un objeto al azar del conjunto normal de campo. Se respetan los filtros del sorteo y se conserva la cantidad del premio. También se puede aplicar a una partida empezada mediante el actualizador.
 
 ## 1.6.2
