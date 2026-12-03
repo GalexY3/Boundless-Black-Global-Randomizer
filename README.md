@@ -71,7 +71,7 @@ Hay 129 registros para 139 llamadas de combate en la ROM 1.0.1. Las variantes de
 
 La opción se elige al generar la ROM. El actualizador puede conservarla en una ROM que ya la tenga. El aviso del mapa y el radar del Holomisor muestran la captura ordinaria de la zona. La marca de batalla refleja la elegibilidad del encuentro actual.
 
-La revisión confirmó que los sorteos de especies, iniciales, estáticos, entrenadores, habilidades y objetos, la compatibilidad de MT, los huevos y su eclosión rápida, y el Nuzlocke ya tienen controles propios. Las evoluciones en solitario, el veto de movimientos fulminantes, la sustitución de MT duplicadas y las tandas de Caramelos Raros son reglas generales de la versión integrada.
+Puedes elegir por separado las evoluciones en solitario, la última etapa evolutiva desde nivel 50, el veto de movimientos fulminantes, la sustitución de MT repetidas y el uso de Caramelos Raros en tandas. Desactivar la sustitución de MT no desactiva el sorteo de MT de gimnasio. Los perfiles y los archivos de ajustes anteriores mantienen sus valores históricos. El actualizador conserva estas cinco elecciones en las ROM que ya las guardan.
 
 ## Registro de captura de Montaña Reversia
 

@@ -19,6 +19,8 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 - **Encuentros estáticos.** Opción Nuzlocke para dar un registro de captura propio a 129 encuentros compatibles. Los ajustes del generador se agrupan en pestañas.
 
+- **Reglas personalizables.** Casillas independientes para evoluciones en solitario, etapa final desde nivel 50, veto de movimientos fulminantes, reemplazo de MT repetidas y tandas de Caramelos Raros. El actualizador conserva las elecciones de la ROM.
+
 ## 1.6.3
 
 - **MT repetidas.** Si un objeto visible, un objeto oculto, una papelera normal o un regalo compatible va a dar una MT que ya tienes, recibes un objeto al azar del conjunto normal de campo. Se respetan los filtros del sorteo y se conserva la cantidad del premio. También se puede aplicar a una partida empezada mediante el actualizador.
