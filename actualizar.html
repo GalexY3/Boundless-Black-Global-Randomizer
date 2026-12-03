@@ -1420,7 +1420,27 @@ function bbMessageBank(lines){
   });
   return out;
 }
-function eggScript(species,bank,layout){
+// Overlay 12, PokemonPartyAddEgg (command 271). The reserved form operand
+// requests one hatch cycle for new badge eggs. See nativo/huevos-medalla.s.
+const FAST_BADGE_EGG_FORM=0x80;
+async function installFastBadgeEggs(editor){
+  const base=0x21503c0,address=0x21571ea;
+  const offset=address-base,field=await editor.code("ov12");
+  const original=bbDexHex(
+    "6f213a1c051cc5f694fd0198c0f6b9f8211cb1f6d8fc071c281c8d213a1cc5f688fd"+
+    "381cf1f6a9f9281c05210022c5f66efd071c281c6f210022c5f668fd011c38040904"+
+    "000c090c221cc9f61ef8071c1521c9f636f80590381cc9f62ef8059a281c0921c5f665fd");
+  const patched=bbDexHex(
+    "051c802f059703d06f213a1cc5f691fd0398211cb1f6d7fc071c281c8d213a1cc5f687fd"+
+    "381cf1f6a8f90598802814d0281c6f210022c5f66afd0104090c0498221cc9f622f8071c"+
+    "1521c9f63af80590381cc9f632f8059a00e00122281c0921c5f667fdc046c046");
+  const matches=bytes=>bytes.every((value,i)=>field[offset+i]===value);
+  if(matches(patched))return;
+  insist(matches(original),"No se reconoce la rutina de eclosión de los huevos de medalla.");
+  field.set(patched,offset);
+}
+
+function eggScript(species,bank,layout,fast=false){
   const out=[],labels=new Map(),branches=[];
   const words=(...args)=>args.forEach(v=>out.push(v&255,v>>>8));
   const label=n=>labels.set(n,out.length);
@@ -1438,7 +1458,7 @@ function eggScript(species,bank,layout){
   compare(scratch,0,1,"none");compare(EGG_WORK,8,4,"all");compare(EGG_WORK,scratch,4,"wait",true);
   species.forEach((id,i)=>compare(EGG_WORK,i,1,"egg"+i));
   jump("wait");
-  species.forEach((id,i)=>{label("egg"+i);if(layout)layout.speciesOffsets.push(out.length+4);words(271,scratch,id,0);jump("result");});
+  species.forEach((id,i)=>{label("egg"+i);if(layout)layout.speciesOffsets.push(out.length+4);words(271,scratch,id,fast?FAST_BADGE_EGG_FORM:0);jump("result");});
   label("result");compare(scratch,0,1,"full");words(38,EGG_WORK,1);jump("success");
   for(const [name,msg] of [["none",0],["success",1],["full",2],["all",3],["wait",4]]){
     label(name);words(61,bank,msg,0,0);jump("end");
@@ -1483,7 +1503,9 @@ async function addBadgeEggs(editor,basePool,o,r){
   const pool=basePool.filter(id=>HATCHABLE_BASES.has(id)&&!children.has(id)&&!mon(id)[4]);
   insist(pool.length>=8,"Se necesitan ocho especies base para elegir los Huevos.");
   const eggs=shuffle(pool,generator(o.seed,"huevos-medallas")).slice(0,8);
-  const newBank=story.length,body=eggScript(eggs,newBank);story.push(bbMessageBank(EGG_DIALOGUE));
+  const fast=o.fastBadgeEggs===true;
+  if(fast)await installFastBadgeEggs(editor);
+  const newBank=story.length,body=eggScript(eggs,newBank,null,fast);story.push(bbMessageBank(EGG_DIALOGUE));
   const installed=new Map(),eventScripts=new Map();
   for(const zone of EGG_CENTERS){
     const pos=zone*48,sc=word(zones,pos+6),ev=word(zones,pos+22);
@@ -1499,7 +1521,7 @@ async function addBadgeEggs(editor,basePool,o,r){
   await editor.relocate("entities",0x1d200000,entities);
   await editor.relocate("scripts",0x1d280000,scripts);
   await editor.relocate("story",0x1d400000,story);
-  eggs.forEach((id,i)=>r.lines.push(["Huevo de medalla",i+1,"Criapokémon", "",label(id),"Un Huevo por medalla"]));
+  eggs.forEach((id,i)=>r.lines.push(["Huevo de medalla",i+1,"Criapokémon", "",label(id),"Un Huevo por medalla · Eclosión "+(fast?"rápida":"normal")]));
 }
 
 // Boundless ARM9 (load address 0x02004000), PK5 EV selectors 13...18.
@@ -2808,7 +2830,8 @@ async function repairBadgeRewards(file){
     found++;
     const current=row.subarray(offset),species=layout.speciesOffsets.map(i=>word(current,i));
     insist(new Set(species).size===8 && species.every(s=>HATCHABLE_BASES.has(s)),"Las especies de los huevos no coinciden con Boundless.");
-    const fixed=eggScript(species,bank);
+    const fast=word(current,layout.speciesOffsets[0]+2)===FAST_BADGE_EGG_FORM;
+    const fixed=eggScript(species,bank,null,fast);
     if(fixed.every((b,i)=>current[i]===b))continue;
     const legacy=fixed.slice();
     for(const [i,mode] of layout.legacyComparisons)putWord(legacy,i,mode);

@@ -10,6 +10,10 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 - **Regalos del público de Pokéstar.** Se sortean al recibirlos, con el mismo conjunto de objetos y filtros que los objetos del suelo. Se mantiene la cantidad del regalo y se evita repetir el último objeto del mismo admirador.
 - **MT repetidas.** Si un objeto del suelo, un objeto oculto o un regalo iba a dar una MT que ya tienes, el juego elige otra entre las que te faltan. El sorteo consulta el bolsillo ampliado, que admite las 119 MT y las 7 MO. Cuando ya tienes las 119 MT, recibes un objeto del sorteo de campo.
 
+## Cambios pendientes de publicación
+
+- **Eclosión rápida opcional.** Al generar una ROM, puedes hacer que los huevos de medalla eclosionen en un ciclo de pasos. El ritmo normal sigue siendo el predeterminado. El actualizador conserva la opción elegida y el progreso de los huevos ya recogidos.
+
 ## 1.6.2
 
 - **Indicadores de captura Nuzlocke.** En combate, la Poké Ball junto al nombre del Pokémon salvaje se pone verde si cuenta como captura válida y dorada si es un shiny que puedes capturar. La marca roja indica que la especie figura como capturada en la Pokédex.
