@@ -162,7 +162,7 @@ function bbBlzPack(decoded,desiredSize,minRawPrefix=0,capacity=desiredSize){
 // data immediately before the table. Later updates may append another entry.
 function extensionRegions(arm){
   const table=dword(arm,0xfb0)-0x2004000,end=dword(arm,0xfb4)-0x2004000;
-  insist(end===arm.length && table>=0xc367c && (end-table)%16===0 && end-table>=96 && end-table<=272,"Tabla de memoria de Boundless desconocida.");
+  insist(end===arm.length && table>=0xc367c && (end-table)%16===0 && end-table>=96 && end-table<=384,"Tabla de memoria de Boundless desconocida.");
   const rows=[];let start=table;
   for(let p=end-16;p>=table+96;p-=16){
     const size=dword(arm,p+4),address=dword(arm,p);
@@ -178,7 +178,7 @@ function extensionRegions(arm){
 // it requests the large second heap. Leave another 1 KiB for the arena.
 function fitBootHeap(arm){
   const regions=extensionRegions(arm);
-  if(!regions.some(r=>dword(arm,r.start+r.size-4)===0x314f5645))return false;
+  if(!regions.some(r=>[0x314f5645,0x31504f52].includes(dword(arm,r.start+r.size-4))))return false;
   const end=dword(arm,0x773f0),normal=0x1a3e00,at=0x8ae70;
   const budget=address=>Math.min(normal,Math.floor((0x23e0000-Math.ceil(address/32)*32-0x7c60-0x400)/32)*32);
   const size=budget(end),current=dword(arm,at);
@@ -187,7 +187,7 @@ function fitBootHeap(arm){
     dword(arm,at-16)===0x48ae00 && size>=0x1a0000,
     "La distribución de memoria al arrancar difiere de Boundless.");
   // An update can append the trainer section after an already repaired game.
-  insist(current===normal || current===size || current===budget(end-0xa00) || ([0x314c4956,0x34353142,0x354f484b,0x37354242].includes(dword(arm,regions[0].start+regions[0].size-4)) && current===budget(end-regions[0].size)),
+  insist(current===normal || current===size || current===budget(end-0xa00) || ([0x314c4956,0x34353142,0x354f484b,0x37354242,0x31504f52,0x31544353].includes(dword(arm,regions[0].start+regions[0].size-4)) && current===budget(end-regions[0].size)),
     "El tamaño de memoria de esta ROM fue modificado por otra herramienta.");
   if(current===size)return false;
   new DataView(arm.buffer,arm.byteOffset,arm.byteLength).setUint32(at,size,true);

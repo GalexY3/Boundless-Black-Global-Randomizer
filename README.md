@@ -61,6 +61,25 @@ El resultado es `dist/windows-x64/BoundlessRandomizer.exe`.
 
 El modo dinámico decide **cuándo** se sortea. El modo por ejemplar decide **qué Pokémon comparten el resultado**. Un salvaje puede salir de un encuentro dinámico y tener las mismas ranuras de habilidad que otro ejemplar de su especie.
 
+## Filtros de objetos
+
+Los objetos reutilizables incluyen Repartir Exp., Huevo Suerte, Restos, los objetos Elegidos y los que Boundless devuelve después del combate, como Banda Focus, Globo Helio y Seguro Debilidad. Las recogidas compatibles cambian de sitio conservando las cantidades originales del mapa. Los regalos reutilizables y los surtidos que ya los venden mantienen sus fuentes. Ni el sorteo común ni los reemplazos de MT repetidas generan copias adicionales. Las megapiedras y las MT conservan sus propias reglas.
+
+Las gemas, las bayas y los objetos que se gastan al evolucionar siguen en el sorteo normal y pueden repetirse. Al generar, puedes excluir Repartir Exp. o los objetos X, Directo y Protección X por separado. Los filtros se aplican al surtido normal de las tiendas, a las recogidas visibles y ocultas y a los regalos compatibles. El intercambio de la Escama Roja por Repartir Exp. conserva su recompensa original. Los archivos de ajustes anteriores cargan con las dos casillas desactivadas.
+
+Al actualizar, los premios ya asignados y el inventario del jugador se conservan. Se retiran los objetos reutilizables de la lista de posibles sustituciones de MT repetidas. Los nuevos sorteos de regalos respetan el filtro de objetos X guardado en la ROM.
+## Ajustes y capturas estáticas
+
+El generador agrupa los ajustes en cuatro pestañas de Pokémon, Combate, Objetos y MT, y Reglas. Cambiar de pestaña conserva las selecciones. Los perfiles sirven como punto de partida y el archivo de ajustes guarda las opciones de la partida.
+
+En **Reglas**, las capturas estáticas independientes tienen su propia casilla. Requieren Nuzlocke y funcionan aunque se dejen las especies estáticas originales. El primer encuentro elegible consume el registro del evento al iniciar el combate, incluso si huyes o debilitas al Pokémon. Las excepciones de shiny y de familias ya capturadas siguen la regla Nuzlocke existente. Las capturas de rescate siguen usándose en los encuentros ordinarios.
+
+Hay 129 registros para 139 llamadas de combate en la ROM 1.0.1. Las variantes del mismo evento comparten una oportunidad, incluida la sala de Heatran en los dos mapas. Los Foongus y Amoonguss que imitan objetos conservan el registro de zona porque comparten un guion con nivel variable y sin una identidad propia por ejemplar en la llamada. Los regalos, los errantes, las grutas y las escenas que impiden usar Poké Balls siguen sus reglas habituales.
+
+La opción se elige al generar la ROM. El actualizador puede conservarla en una ROM que ya la tenga. El aviso del mapa y el radar del Holomisor muestran la captura ordinaria de la zona. La marca de batalla refleja la elegibilidad del encuentro actual.
+
+Puedes elegir por separado las evoluciones en solitario, la última etapa evolutiva desde nivel 50, el veto de movimientos fulminantes, la sustitución de MT repetidas y el uso de Caramelos Raros en tandas. Desactivar la sustitución de MT no desactiva el sorteo de MT de gimnasio. Los perfiles y los archivos de ajustes anteriores mantienen sus valores históricos. El actualizador conserva estas cinco elecciones en las ROM que ya las guardan.
+
 ## Registro de captura de Montaña Reversia
 
 En Boundless Black 2 v1.0.1, el exterior y las salas de la cueva usan el mismo registro Nuzlocke `132`, aunque cada mapa tenga su propia tabla de encuentros. Consumir una captura normal en el exterior también gasta la de la cueva. La puerta de la Casa Extraña y la salida a Pueblo Arenisca cruzan a registros propios.
