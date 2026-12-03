@@ -1,8 +1,12 @@
 # Historial de cambios
 
-Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.6.4).
+Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.6.5).
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
+
+## 1.6.5
+
+- **Premios de combates opcionales.** Una casilla en Objetos y MT añade un objeto sorteado por semilla tras la primera victoria en 15 retos de personajes míticos. Los premios que no quepan en la mochila quedan pendientes en el Centro Pokémon de Ciudad Engobe. El actualizador conserva los premios de la ROM. [Tarea #39](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/39).
 
 ## 1.6.4
 

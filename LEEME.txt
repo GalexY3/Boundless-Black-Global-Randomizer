@@ -1,10 +1,14 @@
-Boundless Black 2 · Randomizador 1.6.4
+Boundless Black 2 · Randomizador 1.6.5
 
 PARA EMPEZAR
 
 Abre Randomizador-Boundless.html en tu navegador y selecciona una copia limpia de Boundless Black 2 v1.0.1. Elige la semilla y tus opciones, genera la ROM y ábrela en melonDS. Para jugar con los mismos ajustes que otra persona, compartid también el archivo de ajustes exportado.
 
 Para continuar una partida, abre actualizar.html con la ROM randomizada que ya juegas. Haz una copia de tu .sav con el mismo nombre que la ROM actualizada y elige Continuar en el juego. Las opciones de generación ya activadas se conservan.
+
+NOVEDADES 1.6.5
+
+- Premios aleatorios opcionales tras la primera victoria contra 15 personajes míticos. Actívalos en Objetos y MT. Si falta espacio en la mochila, recoge el premio pendiente en el Centro Pokémon de Ciudad Engobe.
 
 NOVEDADES 1.6.4
 

@@ -2,7 +2,7 @@
 
 Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El generador y el actualizador funcionan en el navegador con archivos locales.
 
-- **Último ZIP publicado.** [Descargar el randomizador 1.6.4](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.6.4/randomizador-1.6.4.zip).
+- **Último ZIP publicado.** [Descargar el randomizador 1.6.5](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.6.5/randomizador-1.6.5.zip).
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
@@ -22,7 +22,7 @@ Para compartir una partida, exporta los ajustes con la semilla. Usad el mismo ar
 3. Copia el `.sav` con el mismo nombre que la ROM actualizada. Por ejemplo, `MiPartida-actualizada.nds` y `MiPartida-actualizada.sav`. Colócalos juntos o usa la carpeta de guardados configurada en melonDS.
 4. Abre la ROM actualizada y elige **Continuar** desde el título. Comprueba el equipo y el PC antes de guardar. Usa el guardado normal del juego.
 
-Las opciones de generación, como el NPC, las grutas, el reparto de habilidades y los movimientos por ejemplar, se conservan cuando ya están activadas en la ROM. Para elegirlas desde cero, usa el generador con una copia limpia. La adaptación a Boundless Black 2 **v1.0.8** se sigue por separado. [Tarea #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14).
+Las opciones de generación, como el NPC, las grutas, el reparto de habilidades, los movimientos por ejemplar y los premios de combate, se conservan cuando ya están activadas en la ROM. Para elegirlas desde cero, usa el generador con una copia limpia. La adaptación a Boundless Black 2 **v1.0.8** se sigue por separado. [Tarea #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14).
 
 ## Pokémon
 
@@ -42,6 +42,8 @@ Las opciones de generación, como el NPC, las grutas, el reparto de habilidades 
 
 ## Objetos y MT
 
+- **Premios aleatorios por vencer a personajes míticos.** Activa la casilla al generar la ROM. La semilla fija un objeto adicional por reto, con los filtros de objetos de tus ajustes. Lo recibes tras la primera victoria. Si la mochila está llena, puedes recogerlo en la planta baja del Centro Pokémon de Ciudad Engobe.
+- **Retos con premio.** Valerie, Wattson, Korrina, Brycen, Leon, Clemont, Diantha, Crasher Wake, Misty, Lt. Surge, Nessa, Dawn, Red, AZ y Cynthia en sus encuentros especiales de campo.
 - **Sorteo fijo o al recoger.** Activa el sorteo de objetos del mapa para cambiar recogidas, regalos compatibles y MT de los gimnasios. La casilla **Sortear los objetos del mapa al recogerlos** calcula el premio de las recogidas ordinarias compatibles al interactuar. La misma semilla y ubicación dan el mismo resultado al recargar o con la bolsa llena. Se conservan las cantidades y se aplican los filtros elegidos.
 - **MT.** Puedes sortear las MT de las tiendas y su compatibilidad por especie o forma. **Sustituir las MT repetidas por objetos normales** entrega un objeto compatible si ya tienes la MT de una fuente admitida y conserva su cantidad. El sorteo de las MT de gimnasio también funciona por separado.
 - **Filtros y reutilizables.** Puedes excluir curativos, cartas, megapiedras, Repartir Exp. y objetos X por separado. Los objetos reutilizables, como Restos, Banda Focus y Globo Helio, cambian de ubicación en las recogidas compatibles sin generar copias adicionales. Las gemas, las bayas y los objetos consumidos al evolucionar siguen en el sorteo ordinario.
