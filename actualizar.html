@@ -1426,6 +1426,33 @@ function addCaptureClauses(arm,overlay,progress){
   }
   return out;
 }
+// Boundless Black 2 v1.0.8 removes two WorkOr instructions for script 426.
+// Write NOPs so every jump keeps its existing target and any randomized
+// species, capture flags and other changes in this script are preserved.
+function patchDragonShinyLocks(row){
+  const was=[19,0x8024,0x10],now=[351,351,351];
+  const matches=(at,words)=>words.every((value,i)=>word(row,at+i*2)===value);
+  const offsets=[0x396,0x722];
+  for(const at of offsets){
+    insist(matches(at-6,[40,0x8024,1]) && (matches(at,was)||matches(at,now)),
+      "No se reconoce la condición shiny de Reshiram y Zekrom en la Torre Duodraco.");
+  }
+  for(const at of [0x3c4,0x3e3,0x739]){
+    insist(word(row,at)===372 && word(row,at+6)===0x8024,"No se reconoce el combate de la Torre Duodraco.");
+  }
+  let changed=false;
+  for(const at of offsets){
+    if(matches(at,now))continue;
+    now.forEach((op,i)=>putWord(row,at+i*2,op));
+    changed=true;
+  }
+  return changed;
+}
+async function dragonShinyEdition(file){
+  const ed=romEditor(file);
+  return patchDragonShinyLocks((await ed.read("scripts"))[426])?ed.result():null;
+}
+
 function setShinyRate(arm,report){
   // PML_UtilPIDIsRare compares the 16-bit XOR of trainer ID and personality.
   const pos=0x18df0;
@@ -3650,6 +3677,7 @@ async function generate(file,o){
   }
   if(o.ballPrice || o.shopTms)await applyBallPrice(file,editor,o,r);
   if(o.shinyRate)setShinyRate(await editor.code("arm9"),r);
+  patchDragonShinyLocks((await read("scripts"))[426]);
   if(o.nuzlocke || dynamicPool){
     const arm=await editor.code("arm9"),overlay=o.nuzlocke?await editor.code("ov167"):null;
     if(overlay)editNuzlockeNative(arm,overlay,r);
@@ -3764,7 +3792,8 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true){
     if(previous||extensionRegions(arm).some(r=>dword(arm,r.start+r.size-4)===TM_DUPLICATE_LEGACY_MARK)){
       const reroll=await tmDuplicateEdition(file);
       const gyms=fieldTms && await gymTmEdition(reroll||file);
-      return gyms||reroll?{rom:gyms||reroll,updated:0}:null;
+      const dragons=await dragonShinyEdition(gyms||reroll||file);
+      return dragons||gyms||reroll?{rom:dragons||gyms||reroll,updated:0}:null;
     }
   }
   const base=await updateWithBattles(file,battle);
@@ -3783,8 +3812,9 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true){
   const gyms=fieldTms && await gymTmEdition(reroll||prepared);
   const megaDex=await megaDexEdition(gyms||reroll||prepared);
   const candies=await candyBatchEdition(megaDex||gyms||reroll||prepared);
-  return candies||megaDex||gyms||reroll||capture||mega||battleInfo||eggs||ban||changes||expedition||encounters||modern
-    ?{rom:candies||megaDex||gyms||reroll||prepared,updated:base?.updated||0}:base;
+  const final=candies||megaDex||gyms||reroll||prepared,dragons=await dragonShinyEdition(final);
+  return dragons||candies||megaDex||gyms||reroll||capture||mega||battleInfo||eggs||ban||changes||expedition||encounters||modern
+    ?{rom:dragons||final,updated:base?.updated||0}:base;
 }
 
 const el=id=>document.getElementById(id),link=el("download");let url;
