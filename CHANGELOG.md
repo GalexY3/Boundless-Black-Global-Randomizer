@@ -23,6 +23,10 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 - **Reglas personalizables.** Casillas independientes para evoluciones en solitario, etapa final desde nivel 50, veto de movimientos fulminantes, reemplazo de MT repetidas y tandas de Caramelos Raros. El actualizador conserva las elecciones de la ROM.
 - **Filtros de recompensas.** Añade filtros independientes para Repartir Exp. y objetos X, Directo y Protección X en tiendas y premios compatibles. El reparto de los reutilizables cambia ubicaciones compatibles sin generar copias adicionales, incluidos los que vuelven tras un combate. Las gemas y los objetos que se gastan al evolucionar pueden repetirse. Los repartos ya asignados se conservan al actualizar.
 - **Reshiram y Zekrom shiny.** Se incorpora la corrección del guion de la Torre Duodraco de Boundless Black 2 v1.0.8. Se conservan las especies sorteadas y la probabilidad shiny elegida. Probado con generación y actualización sobre la base 1.0.1.
+- **Grutas ocultas shiny.** Se incorpora la corrección del guion común de las grutas de Boundless Black 2 v1.0.6. Se elimina el bloqueo shiny al generar o actualizar una ROM, conservando el resto de las condiciones del encuentro.
+- **Compatibilidad con hardware.** Se incorporan los cambios de la 1.0.4 para el arranque, la experiencia en combate y la salida de la pantalla del equipo. Las tres rutinas se contrastaron con el parche oficial.
+- **Guardados interrumpidos.** Se incorpora el manejo de resultados de carga de la 1.0.6. Cuando el juego recupera la copia parcial, también carga los bloques adicionales de Boundless. Conserva el formato de los guardados.
+- **Probabilidad shiny de los encuentros.** Se incorpora el cálculo de la 1.0.8 para comprobar el PID después de ajustar su bit alto. Los encuentros compatibles pueden hacer hasta 16 intentos y usan la probabilidad elegida en cada uno. Los casos con shiny obligatorio o prohibido conservan sus reglas.
 
 ## 1.6.3
 

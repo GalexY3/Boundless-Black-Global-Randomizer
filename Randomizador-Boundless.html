@@ -1572,6 +1572,79 @@ function patchDragonShinyLocks(row){
   return changed;
 }
 
+// v1.0.6 removes the NOT_SHINY flag from the shared Hidden Grotto script.
+function patchGrottoShinyLock(row){
+  const matches=(at,words)=>words.every((value,i)=>word(row,at+i*2)===value);
+  insist(matches(0x5c,[40,0x8024,0,19,0x8024,8]) &&
+    matches(0x6e,[19,0x8024,128,19,0x8024,512]) &&
+    matches(0xe0,[0x297,0x8021,0x8020,0x8022,0x8024]),
+    "No se reconoce el combate de las grutas ocultas.");
+  if(matches(0x68,[351,351,351]))return false;
+  insist(matches(0x68,[19,0x8024,16]),"No se reconoce el bloqueo shiny de las grutas ocultas.");
+  for(let at=0x68;at<0x6e;at+=2)putWord(row,at,351);
+  return true;
+}
+function patchEncounterShinyLocks(scripts){
+  const dragons=patchDragonShinyLocks(scripts[426]);
+  const grottos=patchGrottoShinyLock(scripts[1036]);
+  return dragons||grottos;
+}
+
+// v1.0.4 avoids probing the retail infrared cartridge on replacement hardware.
+function patchInfraredCartridgeCheck(overlay){
+  const at=0x1b8,original=0xf7ffb508,fixed=0x47702001;
+  insist(dword(overlay,at+4)===0xf7ffff21 && dword(overlay,at+8)===0x28aaff1f &&
+    dword(overlay,at+12)===0x2001d101,"No se reconoce la comprobación infrarroja de la tarjeta.");
+  if(dword(overlay,at)===fixed)return false;
+  insist(dword(overlay,at)===original,"No se reconoce la comprobación infrarroja de la tarjeta.");
+  putWord(overlay,at,0x2001);
+  putWord(overlay,at+2,0x4770);
+  return true;
+}
+// v1.0.6 handles the native backup-load results before loading the extra blocks.
+function patchInterruptedSaveLoad(arm){
+  const at=0xa1148;
+  const before=bbDexHex("019b002bf9d18026019f76008022484b3800190052000393");
+  // For a partially recovered save, load the extra blocks and return status 2.
+  // For no save or a broken save, run the existing in-memory initializer.
+  const after=bbDexHex("019b022b03d10298fff76efef5e7032b1fd0002b1dd0f0e7");
+  insist(dword(arm,0x36e6a)===0xfb81f1c8 && dword(arm,0xa10b0)===0xb085b5f0 &&
+    dword(arm,0xa119a)===0x21804f39,"No se reconoce la carga del guardado de Boundless.");
+  if(after.every((value,i)=>arm[at+i]===value))return false;
+  insist(before.every((value,i)=>arm[at+i]===value),"No se reconoce la recuperación del guardado de Boundless.");
+  arm.set(after,at);
+  return true;
+}
+// v1.0.4 leaves startup state alone when the retail cartridge check fails.
+function patchStartupCompatibility(arm){
+  const at=0x12678;
+  insist(word(arm,at+2)===0x1c04 && dword(arm,at+8)===0xf7ef227f,
+    "No se reconoce la comprobación de arranque de Boundless.");
+  if(word(arm,at)===0x4770)return false;
+  insist(word(arm,at)===0xb510,"No se reconoce la comprobación de arranque de Boundless.");
+  putWord(arm,at,0x4770);
+  return true;
+}
+// v1.0.4 releases the party list heap directly when leaving the list for a summary.
+function patchPartySummaryExit(overlay){
+  const at=0x10e;
+  const before=bbDexHex("084802a901aa09f008ec"),after=bbDexHex("02a801a9c046fff79cff");
+  insist(dword(overlay,at-6)===0x42814808 && word(overlay,at-2)===0xd105 &&
+    word(overlay,at+10)===0xe003,"No se reconoce la salida de la pantalla del equipo.");
+  if(after.every((value,i)=>overlay[at+i]===value))return false;
+  insist(before.every((value,i)=>overlay[at+i]===value),"No se reconoce la salida de la pantalla del equipo.");
+  overlay.set(after,at);
+  return true;
+}
+async function applyBaseCompatibility(editor){
+  const shiny=patchEncounterShinyLocks(await editor.read("scripts"));
+  const infrared=patchInfraredCartridgeCheck(await editor.code("ov338"));
+  const party=patchPartySummaryExit(await editor.code("ov165"));
+  const arm=await editor.code("arm9"),startup=patchStartupCompatibility(arm);
+  const save=patchInterruptedSaveLoad(arm);
+  return shiny||infrared||party||startup||save;
+}
+
 function addCaptureClauses(arm,overlay,progress){
   const start=0x2232080, table=0xc367c;
   insist(arm.length===table+96 && dword(arm,0xfb0)===0x2004000+table &&
@@ -1596,6 +1669,44 @@ function addCaptureClauses(arm,overlay,progress){
   }
   return out;
 }
+// v1.0.8 retries random wild PIDs after applying the encounter's final high bit.
+const WILD_SHINY_RETRY_MARK=0x31524853; // SHR1
+const WILD_SHINY_RETRY_CODE="f0b587b004930d9e0c9b01960093049b05000f00039200f049f80400022e1ed12b0c6b4005930d360122059b6340134218d080210906214328000c4b984700280dd1022301930c9b390000932800049b039a00f02bf8013e0400002ee4d1200007b0f0bd61004908e6e7c046d9cd0102";
+async function installWildShinyRerolls(editor){
+  const arm=await editor.code("arm9"),base=0x2004000,fieldBase=0x217f600,hook=0x21a156e;
+  const field=await editor.code("ov36"),regions=extensionRegions(arm),at=hook-fieldBase;
+  const previous=regions.find(r=>dword(arm,r.start+r.size-4)===WILD_SHINY_RETRY_MARK);
+  if(previous){
+    const call=new Uint8Array(4);
+    bbDexBranch(call,0,hook,previous.address);
+    insist(dword(field,at)===dword(call,0),"No se reconoce la corrección shiny de encuentros.");
+    return false;
+  }
+  insist(dword((await editor.overlay(36)).entry,4)===fieldBase && dword(field,at)===0xf8c3f67c &&
+    dword(arm,0x9f87c)===0x1c1db5f8 && dword(arm,0x9f884)===0x2d029200,
+    "No se reconoce el cálculo shiny de los encuentros de Boundless.");
+  const code=bbDexHex(WILD_SHINY_RETRY_CODE),size=code.length+4;
+  const table=dword(arm,0xfb0)-base,address=dword(arm,0x773f0);
+  insist(address===(regions.length?regions[0].address+regions[0].size:0x2232080) &&
+    address+size<=0x2240000,"No hay espacio para el cálculo shiny de encuentros.");
+  // Both retries use Boundless's existing one-attempt PID function.
+  for(const offset of [0x16,0x52])bbDexBranch(code,offset,address+offset,0x2201d3c);
+  const out=new Uint8Array(arm.length+size+16),view=new DataView(out.buffer);
+  out.set(arm.subarray(0,table));
+  out.set(code,table);
+  out.set(arm.subarray(table),table+size);
+  view.setUint32(table+size-4,WILD_SHINY_RETRY_MARK,true);
+  view.setUint32(0xfb0,base+table+size,true);
+  view.setUint32(0xfb4,base+out.length,true);
+  view.setUint32(0x773f0,address+size,true);
+  view.setUint32(out.length-16,address,true);
+  view.setUint32(out.length-12,size,true);
+  fitBootHeap(out);
+  bbDexBranch(field,at,hook,address);
+  editor.replaceCode("arm9",out);
+  return true;
+}
+
 function setShinyRate(arm,report,denominator=1024){
   const threshold=shinyThreshold(denominator);
   // PML_UtilPIDIsRare compares the 16-bit XOR of trainer ID and personality.
@@ -2696,7 +2807,7 @@ function fitBootHeap(arm){
     dword(arm,at-16)===0x48ae00 && size>=0x1a0000,
     "La distribución de memoria al arrancar difiere de Boundless.");
   // An update can append the trainer section after an already repaired game.
-  insist(current===normal || current===size || current===budget(end-0xa00) || ([0x314c4956,0x34353142,0x354f484b,0x37354242,TRAINER_MEGA_MARK,CAPTURE_HUD_MARK,TM_DUPLICATE_MARK,TM_DUPLICATE_LEGACY_MARK,MEGA_DEX_TAG,CANDY_BATCH_TAG,STATIC_CAPTURE_MARK,RULE_OPTIONS_MARK].includes(dword(arm,regions[0].start+regions[0].size-4)) && current===budget(end-regions[0].size)),
+  insist(current===normal || current===size || current===budget(end-0xa00) || ([0x314c4956,0x34353142,0x354f484b,0x37354242,TRAINER_MEGA_MARK,CAPTURE_HUD_MARK,TM_DUPLICATE_MARK,TM_DUPLICATE_LEGACY_MARK,MEGA_DEX_TAG,CANDY_BATCH_TAG,STATIC_CAPTURE_MARK,RULE_OPTIONS_MARK,WILD_SHINY_RETRY_MARK].includes(dword(arm,regions[0].start+regions[0].size-4)) && current===budget(end-regions[0].size)),
     "El tamaño de memoria de esta ROM fue modificado por otra herramienta.");
   if(current===size)return false;
   new DataView(arm.buffer,arm.byteOffset,arm.byteLength).setUint32(at,size,true);
@@ -3933,7 +4044,7 @@ async function generate(file,o){
   }
   if(o.trades)editTrades({trades:await read("trades"),story:await read("story"),text:await read("text"),pool:basePool},o,r);
   if(o.fieldItems || o.shopTms || o.noHeal || o.noMail || o.noMegaStones || o.noExpShare || o.noXItems)await applyItemOptions(editor,o,r);
-  patchDragonShinyLocks((await read("scripts"))[426]);
+  await applyBaseCompatibility(editor);
   if(o.noEV){
     disableEVItems(await read("items"),r);
     editNoEVNative(await editor.code("arm9"),r);
@@ -3979,7 +4090,9 @@ async function generate(file,o){
   const candies=o.batchCandy && await candyBatchEdition(megaDex||prepared,r);
   const final=candies||megaDex||prepared;
   const staticCapture=o.nuzlocke && o.staticCapture && await staticCaptureEdition(final,r);
-  return {rom:staticCapture||final,r};
+  const shinyEditor=romEditor(staticCapture||final);
+  await installWildShinyRerolls(shinyEditor);
+  return {rom:shinyEditor.result(),r};
 }
 
 const $=id=>document.getElementById(id);
