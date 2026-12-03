@@ -11,6 +11,8 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## Cambios pendientes de publicación
 
+- **NPC de cambio de forma.** Casilla para añadir un especialista de Rotom y Deoxys al Centro Pokémon de Ciudad Engobe. Usa los cambios originales tras visitar Ciudad Caolín o Ciudad Esmalte, respectivamente.
+
 - **Objetos al recoger.** Opción para calcular el premio de las recogidas ordinarias visibles y ocultas al interactuar. La semilla fija el resultado de cada ubicación y los reintentos conservan el premio. Los filtros, las MT y las cantidades mantienen sus reglas.
 
 - **Probabilidad shiny configurable.** Elige un denominador par entre 2 y 65.536 o usa la probabilidad original. El generador muestra la probabilidad efectiva por tirada cuando el juego necesita redondearla. Los ajustes importados y las ROM ya aleatorizadas conservan su comportamiento.

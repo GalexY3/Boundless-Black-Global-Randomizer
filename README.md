@@ -131,22 +131,21 @@ Si se adopta la separación, el registro interior necesita una clave propia y li
 
 La auditoría se hizo con la ROM 1.0.1 y una copia randomizada, comparando los mapas, las puertas y las tablas de encuentros. La [tarea #8](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/8) documenta la propuesta. El juego sigue usando el registro compartido.
 
-## Evaluación del NPC de cambio de forma
+## NPC de cambio de forma
 
-La [tarea #6](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/6) evaluó un acceso opcional en el primer Centro Pokémon. La propuesta permite tener al NPC desde la primera visita y habilita cada cambio cuando la partida ya permite hacerlo por la vía original. La especie en el equipo es un requisito adicional. Obtenerla antes mediante el randomizador no adelantaría el desbloqueo.
+Activa **Añadir un NPC de cambio de forma para Rotom y Deoxys** en la pestaña **Pokémon**, dentro de **Iniciales y encuentros especiales**, al generar la ROM. El NPC aparece en la planta baja del Centro Pokémon de Ciudad Engobe. Funciona con o sin la Criapokémon de los Huevos de medalla. El actualizador conserva la elección de la ROM que recibe.
 
-| Especie o grupo | Qué se comprobó en la 1.0.1 | Propuesta |
+- **Rotom.** Visita Ciudad Caolín y lleva a Rotom en el equipo. El NPC abre la selección original de electrodomésticos, con sus movimientos especiales, confirmaciones y vuelta a la forma base.
+- **Deoxys.** Visita Ciudad Esmalte y lleva a Deoxys en el equipo. El NPC reproduce el efecto del meteorito. Cada cambio avanza en el ciclo Normal, Ataque, Defensa y Velocidad.
+
+La aparición temprana de estas especies con el randomizador no adelanta el acceso. Los eventos originales también se pueden usar en el centro comercial de la Ruta 9 y en el museo de Ciudad Esmalte. La [tarea #6](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/6) documenta la evaluación de otras formas.
+
+| Especie o grupo | Qué se comprobó en la 1.0.1 | Mecanismo |
 | --- | --- | --- |
-| **Rotom** | Seis formas en la tabla personal. En el mapa 351 del centro comercial, las interacciones con los electrodomésticos llaman al guion 1256. La hierba y las demás tablas de encuentros salvajes auditadas solo contienen la forma base. | Primer candidato. Reutilizar el flujo del electrodoméstico tras desbloquear su acceso. Cuando el cambio requiere sustituir un movimiento y el equipo de movimientos está lleno, mantener el aviso, la selección de ranura y la cancelación. |
-| **Deoxys** | Cuatro formas con fichas personales. El meteorito del mapa 17 de Ciudad Esmalte llama al guion 1252. | Primer candidato. Ofrecer Normal, Ataque, Defensa y Velocidad cuando se cumpla la progresión que da acceso al meteorito. Usar la rutina del juego que cambia la forma y registra la ficha. |
 | **Shaymin, Giratina y las formas Tótem de Tornadus, Thundurus y Landorus** | La ROM contiene sus fichas alternativas y los premios de la Gracídea, la Griseosfera y el Espejo Veraz. El sorteo ordinario protege esos objetos. | Mantener sus mecanismos nativos. Gracídea y Espejo Veraz exigen el objeto y sus condiciones originales. Giratina conserva la relación entre forma y objeto equipado. |
 | **Kyurem, Necrozma y Calyrex** | Hay fichas para las fusiones. La ROM también contiene las Riendas Unión como entrega protegida. | Mantener las fusiones en sus propias herramientas. Exigen el segundo ejemplar correcto y su recuperación al separar, además del objeto o evento correspondiente. |
 | **Variantes de captura o evolución** | Las tablas salvajes incluyen las dos variantes de Wooper y las cuatro de Oricorio. Los datos personales de Lycanroc también contienen la forma Crepuscular. | Mantener las variantes ligadas a captura, evolución, sexo o temporada con su vía de obtención. Evaluar por separado cualquier especie que tenga un objeto oficial de cambio, como los Néctares de Oricorio. |
 | **Formas de combate y formas sin ruta verificada** | La tabla de transformaciones del randomizador contiene 135 entradas. También existen formas temporales fuera de esa tabla, como Meloetta Danza y Aegislash Filo. Furfrou tiene una sola entrada de forma en la 1.0.1. | Excluir Megas, Gigantamax y otras formas temporales. Antes de admitir una forma persistente, verificar su ficha, su procedimiento de cambio y cómo se guarda. |
-
-El NPC debe operar sobre el Pokémon seleccionado y conservar su procedencia, identidad, nivel, experiencia, naturaleza, IV, EV, condición shiny y registro Nuzlocke. Los cambios de estadísticas, habilidad, Pokédex y movimientos propios de la forma deben pasar por las rutinas nativas. La auditoría confirma que cambiar forma puede recalcular estadísticas y habilidad, y que Rotom modifica movimientos. Antes de escribir en el ejemplar hay que validar la especie, la forma de destino y las condiciones de progreso. Cancelar o rechazar un cambio debe dejarlo intacto. Un cambio tampoco debe curar ni revivir al Pokémon.
-
-Antes de habilitar el NPC en el randomizador, probar el menú antes y después del desbloqueo, Rotom con los cuatro movimientos ocupados, la vuelta a la forma base, cancelar y guardar y recargar. Incluir un Pokémon debilitado y un ejemplar de una ROM con habilidades sorteadas. El primer alcance recomendado es **Rotom y Deoxys**. Los demás mecanismos siguen disponibles por sus rutas originales.
 
 Se verificaron los bloques de la ROM limpia 1.0.1 y se cotejaron las fichas, las tablas de encuentros y las referencias de los dos objetos de mapa. Para la semántica de los comandos se consultó la [decompilación de Pokémon Black 2 y White 2](https://github.com/fuddlesworth/pokebw2/blob/main/src/field/script/script_command_pokemon.c). Para contrastar la función de los objetos de forma se consultó la [guía de Boundless Black 2](https://magickappy.github.io/boundless-black-2/docs/).
 
