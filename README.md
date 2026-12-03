@@ -12,6 +12,20 @@ Randomizador para **Boundless Black 2 v1.0.1**. Genera una ROM con tu semilla y 
 
 Para compartir una semilla, exporta los ajustes y pásale el archivo a tu amigo. Usad la misma versión del randomizador y la misma ROM de partida.
 
+## Regalos ligados al guion
+
+| Regalo | Comportamiento |
+| --- | --- |
+| Zorua de N en Ciudad Fayenza | Conserva la especie y los datos de N. El diálogo y la escena usan su identidad. |
+| Deerling del laboratorio de la Ruta 6 | Conserva la especie y sus cuatro formas estacionales. |
+| Pikachu Coqueta de Pokéstar Studios | Conserva la forma en la entrega al equipo y al PC. Se mantienen los trajes asociados y los Pikachu con gorra del PWT. |
+| Premios de los líderes de Teselia | Las ocho MT se sortean al activar los objetos del mapa. El juego muestra el objeto que realmente se entrega. |
+| Premios de los líderes de Johto | Las cinco MT también se sortean. Los otros tres premios y entregas de progreso como la Poción Secreta y la Regadera se conservan. |
+| Premio de Kate en la Ruta 34 | Entra en el sorteo general de regalos de personajes. El premio sigue siendo de una unidad y la comprobación de espacio usa el objeto sorteado. |
+| Regalos con instrucciones sobre un objeto concreto | Se conservan en los guiones revisados, como la Piedra Hoja de la Torre Bellsprout, las dos Lure Balls de la Ruta 32 y el premio por intercambiar la Escama Roja. |
+
+Si ya tienes la MT sorteada de un líder, se aplica la misma sustitución que en el resto del mapa y recibes un objeto común. Al actualizar, el sorteo afecta a las entregas pendientes. Los indicadores de entrega y el contenido del guardado se conservan.
+
 ## Actualizar sin perder tu partida
 
 1. Guarda desde el menú del juego y cierra melonDS. Conserva una copia de la ROM que estás jugando (`.nds`) y del guardado normal (`.sav`).
@@ -46,6 +60,23 @@ El resultado es `dist/windows-x64/BoundlessRandomizer.exe`.
 | Objetos del mapa | El sorteo fija el objeto de cada ubicación al generar la ROM. La opción de sortear al recoger está en discusión en la [tarea sobre objetos dinámicos](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/12). |
 
 El modo dinámico decide **cuándo** se sortea. El modo por ejemplar decide **qué Pokémon comparten el resultado**. Un salvaje puede salir de un encuentro dinámico y tener las mismas ranuras de habilidad que otro ejemplar de su especie.
+
+## Registro de captura de Montaña Reversia
+
+En Boundless Black 2 v1.0.1, el exterior y las salas de la cueva usan el mismo registro Nuzlocke `132`, aunque cada mapa tenga su propia tabla de encuentros. Consumir una captura normal en el exterior también gasta la de la cueva. La puerta de la Casa Extraña y la salida a Pueblo Arenisca cruzan a registros propios.
+
+| Área | Mapas de la ROM | Tablas de encuentros | Captura normal propuesta |
+| --- | --- | --- | --- |
+| Sendero exterior desde Pueblo Chamota | `461` | `48` | Una oportunidad al aire libre. Se conserva el registro `132` para el exterior. |
+| Cueva de Negro 2 | `531–536` | `49–54` | Una sola oportunidad interior entre todas las salas. |
+| Variante de Blanco 2 incluida en los datos | `537–542` | `55–60` | La misma oportunidad interior si se accede a esa variante. |
+| Casa Extraña y Pueblo Arenisca | Entrada de la casa `462` y pueblo `412` | `61` y `132`, respectivamente | Conservan sus registros propios `133` y `42`. |
+
+La cueva empieza al cruzar una puerta desde el mapa exterior `461` hacia `531` o `535` (variante alternativa `537` o `541`). Los mapas `536` y `542` conectan la cueva con Pueblo Arenisca y cuentan como interior hasta cruzar la salida. Los salvajes de la sala de Heatran (`534` o `540`) también cuentan como interior. La regla de captura del combate estático de Heatran se trata en la [tarea #9](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/9).
+
+Si se adopta la separación, el registro interior necesita una clave propia y libre en el guardado. Para migrar se leería el bit compartido `132` una sola vez. Si estaba gastado, ambos registros quedarían gastados, porque el guardado antiguo no indica dónde se consumió la oportunidad. Si estaba libre, ambos quedarían disponibles. Un indicador de migración impediría que una actualización posterior copiara de nuevo ese estado. El registro de combate, la Poké Ball, el aviso de campo y el radar del Holomisor tendrían que resolver la misma clave sin cambiar el nombre mostrado del mapa.
+
+La auditoría se hizo con la ROM 1.0.1 y una copia randomizada, comparando los mapas, las puertas y las tablas de encuentros. La [tarea #8](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/8) documenta la propuesta. El juego sigue usando el registro compartido.
 
 ## Desarrollo sobre la base 1.0.1
 

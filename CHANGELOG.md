@@ -9,6 +9,14 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 - **Pokéstar Studios.** Los Pokémon de alquiler de las películas conservan sus habilidades y EV de guion para que las escenas se puedan resolver como estaban diseñadas.
 - **Regalos del público de Pokéstar.** Se sortean al recibirlos, con el mismo conjunto de objetos y filtros que los objetos del suelo. Se mantiene la cantidad del regalo y se evita repetir el último objeto del mismo admirador.
 
+## Cambios pendientes de publicación
+
+- **Eclosión rápida opcional.** Al generar una ROM, puedes hacer que los huevos de medalla eclosionen en un ciclo de pasos. El ritmo normal sigue siendo el predeterminado. El actualizador conserva la opción elegida y el progreso de los huevos ya recogidos.
+- **Cartas y megapiedras.** Los dos filtros se pueden ajustar por separado. Al sortear los objetos con megapiedras permitidas, las recogidas compatibles cambian de ubicación sin duplicar la piedra. El informe indica la zona y las coordenadas. Los ajustes anteriores conservan la selección de ambos filtros.
+- **Megaevoluciones en la Pokédex.** Pulsa Y en INFO tras capturar la especie para consultar cada ficha Mega y su habilidad de combate. Funciona al generar una ROM o al actualizar una partida con el panel de habilidades.
+- **Caramelos Raros seguidos.** Elige la cantidad al seleccionar un Pokémon. La bolsa y el límite de nivel acotan la selección. Se procesa cada nivel con sus movimientos y evoluciones. Cancela con B entre caramelos para conservar los que queden.
+- **Regalos de guion.** El sorteo de objetos del mapa también cambia las ocho MT de Teselia y las cinco de Johto. Si ya tienes la MT sorteada, recibes el objeto alternativo que anuncia el juego. El premio de Kate en la Ruta 34 también entra en el sorteo de regalos de personajes. Al actualizar, las entregas ya registradas y el contenido del guardado se conservan.
+
 ## 1.6.3
 
 - **MT repetidas.** Si un objeto visible, un objeto oculto, una papelera normal o un regalo compatible va a dar una MT que ya tienes, recibes un objeto al azar del conjunto normal de campo. Se respetan los filtros del sorteo y se conserva la cantidad del premio. También se puede aplicar a una partida empezada mediante el actualizador.
