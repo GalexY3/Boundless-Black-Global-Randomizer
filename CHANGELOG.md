@@ -11,6 +11,8 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## Cambios pendientes de publicación
 
+- **Probabilidad shiny configurable.** Elige un denominador par entre 2 y 65.536 o usa la probabilidad original. El generador muestra la probabilidad efectiva por tirada cuando el juego necesita redondearla. Los ajustes importados y las ROM ya aleatorizadas conservan su comportamiento.
+
 - **Eclosión rápida opcional.** Al generar una ROM, puedes hacer que los huevos de medalla eclosionen en un ciclo de pasos. El ritmo normal sigue siendo el predeterminado. El actualizador conserva la opción elegida y el progreso de los huevos ya recogidos.
 - **Cartas y megapiedras.** Los dos filtros se pueden ajustar por separado. Al sortear los objetos con megapiedras permitidas, las recogidas compatibles cambian de ubicación sin duplicar la piedra. El informe indica la zona y las coordenadas. Los ajustes anteriores conservan la selección de ambos filtros.
 - **Megaevoluciones en la Pokédex.** Pulsa Y en INFO tras capturar la especie para consultar cada ficha Mega y su habilidad de combate. Funciona al generar una ROM o al actualizar una partida con el panel de habilidades.

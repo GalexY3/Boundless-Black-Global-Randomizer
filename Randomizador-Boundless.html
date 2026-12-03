@@ -17,7 +17,7 @@
 <section class="card"><h2>Habilidades y ataques</h2><p>Guillotina, Perforador, Fisura y Frío Polar están vetados para todos los Pokémon, incluidos los que ya están en tu partida. Se sustituyen por Cuchillada, Cornada, Terratemblor y Viento Hielo, respectivamente.</p><label class="check"><input type="checkbox" id="abilities">Cambiar las habilidades normales y ocultas de cada especie</label><label class="check"><input type="checkbox" id="banNegative">Quitar habilidades que perjudican a su portador</label><p class="hint">Ausente, Inicio Lento, Flaqueza, Zoquete y Rezagado. Por ejemplo, Ausente obliga a descansar un turno de cada dos.</p><label class="check"><input type="checkbox" id="banBad">Quitar las habilidades que ZX considera poco útiles</label><details><summary class="hint">Ver cuáles se quitan</summary><p class="hint">Menos, Más, Anticipación, Alerta, Cacheo, Recogemiel, Rompeaura, Receptor y Reacción Química. Se incluyen las que ZX excluye para partidas centradas en combates individuales: Compiescolta, Alma Cura, Telepatía, Simbiosis y Batería. El sorteo también evita asignar habilidades que dependen de una especie concreta, como Predicción o Multitipo. Se respetan en sus portadores originales cuando intervienen en una transformación. Cada filtro sustituye también las habilidades originales que estén en su lista.</p></details><label class="check"><input type="checkbox" id="banAbilities">Excluir siete habilidades muy ventajosas, como Superguarda y Potencia</label><details><summary class="hint">Ver las siete habilidades</summary><p class="hint">Superguarda, Potencia, Energía Pura, Amor Filial, Veleta, Trampa Arena y Sombratrampa. El filtro también se puede aplicar a las habilidades originales.</p></details><label class="field">Movimientos que aprende cada especie por nivel<select id="moveMode" aria-describedby="moveModeHelp"><option value="off" data-help="Cada especie aprende los movimientos de Boundless en los niveles habituales.">Mantener sus movimientos originales</option><option value="any" data-help="Se sortean los movimientos de la lista que aprende cada especie. Si aprende alguno entre los niveles 1 y 5, al menos uno de esos primeros movimientos hará daño.">Aprender movimientos nuevos de cualquier tipo</option><option value="type" data-help="Un Pokémon de Agua tendrá más oportunidades de aprender ataques de Agua. También podrán tocarle ataques de otros tipos.">Aprender movimientos nuevos, priorizando su tipo</option><option value="order" data-help="La especie conserva su lista de movimientos. A partir del nivel 6 pueden cambiar de orden dentro de tres tramos de nivel (6–24, 25–49 y 50–100).">Conservar sus movimientos y cambiar el orden</option></select></label><p class="hint" id="moveModeHelp"></p></section>
 <section class="card"><h2>Máquinas técnicas</h2><label class="check"><input type="checkbox" id="shopTms">Cambiar qué MT se venden en cada tienda</label><label class="check"><input type="checkbox" id="tmCompat">Cambiar qué MT puede usar cada especie</label><p class="hint">Si una especie podía aprender 20 de las 119 MT, seguirá pudiendo aprender 20, aunque podrán ser otras. Las MO conservan sus usuarios habituales.</p></section>
 <section class="card"><h2>Combate y Pokédex</h2><p class="hint">Con las habilidades de la Pokédex activadas, pulsa Y en INFO para ver las fichas Mega de una especie capturada.</p><p class="hint">En combate, abre Lucha y señala un ataque con la cruceta. Mantén Y para ver qué hace, su tipo, su potencia base y su precisión base. «Sin tirada» indica que el juego omite la comprobación de precisión. Suelta Y para volver a los cuatro ataques sin gastar el turno. Mantén R para mostrar los tipos actuales de los Pokémon en sus barras de PS. Suelta R para volver a ver sus nombres.</p><label class="check"><input type="checkbox" id="dexAbilities">Ver las habilidades normales y la oculta en la ficha de las especies capturadas</label><p class="hint">Con INFO abierta, pulsa L para leer la primera habilidad, R para la segunda o L y R a la vez para la oculta. START recupera la lista y SELECT muestra la descripción de la especie. Si todavía no has visto ninguna especie de Teselia, la Pokédex abre la lista nacional.</p></section><section class="card"><h2>Objetos y tiendas</h2><p class="hint">Puedes sustituir movimientos MO como Vuelo o Buceo cuando aprendas otro ataque. Al curar el equipo en un Centro Pokémon recibes cargas de Pokévial en el bolsillo de objetos clave. Empiezas con una carga y ganas capacidad para otra por medalla, hasta nueve. Cada uso recupera los PS, los PP y el estado de todos los Pokémon en pie.</p><p class="hint">Cada puesto conserva sus productos permitidos. Cuando los filtros retiran todo, vende Poké Balls, Repelentes y Cuerdas Huida. La Banda Focus vuelve a su portador al terminar el combate. Una gema se gasta si potencia un ataque. Las 17 tablas de Arceus pueden salir al sortear objetos. Cualquier Pokémon puede llevar una para potenciar los movimientos de su tipo. Los demás objetos propios de legendarios y singulares siguen fuera del sorteo. Se retiran los objetos de entrenamiento de EV, incluidas las seis bayas que los reducen.</p><label class="check"><input type="checkbox" id="fieldItems">Sortear regalos, objetos del suelo y MT de gimnasios y papeleras</label><p class="hint">Pueden cambiar regalos como el Mineral Evolutivo o el Casco Dentado. Cada personaje mantiene la cantidad y las condiciones de entrega. Se conservan los objetos clave, los regalos de historia, las MO y las diez Poké Balls de Bel.</p><label class="check"><input type="checkbox" id="noHeal">Quitar pociones, antídotos y otros curativos de tiendas y sorteos. Mantener las bayas salvo las que reducen EV</label><label class="check"><input type="checkbox" id="noMail">Excluir cartas del sorteo y de las tiendas</label><label class="check"><input type="checkbox" id="noMegaStones" aria-describedby="megaHelp">Excluir megapiedras del sorteo de objetos</label><p class="hint" id="megaHelp">Si sorteas los objetos y permites las megapiedras, las recogidas compatibles cambian de sitio una sola vez. Consulta el informe para encontrar las nuevas ubicaciones.</p><label class="check"><input type="checkbox" id="ballPrice">Comprar cualquier tipo de Poké Ball por 1 ₽ la unidad</label><p class="hint">Alrededor de uno de cada cinco premios individuales será una MT. En las papeleras normales puede aparecer una MT fija para esa ubicación. Si ya la tienes, recibes un objeto al azar. Se conservan los objetos clave, las MO y las diez Poké Balls iniciales de Bel. El precio se aplica a las tiendas que cobran en dinero. Activar el precio de 1 ₽ también desactiva la reventa de Poké Balls.</p><p class="hint">En los Centros Pokémon, el segundo vendedor ofrece Caramelos Raros a 1 ₽ y Cápsulas y Parches Habilidad a 15.000 ₽ cada uno, además de su surtido local. La Poké Ball básica se vende en el mostrador normal de cada Centro. El Caramelo Raro queda sin valor de reventa.</p></section>
-<section class="card"><h2>Reglas de la partida</h2><label class="check"><input type="checkbox" id="noEV">Desactivar los puntos de esfuerzo (EV) para tu equipo y los rivales</label><p class="hint">Los EV son los puntos de entrenamiento que aumentan las estadísticas. Con esta regla quedan a cero incluso si combates, usas vitaminas o entrenas en la Galería Unión.</p><label class="check"><input type="checkbox" id="shinyRate">Probabilidad shiny de 1 entre 1.024 por tirada</label><p class="hint">Se aplica aunque juegues sin Nuzlocke. El porcentaje base es aproximadamente el 0,098 %. Un encuentro con varias tiradas puede dar una probabilidad distinta.</p><label class="check"><input type="checkbox" id="nuzlocke">Empezar el Nuzlocke después del tutorial de captura de Bell</label><p class="hint" id="nuzHelp">Las bajas permanentes y el límite de capturas por lugar empiezan al terminar la explicación de Bell en la Ruta 19. Puedes perder el primer combate contra tu rival y curar al inicial. La demostración de Bell deja libre la captura de la Ruta 19. Si ya capturaste un Shinx, puedes huir de Shinx, Luxio o Luxray y seguir buscando en esa ruta. Si decides atrapar al repetido, gastas la captura normal. Un shiny se puede capturar incluso en una ruta gastada. Si aparece solo, conserva tu oportunidad normal. Huir de una especie nueva o debilitarla gasta la oportunidad. Los Pokémon de tu equipo que caen en combate quedan a 0 PS. El juego usa la grabación de Chatot para recordar las rutas. En el juego, abre Mochila &gt; Objetos clave &gt; Xtransceiver &gt; Usar. El radar muestra el estado de captura del lugar en la pantalla superior del Holomisor. Si todo el equipo y las 40 cajas del PC se han quedado sin combatientes, al curar el equipo se recupera el primer Pokémon retirado del equipo. Colócalo primero para elegirlo. Si solo hay candidatos en el PC, se recupera el primero por orden de caja. Los huevos no cuentan. Un wipe total se confirma al curar el equipo cuando todos tus Pokémon del equipo y del PC están retirados. Recuperas uno y puedes capturar cinco Pokémon normales en cualquier ruta, incluso en la misma. Solo cuentan las capturas que consigues. Los shiny conservan su excepción. Tras la quinta vuelven los límites normales, incluidas las rutas usadas durante la recuperación. Cada wipe te hace perder el siguiente huevo de medalla pendiente de la Criapokémon, aunque todavía no hayas ganado esa medalla. Un nuevo wipe vuelve a dejar el contador en cinco.</p></section></div>
+<section class="card"><h2>Reglas de la partida</h2><label class="check"><input type="checkbox" id="noEV">Desactivar los puntos de esfuerzo (EV) para tu equipo y los rivales</label><p class="hint">Los EV son los puntos de entrenamiento que aumentan las estadísticas. Con esta regla quedan a cero incluso si combates, usas vitaminas o entrenas en la Galería Unión.</p><label class="check"><input type="checkbox" id="shinyRate">Personalizar la probabilidad shiny</label><label for="shinyDenominator">Probabilidad por tirada (1 entre N)</label><input id="shinyDenominator" type="number" min="2" max="65536" step="2" value="1024" aria-describedby="shinyRateHelp"><p class="hint" id="shinyRateHelp" aria-live="polite"></p><label class="check"><input type="checkbox" id="nuzlocke">Empezar el Nuzlocke después del tutorial de captura de Bell</label><p class="hint" id="nuzHelp">Las bajas permanentes y el límite de capturas por lugar empiezan al terminar la explicación de Bell en la Ruta 19. Puedes perder el primer combate contra tu rival y curar al inicial. La demostración de Bell deja libre la captura de la Ruta 19. Si ya capturaste un Shinx, puedes huir de Shinx, Luxio o Luxray y seguir buscando en esa ruta. Si decides atrapar al repetido, gastas la captura normal. Un shiny se puede capturar incluso en una ruta gastada. Si aparece solo, conserva tu oportunidad normal. Huir de una especie nueva o debilitarla gasta la oportunidad. Los Pokémon de tu equipo que caen en combate quedan a 0 PS. El juego usa la grabación de Chatot para recordar las rutas. En el juego, abre Mochila &gt; Objetos clave &gt; Xtransceiver &gt; Usar. El radar muestra el estado de captura del lugar en la pantalla superior del Holomisor. Si todo el equipo y las 40 cajas del PC se han quedado sin combatientes, al curar el equipo se recupera el primer Pokémon retirado del equipo. Colócalo primero para elegirlo. Si solo hay candidatos en el PC, se recupera el primero por orden de caja. Los huevos no cuentan. Un wipe total se confirma al curar el equipo cuando todos tus Pokémon del equipo y del PC están retirados. Recuperas uno y puedes capturar cinco Pokémon normales en cualquier ruta, incluso en la misma. Solo cuentan las capturas que consigues. Los shiny conservan su excepción. Tras la quinta vuelven los límites normales, incluidas las rutas usadas durante la recuperación. Cada wipe te hace perder el siguiente huevo de medalla pendiente de la Criapokémon, aunque todavía no hayas ganado esa medalla. Un nuevo wipe vuelve a dejar el contador en cinco.</p></section></div>
 <div class="actions"><button class="primary" id="generate" disabled>Generar ROM</button><span id="taskStatus" class="status" role="status"></span></div><section class="card" id="result" hidden><h2>Partida generada</h2><p class="summary" id="summary"></p><p id="details" class="hint"></p><div id="runWarnings"></div><p id="nuzInfo" hidden></p><div class="actions"><a class="button primary" id="saveRom">Descargar .nds</a><a class="button" id="log">Descargar la lista de cambios (con spoilers)</a></div><p class="hint">Abre la nueva ROM en tu emulador y empieza una partida nueva. El informe revela las sustituciones.</p></section>
 <details class="card"><summary>Compatibilidad y alcance</summary><p><a href="./actualizar.html">Actualizar una ROM que ya estás jugando (entrenadores, tiendas y reglas tras un wipe)</a></p><p><a href="./reparar.html">Reparar una ROM que se queda en blanco antes del título</a> · <a href="./arranque.html">Comparar dos ROM</a></p><p>Se comprueban los 64 bloques de la ROM con las sumas de cada parche oficial (1.0 y 1.0.1). El archivo se procesa en este navegador. La Pokédex del autor proporciona los identificadores internos del hack, sus formas y los datos de equilibrio.</p><p>El informe recoge las sustituciones por tipo y por número de registro. Los diálogos de eventos que mencionan un objeto concreto y el mapa de hábitats pueden conservar textos del hack. Las habilidades que controlan transformaciones especiales se mantienen cuando su cambio impediría la transformación.</p><p>Versión del randomizador 1.4. Referencias: <a href="https://magickappy.github.io/boundless-black-2/download/" target="_blank" rel="noreferrer">parche de magickappy</a>, <a href="https://magickappy.github.io/boundless-black-2/docs/" target="_blank" rel="noreferrer">guía del hack</a> y configuración de Negro 2 en PokeRandoZX 4.6.1.</p><h2 class="gap">Diagnóstico de compatibilidad</h2><p>Si quieres compartir las tablas que usa el randomizador para una prueba técnica, selecciona la ROM, espera a que se verifique y guarda las cinco tablas básicas. En la web también puedes <a href="./diagnostico.html">obtener el diagnóstico ampliado</a>.</p><button id="exportTables" disabled>Exportar tablas de diagnóstico</button><span id="diagMsg" role="status"></span></details></div>
 <div id="book" hidden><section class="card"><h2>Cuaderno Nuzlocke</h2><p>Registra el primer encuentro por zona, incluso si se escapa. Cuando un Pokémon se debilite, márcalo aquí y retíralo de tu equipo en el juego. El cuaderno se guarda en este navegador y se puede exportar. Cuando la ROM tiene el modo Nuzlocke activo, el juego controla las capturas y las bajas.</p><div class="line end"><label class="field">Cuaderno activo<select id="runs"></select></label><button id="newRun">Nuevo cuaderno</button><button id="exportBook">Exportar cuaderno</button><button id="importBook">Importar cuaderno</button><input type="file" id="bookFile" accept=".json" hidden></div><p class="hint" id="bookSeed"></p><label class="check"><input type="checkbox" id="dupes">Permitir huir de una familia evolutiva ya capturada y seguir buscando</label><div id="bookNotice" role="status"></div></section>
@@ -1474,12 +1474,34 @@ function addCaptureClauses(arm,overlay,progress){
   }
   return out;
 }
-function setShinyRate(arm,report){
+function setShinyRate(arm,report,denominator=1024){
+  const threshold=shinyThreshold(denominator);
   // PML_UtilPIDIsRare compares the 16-bit XOR of trainer ID and personality.
   const pos=0x18df0;
-  insist(dword(arm,pos)===0xd2012808,"No se reconoce el cálculo de los Pokémon shiny.");
-  arm[pos]=64;
-  report.lines.push(["Shiny","","Probabilidad base por tirada","1/8192","1/1024","64 de 65.536 valores"]);
+  insist(dword(arm,pos)===0xd2012808 && dword(arm,pos+4)===0x47702001 &&
+    dword(arm,pos+8)===0x47702000,"No se reconoce el cálculo de los Pokémon shiny.");
+  if(threshold<=255){
+    arm[pos]=threshold;
+  }else{
+    // Thumb: build the 16-bit threshold in r1, subtract it from the XOR,
+    // and return the sign bit. The subtraction cannot overflow a signed word.
+    const ops=[0x2100|(threshold>>>8),0x0209,0x3100|(threshold&255),0x1a40,0x0fc0,0x4770];
+    ops.forEach((op,i)=>putWord(arm,pos+2*i,op));
+  }
+  report.lines.push(["Shiny","","Probabilidad por tirada solicitada","1/"+denominator,
+    "1/"+shinyOdds(threshold),threshold+" de 65.536 valores"]);
+}
+
+function validShinyDenominator(denominator){
+  return Number.isInteger(denominator) && denominator>=2 && denominator<=65536 && denominator%2===0;
+}
+function shinyThreshold(denominator){
+  insist(validShinyDenominator(denominator),
+    "El denominador shiny debe ser un número par entre 2 y 65.536.");
+  return Math.round(65536/denominator);
+}
+function shinyOdds(threshold){
+  return new Intl.NumberFormat("es-ES",{maximumFractionDigits:4}).format(65536/threshold);
 }
 
 const FIELD_PROGRESS_CODE="f8b5040015006ef775f80600002e1dd0022e1bd82068e4f52dffd9f541ff072800d9072080000a4f3c1837006088d2f50bfe2188401840000649085ac10a69714005400d28801435013fefd13000f8bda02b2302c02b2302";
@@ -3701,7 +3723,7 @@ async function generate(file,o){
     editNoEVNative(await editor.code("arm9"),r);
   }
   if(o.ballPrice || o.shopTms)await applyBallPrice(file,editor,o,r);
-  if(o.shinyRate)setShinyRate(await editor.code("arm9"),r);
+  if(o.shinyRate)setShinyRate(await editor.code("arm9"),r,o.shinyDenominator);
   if(o.nuzlocke || dynamicPool){
     const arm=await editor.code("arm9"),overlay=o.nuzlocke?await editor.code("ov167"):null;
     if(overlay)editNuzlockeNative(arm,overlay,r);
@@ -3742,7 +3764,7 @@ async function generate(file,o){
 }
 
 const $=id=>document.getElementById(id);
-const baseline={dexAbilities:true,badgeEggs:false,fastBadgeEggs:false,wild:"area",level:0,forms:true,pool:"all",balance:"bst",rare:true,trainer:"off",trainerItems:false,adapt:true,protect:true,moveMode:"off",abilities:false,banAbilities:false,banBad:false,banNegative:false,shinyRate:true,tmCompat:false,noEV:false,starters:false,statics:false,shopTms:false,fieldItems:false,noHeal:false,noMail:false,noMegaStones:false,ballPrice:false,trades:false,nuzlocke:false};
+const baseline={dexAbilities:true,badgeEggs:false,fastBadgeEggs:false,wild:"area",level:0,forms:true,pool:"all",balance:"bst",rare:true,trainer:"off",trainerItems:false,adapt:true,protect:true,moveMode:"off",abilities:false,banAbilities:false,banBad:false,banNegative:false,shinyRate:true,shinyDenominator:1024,tmCompat:false,noEV:false,starters:false,statics:false,shopTms:false,fieldItems:false,noHeal:false,noMail:false,noMegaStones:false,ballPrice:false,trades:false,nuzlocke:false};
 const club={...baseline,badgeEggs:true,trainer:"dynamic",trainerItems:true,protect:false,moveMode:"type",abilities:true,banAbilities:true,banBad:true,banNegative:true,tmCompat:true,noEV:true,starters:true,statics:true,shopTms:true,fieldItems:true,noHeal:true,noMail:true,noMegaStones:true,ballPrice:true,trades:true,nuzlocke:true};
 const presets={
   club,balanced:baseline,
@@ -3753,12 +3775,20 @@ const fields=Object.keys(baseline);
 const valid={wild:["off","area","global","slot","dynamic"],level:[-20,-10,0,10,20,50],pool:["all","seen"],balance:["bst","type","any"],trainer:["off","global","slot","dynamic"],moveMode:["off","order","type","any"]};
 function settings(){
   const o={seed:$("seed").value.trim()};
-  for(const k of fields){o[k]=$(k).type==="checkbox"?$(k).checked:k==="level"?Number($(k).value):$(k).value;}
+  for(const k of fields){
+    const input=$(k);
+    o[k]=input.type==="checkbox"?input.checked:k==="level"||k==="shinyDenominator"?Number(input.value):input.value;
+  }
+  if(!o.shinyRate && !validShinyDenominator(o.shinyDenominator))o.shinyDenominator=baseline.shinyDenominator;
   return o;
 }
 function checkSettings(o){
   insist(typeof o?.seed==="string" && o.seed.trim().length>0 && o.seed.length<=100,"La semilla debe tener entre 1 y 100 caracteres.");
-  for(const k of fields)insist(valid[k]?valid[k].includes(o[k]):typeof o[k]==="boolean","Ajuste no válido: "+k);
+  shinyThreshold(o.shinyDenominator);
+  for(const k of fields){
+    if(k==="shinyDenominator")continue;
+    insist(valid[k]?valid[k].includes(o[k]):typeof o[k]==="boolean","Ajuste no válido: "+k);
+  }
 }
 function install(o){
   for(const k of fields){if($(k).type==="checkbox")$(k).checked=o[k];else $(k).value=o[k];}
@@ -3787,7 +3817,21 @@ function clearResult(){
   for(const url of urls)URL.revokeObjectURL(url);urls=[];
   for(const k of ["saveRom","log"])$(k).removeAttribute("href");
 }
+function refreshShinyRate(){
+  const input=$("shinyDenominator"),help=$("shinyRateHelp");
+  input.disabled=!$("shinyRate").checked;
+  if(input.disabled){
+    help.textContent="Se usa la probabilidad original de la ROM base.";
+    return;
+  }
+  try{
+    const denominator=input.valueAsNumber,threshold=shinyThreshold(denominator);
+    help.textContent=(threshold*denominator===65536?"":"Aproximadamente ")+"1 entre "+shinyOdds(threshold)+
+      " por tirada. Los encuentros pueden tener varias tiradas.";
+  }catch(error){help.textContent=error.message;}
+}
 function refresh(){
+  refreshShinyRate();
   $("progressInfo").hidden=$("wild").value!=="dynamic";
   for(const id of ["wild","pool","balance","trainer","moveMode"]){
     const select=$(id);
@@ -3804,6 +3848,7 @@ function refresh(){
 $("seed").value=seed();install(presets.club);
 $("newSeed").onclick=()=>{$("seed").value=seed();refresh();};
 $("seed").oninput=refresh;
+$("shinyDenominator").oninput=refreshShinyRate;
 $("preset").onchange=()=>{if(presets[$("preset").value])install(presets[$("preset").value]);};
 $("options").onchange=()=>{$("preset").value="custom";refresh();};
 $("exportSettings").onclick=()=>{
@@ -3817,6 +3862,7 @@ listenFile("settingsFile","loadSettings",async f=>{
   if(options.trainerItems===undefined)options.trainerItems=false;
   if(options.dexAbilities===undefined)options.dexAbilities=true;
   if(options.fastBadgeEggs===undefined)options.fastBadgeEggs=false;
+  if(options.shinyDenominator===undefined)options.shinyDenominator=baseline.shinyDenominator;
   const previousFilter=obj.options.noMegaMail;
   if(obj.options.noMail===undefined)options.noMail=previousFilter??baseline.noMail;
   if(obj.options.noMegaStones===undefined)options.noMegaStones=previousFilter??baseline.noMegaStones;

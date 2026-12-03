@@ -1426,12 +1426,34 @@ function addCaptureClauses(arm,overlay,progress){
   }
   return out;
 }
-function setShinyRate(arm,report){
+function setShinyRate(arm,report,denominator=1024){
+  const threshold=shinyThreshold(denominator);
   // PML_UtilPIDIsRare compares the 16-bit XOR of trainer ID and personality.
   const pos=0x18df0;
-  insist(dword(arm,pos)===0xd2012808,"No se reconoce el cálculo de los Pokémon shiny.");
-  arm[pos]=64;
-  report.lines.push(["Shiny","","Probabilidad base por tirada","1/8192","1/1024","64 de 65.536 valores"]);
+  insist(dword(arm,pos)===0xd2012808 && dword(arm,pos+4)===0x47702001 &&
+    dword(arm,pos+8)===0x47702000,"No se reconoce el cálculo de los Pokémon shiny.");
+  if(threshold<=255){
+    arm[pos]=threshold;
+  }else{
+    // Thumb: build the 16-bit threshold in r1, subtract it from the XOR,
+    // and return the sign bit. The subtraction cannot overflow a signed word.
+    const ops=[0x2100|(threshold>>>8),0x0209,0x3100|(threshold&255),0x1a40,0x0fc0,0x4770];
+    ops.forEach((op,i)=>putWord(arm,pos+2*i,op));
+  }
+  report.lines.push(["Shiny","","Probabilidad por tirada solicitada","1/"+denominator,
+    "1/"+shinyOdds(threshold),threshold+" de 65.536 valores"]);
+}
+
+function validShinyDenominator(denominator){
+  return Number.isInteger(denominator) && denominator>=2 && denominator<=65536 && denominator%2===0;
+}
+function shinyThreshold(denominator){
+  insist(validShinyDenominator(denominator),
+    "El denominador shiny debe ser un número par entre 2 y 65.536.");
+  return Math.round(65536/denominator);
+}
+function shinyOdds(threshold){
+  return new Intl.NumberFormat("es-ES",{maximumFractionDigits:4}).format(65536/threshold);
 }
 
 const FIELD_PROGRESS_CODE="f8b5040015006ef775f80600002e1dd0022e1bd82068e4f52dffd9f541ff072800d9072080000a4f3c1837006088d2f50bfe2188401840000649085ac10a69714005400d28801435013fefd13000f8bda02b2302c02b2302";
@@ -3649,7 +3671,7 @@ async function generate(file,o){
     editNoEVNative(await editor.code("arm9"),r);
   }
   if(o.ballPrice || o.shopTms)await applyBallPrice(file,editor,o,r);
-  if(o.shinyRate)setShinyRate(await editor.code("arm9"),r);
+  if(o.shinyRate)setShinyRate(await editor.code("arm9"),r,o.shinyDenominator);
   if(o.nuzlocke || dynamicPool){
     const arm=await editor.code("arm9"),overlay=o.nuzlocke?await editor.code("ov167"):null;
     if(overlay)editNuzlockeNative(arm,overlay,r);
