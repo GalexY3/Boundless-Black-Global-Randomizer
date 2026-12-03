@@ -61,6 +61,18 @@ El resultado es `dist/windows-x64/BoundlessRandomizer.exe`.
 
 El modo dinámico decide **cuándo** se sortea. El modo por ejemplar decide **qué Pokémon comparten el resultado**. Un salvaje puede salir de un encuentro dinámico y tener las mismas ranuras de habilidad que otro ejemplar de su especie.
 
+## Ajustes y capturas estáticas
+
+El generador agrupa los ajustes en cuatro pestañas de Pokémon, Combate, Objetos y MT, y Reglas. Cambiar de pestaña conserva las selecciones. Los perfiles sirven como punto de partida y el archivo de ajustes guarda las opciones de la partida.
+
+En **Reglas**, las capturas estáticas independientes tienen su propia casilla. Requieren Nuzlocke y funcionan aunque se dejen las especies estáticas originales. El primer encuentro elegible consume el registro del evento al iniciar el combate, incluso si huyes o debilitas al Pokémon. Las excepciones de shiny y de familias ya capturadas siguen la regla Nuzlocke existente. Las capturas de rescate siguen usándose en los encuentros ordinarios.
+
+Hay 129 registros para 139 llamadas de combate en la ROM 1.0.1. Las variantes del mismo evento comparten una oportunidad, incluida la sala de Heatran en los dos mapas. Los Foongus y Amoonguss que imitan objetos conservan el registro de zona porque comparten un guion con nivel variable y sin una identidad propia por ejemplar en la llamada. Los regalos, los errantes, las grutas y las escenas que impiden usar Poké Balls siguen sus reglas habituales.
+
+La opción se elige al generar la ROM. El actualizador puede conservarla en una ROM que ya la tenga. El aviso del mapa y el radar del Holomisor muestran la captura ordinaria de la zona. La marca de batalla refleja la elegibilidad del encuentro actual.
+
+La revisión confirmó que los sorteos de especies, iniciales, estáticos, entrenadores, habilidades y objetos, la compatibilidad de MT, los huevos y su eclosión rápida, y el Nuzlocke ya tienen controles propios. Las evoluciones en solitario, el veto de movimientos fulminantes, la sustitución de MT duplicadas y las tandas de Caramelos Raros son reglas generales de la versión integrada.
+
 ## Registro de captura de Montaña Reversia
 
 En Boundless Black 2 v1.0.1, el exterior y las salas de la cueva usan el mismo registro Nuzlocke `132`, aunque cada mapa tenga su propia tabla de encuentros. Consumir una captura normal en el exterior también gasta la de la cueva. La puerta de la Casa Extraña y la salida a Pueblo Arenisca cruzan a registros propios.

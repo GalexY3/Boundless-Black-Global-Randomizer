@@ -162,7 +162,7 @@ function bbBlzPack(decoded,desiredSize,minRawPrefix=0,capacity=desiredSize){
 // data immediately before the table. Later updates may append another entry.
 function extensionRegions(arm){
   const table=dword(arm,0xfb0)-0x2004000,end=dword(arm,0xfb4)-0x2004000;
-  insist(end===arm.length && table>=0xc367c && (end-table)%16===0 && end-table>=96 && end-table<=272,"Tabla de memoria de Boundless desconocida.");
+  insist(end===arm.length && table>=0xc367c && (end-table)%16===0 && end-table>=96 && end-table<=368,"Tabla de memoria de Boundless desconocida.");
   const rows=[];let start=table;
   for(let p=end-16;p>=table+96;p-=16){
     const size=dword(arm,p+4),address=dword(arm,p);

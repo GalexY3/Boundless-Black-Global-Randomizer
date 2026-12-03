@@ -1824,7 +1824,7 @@ async function installAspertiaUpdate(editor){
 // data immediately before the table. Later updates may append another entry.
 function extensionRegions(arm){
   const table=dword(arm,0xfb0)-0x2004000,end=dword(arm,0xfb4)-0x2004000;
-  insist(end===arm.length && table>=0xc367c && (end-table)%16===0 && end-table>=96 && end-table<=352,"Tabla de memoria de Boundless desconocida.");
+  insist(end===arm.length && table>=0xc367c && (end-table)%16===0 && end-table>=96 && end-table<=368,"Tabla de memoria de Boundless desconocida.");
   const rows=[];let start=table;
   for(let p=end-16;p>=table+96;p-=16){
     const size=dword(arm,p+4),address=dword(arm,p);
@@ -1990,6 +1990,8 @@ const WIPE_GET="10b500280bd0e1f501fd002807d002210902401802680249914200d0002010bd
 
 const WIPE_CAPTURE_CODE="01b5206f00f0fcff030003bc8e460022ea60002b11d01a79002a0ed0052a0cd80433eb600430f1084018072216400122b24028606a60024b18470430f108704745212302e368002b06d01a78002a01d0013a1a700022e260206801787047";
 const WIPE_CAPTURE_SIZE=96;
+const STATIC_CAPTURE_MARK=0x31544353; // SCT1
+const STATIC_CAPTURE_OFF={read:0,stamp:0x34,alternate:0x3c,key:0x58,rescue:0x70,rescueLink:0x94};
 // GameData -> validated wipe record, with remaining catches in byte 4.
 function captureInstall(arm,getterAddr,payloadAddr){
   insist(!(payloadAddr&3),"La rutina de captura necesita una dirección alineada.");
@@ -1999,6 +2001,14 @@ function captureInstall(arm,getterAddr,payloadAddr){
   for(const [pc,expected,target] of [[0x22320ca,0x8f13004,0],[0x223223a,0x78016820,68]]){
     const offset=0xc367c+pc-0x2232080;
     const branch=new Uint8Array(4);bbDexBranch(branch,0,pc,payloadAddr+target);
+    if(pc===0x22320ca){
+      const statics=extensionRegions(arm).find(r=>dword(arm,r.start+r.size-4)===STATIC_CAPTURE_MARK);
+      if(statics){
+        bbDexBranch(branch,0,pc,statics.address+STATIC_CAPTURE_OFF.rescue);
+        insist(dword(arm,offset)===dword(branch,0),"No se reconoce la regla de rescate de los encuentros estáticos.");
+        continue;
+      }
+    }
     insist(dword(arm,offset)===expected || dword(arm,offset)===dword(branch,0),
       "No se reconoce la cláusula de capturas Nuzlocke de esta ROM.");
     arm.set(branch,offset);
@@ -2455,7 +2465,7 @@ function fitBootHeap(arm){
     dword(arm,at-16)===0x48ae00 && size>=0x1a0000,
     "La distribución de memoria al arrancar difiere de Boundless.");
   // An update can append the trainer section after an already repaired game.
-  insist(current===normal || current===size || current===budget(end-0xa00) || ([0x314c4956,0x34353142,0x354f484b,0x37354242,TRAINER_MEGA_MARK,CAPTURE_HUD_MARK,TM_DUPLICATE_MARK,TM_DUPLICATE_LEGACY_MARK,MEGA_DEX_TAG,CANDY_BATCH_TAG].includes(dword(arm,regions[0].start+regions[0].size-4)) && current===budget(end-regions[0].size)),
+  insist(current===normal || current===size || current===budget(end-0xa00) || ([0x314c4956,0x34353142,0x354f484b,0x37354242,TRAINER_MEGA_MARK,CAPTURE_HUD_MARK,TM_DUPLICATE_MARK,TM_DUPLICATE_LEGACY_MARK,MEGA_DEX_TAG,CANDY_BATCH_TAG,STATIC_CAPTURE_MARK].includes(dword(arm,regions[0].start+regions[0].size-4)) && current===budget(end-regions[0].size)),
     "El tamaño de memoria de esta ROM fue modificado por otra herramienta.");
   if(current===size)return false;
   new DataView(arm.buffer,arm.byteOffset,arm.byteLength).setUint32(at,size,true);
