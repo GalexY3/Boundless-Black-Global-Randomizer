@@ -19,12 +19,12 @@ Para compartir una semilla, exporta los ajustes y pásale el archivo a tu amigo.
 | Zorua de N en Ciudad Fayenza | Conserva la especie y los datos de N. El diálogo y la escena usan su identidad. |
 | Deerling del laboratorio de la Ruta 6 | Conserva la especie y sus cuatro formas estacionales. |
 | Pikachu Coqueta de Pokéstar Studios | Conserva la forma en la entrega al equipo y al PC. Se mantienen los trajes asociados y los Pikachu con gorra del PWT. |
-| Premios de los líderes de Teselia | La MT original sigue siendo el premio, incluso si ya está en la mochila. Así coincide con los diálogos que describen su movimiento. |
-| Premios de los líderes de Johto | Conservan sus cinco MT y los otros tres premios. También se mantienen las entregas de progreso, como la Poción Secreta y la Regadera. |
+| Premios de los líderes de Teselia | Las ocho MT se sortean al activar los objetos del mapa. El juego muestra el objeto que realmente se entrega. |
+| Premios de los líderes de Johto | Las cinco MT también se sortean. Los otros tres premios y entregas de progreso como la Poción Secreta y la Regadera se conservan. |
 | Premio de Kate en la Ruta 34 | Entra en el sorteo general de regalos de personajes. El premio sigue siendo de una unidad y la comprobación de espacio usa el objeto sorteado. |
 | Regalos con instrucciones sobre un objeto concreto | Se conservan en los guiones revisados, como la Piedra Hoja de la Torre Bellsprout, las dos Lure Balls de la Ruta 32 y el premio por intercambiar la Escama Roja. |
 
-Al actualizar una ROM, estos cambios afectan a las entregas pendientes. Los indicadores de entrega y el contenido del guardado se conservan.
+Si ya tienes la MT sorteada de un líder, se aplica la misma sustitución que en el resto del mapa y recibes un objeto común. Al actualizar, el sorteo afecta a las entregas pendientes. Los indicadores de entrega y el contenido del guardado se conservan.
 
 ## Actualizar sin perder tu partida
 

@@ -9,7 +9,7 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 - **Pokéstar Studios.** Los Pokémon de alquiler de las películas conservan sus habilidades y EV de guion para que las escenas se puedan resolver como estaban diseñadas.
 - **Regalos del público de Pokéstar.** Se sortean al recibirlos, con el mismo conjunto de objetos y filtros que los objetos del suelo. Se mantiene la cantidad del regalo y se evita repetir el último objeto del mismo admirador.
 
-- **Regalos de guion.** Los ocho líderes de Teselia conservan su MT como premio, incluso si ya está en la mochila. El premio de Kate en la Ruta 34 también entra en el sorteo de regalos de personajes. Al actualizar, las entregas ya registradas y el contenido del guardado se conservan.
+- **Regalos de guion.** El sorteo de objetos del mapa también cambia las ocho MT de Teselia y las cinco de Johto. Si ya tienes la MT sorteada, recibes el objeto alternativo que anuncia el juego. El premio de Kate en la Ruta 34 también entra en el sorteo de regalos de personajes. Al actualizar, las entregas ya registradas y el contenido del guardado se conservan.
 
 ## 1.6.3
 
