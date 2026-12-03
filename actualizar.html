@@ -2709,11 +2709,38 @@ const TM_DUPLICATE_LEGACY_MARK=0x324d5444;
 const TM_REWARD_COMMAND=137;
 const TM_COMMAND_FLAGS=0x1aeb9, TM_COMMAND_HANDLER=0x1b39c, TM_LEGACY_HANDLER=0x02236d9d;
 
+// The eight Unova gyms use the standard field reward wrapper, but their
+// victory dialogue describes the original TM. Johto's gyms use WorkSetConst
+// instead, so their original prizes already bypass the duplicate-TM handler.
+const UNOVA_GYM_TMS=new Map([
+  [978,[1116,410]], [1004,[824,336]], [976,[592,403]], [126,[1044,399]],
+  [194,[445,405]], [216,[458,389]], [242,[1764,409]], [946,[368,382]]
+]);
+function isUnovaGymTm(member,at,id){
+  const reward=UNOVA_GYM_TMS.get(member);
+  return reward?.[0]===at && reward[1]===id;
+}
+function restoreGymTmRewards(scripts){
+  let changed=false;
+  for(const [member,[at,id]] of UNOVA_GYM_TMS){
+    const row=scripts[member];
+    if(npcAwardMatches157(row,at,1,2805,TM_REWARD_COMMAND)&&word(row,at)===id){
+      putWord(row,at-4,42);
+      changed=true;
+    }
+  }
+  return changed;
+}
+
 async function tmDuplicateEdition(file,options=null){
   const ed=romEditor(file),arm=await ed.code("arm9"),regions=extensionRegions(arm);
-  if(regions.some(r=>[TM_DUPLICATE_MARK,TM_DUPLICATE_LEGACY_MARK].includes(dword(arm,r.start+r.size-4))))return null;
+  if(regions.some(r=>[TM_DUPLICATE_MARK,TM_DUPLICATE_LEGACY_MARK].includes(dword(arm,r.start+r.size-4)))){
+    const gifts=romEditor(file);
+    return restoreGymTmRewards(await gifts.read("scripts"))?gifts.result():null;
+  }
 
   const scripts=await ed.read("scripts"),items=await ed.read("items");
+  restoreGymTmRewards(scripts);
   const info=items.map((_,id)=>bbItemInfo(items,id));
   const fields=bbPickupRecords(scripts).filter(r=>r.member===1240||r.member===1241)
     .filter(r=>!isFixedLegendGift(r,word(r.a,r.at))).map(r=>word(r.a,r.at));
@@ -2727,8 +2754,9 @@ async function tmDuplicateEdition(file,options=null){
 
   // The drop, hidden-item and gift scripts all set the item before the regular
   // reward checks. Command 137 takes the same two operands as that assignment.
-  for(const {a,at} of fieldTmRecords(scripts)){
-    if(BB_TM_INDEX.has(word(a,at)))putWord(a,at-4,TM_REWARD_COMMAND);
+  for(const {a,at,member} of fieldTmRecords(scripts)){
+    const id=word(a,at);
+    if(BB_TM_INDEX.has(id)&&!isUnovaGymTm(member,at,id))putWord(a,at-4,TM_REWARD_COMMAND);
   }
   const bank=scripts[FIELD_TM_BIN_BANK];
   if(fieldTmBinInstalled(bank)){
@@ -3027,11 +3055,13 @@ const NPC_GIFTS_157={
   1170:[[1137,22,1,2805]],
   1208:[[2549,707,1,2805]],
   1321:[[570,92,1,2805,-43,32786]],
-  1327:[[104,108,1,2800]]
+  1327:[[104,108,1,2800]],
+  // Kate's prize after the three Route 34 battles. The dialogue uses no item name.
+  1361:[[488,271,1,2805,-18,0x8012]]
 };
 // Match a complete item-award call before accepting the original operand offset.
 // Adding the egg NPC to a Pokémon Center adds one 4-byte entry to its pointer table.
-function npcAwardMatches157(row,at,qty,global){
+function npcAwardMatches157(row,at,qty,global,itemOpcode=null){
   if(!row)return false;
   const match=(p,words)=>p>=0&&p+2*words.length<=row.length&&words.every((v,i)=>word(row,p+2*i)===v);
   if(global===2800){
@@ -3039,8 +3069,9 @@ function npcAwardMatches157(row,at,qty,global){
     for(let i=0;i<6;i++)if(!match(at-4+6*i,[42,0x8000+i]))return false;
     return match(at+6,[qty])&&match(at+32,[204,0x8006,28,2800])&&word(row,at+12)<0x4000;
   }
-  return match(at-12,[9,0x8000,9,0x8001,42,0x8000])&&
-    match(at+2,[42,0x8001,qty,28,global,10,0x8001,10,0x8000]);
+  const set=word(row,at+2);
+  return (set===42||set===40)&&match(at-12,[9,0x8000,9,0x8001,itemOpcode??set,0x8000])&&
+    match(at+2,[set,0x8001,qty,28,global,10,0x8001,10,0x8000]);
 }
 function npcGiftOffset157(row,bank,originalAt,qty,global){
   // The Virbank storyline fix in v1.0.1 moves the three-Pecha-Berry gift by 48 bytes.
@@ -3445,7 +3476,10 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true){
       return rom?{rom,updated:0}:null;
     }
     const arm=await existing.code("arm9");
-    if(extensionRegions(arm).some(r=>dword(arm,r.start+r.size-4)===TM_DUPLICATE_LEGACY_MARK))return null;
+    if(extensionRegions(arm).some(r=>dword(arm,r.start+r.size-4)===TM_DUPLICATE_LEGACY_MARK)){
+      const rom=await tmDuplicateEdition(file);
+      return rom?{rom,updated:0}:null;
+    }
   }
   const base=await updateWithBattles(file,battle);
   const modern=await applyWipeEdition(base?.rom||file,true);
