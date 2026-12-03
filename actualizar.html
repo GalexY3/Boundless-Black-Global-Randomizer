@@ -74,7 +74,7 @@ function narc(bytes,key){
   insist(p===bytes.length && parts.BTAF && parts.GMIF && parts.BTNF,error);
   const [ft,ftEnd]=parts.BTAF,[gm,gmEnd]=parts.GMIF,count=word(bytes,ft+8);
   const expected=ARCHIVES[key]?.[2] ?? NAMED[key]?.[1];
-  insist(count>0 && (expected==null || count===expected || ((key==="story"||key==="text")&&count===expected+1) || (key==="text"&&[500,503].includes(count))) && ft+12+count*8<=ftEnd,error);
+  insist(count>0 && (expected==null || count===expected || ((key==="story"||key==="text")&&count===expected+1) || (key==="story"&&count===expected+2) || (key==="text"&&[500,503].includes(count))) && ft+12+count*8<=ftEnd,error);
   const entries=[];let last=0;
   for(let i=0;i<count;i++){
     const pos=ft+12+8*i,lo=dword(bytes,pos),hi=dword(bytes,pos+4);
@@ -1732,7 +1732,76 @@ function appendLocalEvent(a,script){
   view.setUint32(p,at-(p+4),true);out.set(script,at);
   return {out,number:starts.length+1};
 }
-function addBreeder(a,script){
+
+const FORM_NPC_DIALOGUE=[
+  "¿Quieres cambiar la forma de Rotom?",
+  "Visita Ciudad Caolín para desbloquear\nel cambio de forma de Rotom.",
+  "¿Quieres cambiar la forma de Deoxys?",
+  "Visita Ciudad Esmalte para desbloquear\nel cambio de forma de Deoxys."
+];
+const BADGE_EGG_BANK=941;
+
+function hasFormNpcDialogue(bank){
+  return bank && word(bank,2)===FORM_NPC_DIALOGUE.length &&
+    FORM_NPC_DIALOGUE.every((line,i)=>tradeMessage(bank,i).value===line.replaceAll("\n","\ufffe"));
+}
+
+function formNpcScript(bank){
+  const out=[],labels=new Map(),branches=[];
+  const words=(...args)=>args.forEach(v=>out.push(v&255,v>>>8));
+  const label=name=>labels.set(name,out.length);
+  const jumpIfFalse=name=>{
+    words(31);out.push(255); // VMJumpIf CMP_STACK consumes the value and jumps if it is false.
+    branches.push([out.length,name]);out.push(0,0,0,0);
+  };
+  const message=line=>words(61,bank,line,0,0);
+  const answer=0x8010;
+  words(46,116); // Pause actors and face the player.
+  // Retail arrival flags for Opelucid and Nacrene, and the original appliance/meteorite events.
+  for(const [prompt,locked,arrival,global,next] of [
+    [0,1,0x09b1,10315,"deoxys"],[2,3,0x09ab,10270,"close"]
+  ]){
+    message(prompt);words(71,answer,9,answer,8,1,17,1); // YesNoWindow, then compare the result with Yes.
+    jumpIfFalse(next);
+    words(16,arrival);jumpIfFalse("locked"+locked); // VMStackPushFlag.
+    // Close the actor's window and let the global event manage its own movement lock and text bank.
+    words(62,47,28,global,2);
+    label("locked"+locked);message(locked);words(50,62,48,47,2);
+    label(next);
+  }
+  words(62,48,47,2);
+  const bytes=Uint8Array.from(out),view=new DataView(bytes.buffer);
+  for(const [at,name] of branches)view.setInt32(at,labels.get(name)-at-4,true);
+  return bytes;
+}
+
+function addFormNpc({zones,scripts,entities},bank,r){
+  const pos=435*48,sc=word(zones,pos+6),ev=word(zones,pos+22);
+  insist(sc===870 && ev===166 && word(zones,pos+2)===283 && word(zones,pos+4)===13,
+    "No se reconoce el Centro Pokémon de Ciudad Engobe.");
+  for(let other=0;other<zones.length;other+=48){
+    insist(other===pos || word(zones,other+22)!==ev,"Ciudad Engobe comparte personajes con otro mapa.");
+  }
+  const {out,number}=appendLocalEvent(scripts[sc],formNpcScript(bank));
+  scripts[sc]=out;
+  entities[ev]=addCenterNpc(entities[ev],number,20,[[9,12],[9,15]]);
+  r.lines.push(["Cambio de forma","","Centro Pokémon de Ciudad Engobe","","Rotom y Deoxys","Desbloqueos de Ciudad Caolín y Ciudad Esmalte"]);
+}
+
+async function addCenterExtras(editor,basePool,o,r){
+  const [scripts,story,entities,[zones]]=await Promise.all(
+    ["scripts","story","entities","zones"].map(name=>editor.read(name)));
+  const tables={scripts,story,entities,zones};
+  // Keep the egg bank and the last event entry in the layout used by older ROMs.
+  if(o.formNpc)addFormNpc(tables,story.length+Number(!!o.badgeEggs),r);
+  if(o.badgeEggs)await addBadgeEggs(editor,basePool,o,r,tables);
+  if(o.formNpc)story.push(bbMessageBank(FORM_NPC_DIALOGUE));
+  await editor.relocate("entities",0x1d200000,entities);
+  await editor.relocate("scripts",0x1d280000,scripts);
+  await editor.relocate("story",0x1d400000,story);
+}
+
+function addCenterNpc(a,script,model,tiles){
   const split=8+20*a[4]+36*a[5],offset=dword(a,0);
   insist(a.length>=8 && split<=offset+4 && offset+4<=a.length && a.length+36<=0x984,"Formato de personajes del Centro desconocido.");
   const occupied=new Set(),ids=new Set();
@@ -1740,17 +1809,16 @@ function addBreeder(a,script){
     ids.add(word(a,p));occupied.add(word(a,p+28)+"/"+word(a,p+30));
   }
   // Ground-floor tiles occupied by ordinary walking NPCs in other Centers using this same interior.
-  const pos=[[3,15],[4,15],[9,15],[3,16],[2,15],[9,12]].find(([x,z])=>!occupied.has(x+"/"+z));
-  insist(pos,"No hay una casilla libre para la Criapokémon.");
+  const pos=tiles.find(([x,z])=>!occupied.has(x+"/"+z));
+  insist(pos,"No hay una casilla libre para el personaje del Centro.");
   let id=32;while(ids.has(id))id++;
   const out=new Uint8Array(a.length+36);out.set(a.subarray(0,split));out.set(a.subarray(split),split+36);
   new DataView(out.buffer).setUint32(0,offset+36,true);out[5]++;
-  for(const [n,v] of [[0,id],[2,35],[10,script],[12,1],[28,pos[0]],[30,pos[1]]])putWord(out,split+n,v);
+  for(const [n,v] of [[0,id],[2,model],[10,script],[12,1],[28,pos[0]],[30,pos[1]]])putWord(out,split+n,v);
   return out;
 }
-async function addBadgeEggs(editor,basePool,o,r){
-  const scripts=await editor.read("scripts"),story=await editor.read("story"),entities=await editor.read("entities");
-  const [zones]=await editor.read("zones"),evo=await editor.read("evolutions"),children=new Set();
+async function addBadgeEggs(editor,basePool,o,r,{scripts,story,entities,zones}){
+  const evo=await editor.read("evolutions"),children=new Set();
   for(const row of evo)for(let p=0;p+6<=row.length;p+=6)if(word(row,p))children.add(word(row,p+4));
   const pool=basePool.filter(id=>HATCHABLE_BASES.has(id)&&!children.has(id)&&!mon(id)[4]);
   insist(pool.length>=8,"Se necesitan ocho especies base para elegir los Huevos.");
@@ -1768,11 +1836,8 @@ async function addBadgeEggs(editor,basePool,o,r){
     }
     const number=installed.get(sc);
     if(eventScripts.has(ev)){insist(eventScripts.get(ev)===number,"Dos Centros comparten un mapa incompatible.");continue;}
-    entities[ev]=addBreeder(entities[ev],number);eventScripts.set(ev,number);
+    entities[ev]=addCenterNpc(entities[ev],number,35,[[3,15],[4,15],[9,15],[3,16],[2,15],[9,12]]);eventScripts.set(ev,number);
   }
-  await editor.relocate("entities",0x1d200000,entities);
-  await editor.relocate("scripts",0x1d280000,scripts);
-  await editor.relocate("story",0x1d400000,story);
   eggs.forEach((id,i)=>r.lines.push(["Huevo de medalla",i+1,"Criapokémon", "",label(id),"Un Huevo por medalla · Eclosión "+(fast?"rápida":"normal")]));
 }
 
@@ -2375,8 +2440,8 @@ function installWipeRules(arm,eggs){
 async function applyWipeEdition(file,cheapBalls,eggs){
   const editor=romEditor(file),arm=await editor.code("arm9");
   if(eggs===undefined){
-    const at=0x3648d0+(NAMED.entities[0]-127)*8;
-    eggs=dword(new Uint8Array(await file.slice(at,at+8).arrayBuffer()),0)===0x1d200000;
+    const badgeDialogue=(await editor.read("story"))[BADGE_EGG_BANK];
+    eggs=!!badgeDialogue && word(badgeDialogue,2)===EGG_DIALOGUE.length;
   }
   const shops=await applyCityShops(editor,cheapBalls);
   const current=await editor.code("arm9"),updated=installWipeRules(current,eggs);
@@ -3455,9 +3520,11 @@ async function banOhkoEdition(file,report=null){
 }
 
 async function repairBadgeRewards(file){
-  const ed=romEditor(file),story=await ed.read("story"),bank=941;
-  if(story.length===bank)return null; // Badge eggs were disabled for this seed.
-  insist(story.length===bank+1 && word(story[bank],2)===5,"No se reconoce el diálogo de los huevos de medalla.");
+  const ed=romEditor(file),story=await ed.read("story"),bank=BADGE_EGG_BANK;
+  if(story.length===bank || (story.length===bank+1 && hasFormNpcDialogue(story[bank])))return null;
+  const hasEggBank=word(story[bank],2)===EGG_DIALOGUE.length;
+  const hasOptionalFormBank=story.length===bank+2 && hasFormNpcDialogue(story[bank+1]);
+  insist(hasEggBank && (story.length===bank+1 || hasOptionalFormBank),"No se reconoce el diálogo de los huevos de medalla.");
   const layout={speciesOffsets:[],legacyComparisons:[]};
   const size=eggScript(Array(8).fill(0),bank,layout).length;
   const scripts=await ed.read("scripts");
@@ -3957,7 +4024,7 @@ async function generate(file,o){
 
   if(o.trainer==="dynamic" || o.trainerItems)editor.replaceCode("arm9",trainerRuntime(await editor.code("arm9"),basePool,o,r));
   await editor.growArm();
-  if(o.badgeEggs)await addBadgeEggs(editor,basePool,o,r);
+  if(o.badgeEggs || o.formNpc)await addCenterExtras(editor,basePool,o,r);
   await rememberRuleOptions(editor,o);
   if(o.finalEvos)r.lines.push(["Evoluciones","","Creación de encuentros y regalos","Desde nivel 50","Última etapa de la misma familia","Se aplica al nivel real del encuentro"]);
   const generated=editor.result(),modern=await applyWipeEdition(generated,o.ballPrice,o.badgeEggs);
