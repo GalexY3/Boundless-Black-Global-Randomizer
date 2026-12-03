@@ -2699,7 +2699,7 @@ function fitBootHeap(arm){
     dword(arm,at-16)===0x48ae00 && size>=0x1a0000,
     "La distribución de memoria al arrancar difiere de Boundless.");
   // An update can append the trainer section after an already repaired game.
-  insist(current===normal || current===size || current===budget(end-0xa00) || ([0x314c4956,0x34353142,0x354f484b,0x37354242,TRAINER_MEGA_MARK,CAPTURE_HUD_MARK,TM_DUPLICATE_MARK,TM_DUPLICATE_LEGACY_MARK,MEGA_DEX_TAG,CANDY_BATCH_TAG,STATIC_CAPTURE_MARK,RULE_OPTIONS_MARK,WILD_SHINY_RETRY_MARK].includes(dword(arm,regions[0].start+regions[0].size-4)) && current===budget(end-regions[0].size)),
+  insist(current===normal || current===size || current===budget(end-0xa00) || ([0x314c4956,0x34353142,0x354f484b,0x37354242,TRAINER_MEGA_MARK,CAPTURE_HUD_MARK,TM_DUPLICATE_MARK,TM_DUPLICATE_LEGACY_MARK,MEGA_DEX_TAG,CANDY_BATCH_TAG,STATIC_CAPTURE_MARK,RULE_OPTIONS_MARK,WILD_SHINY_RETRY_MARK,DYNAMIC_FIELD_MARK].includes(dword(arm,regions[0].start+regions[0].size-4)) && current===budget(end-regions[0].size)),
     "El tamaño de memoria de esta ROM fue modificado por otra herramienta.");
   if(current===size)return false;
   new DataView(arm.buffer,arm.byteOffset,arm.byteLength).setUint32(at,size,true);
@@ -3031,6 +3031,7 @@ async function applyFieldTmRewards(editor,report=null,reroll=true){
   return true;
 }
 
+const DYNAMIC_FIELD_MARK=0x314d5944; // DYM1
 const TM_DUPLICATE_CODE="f0b581b00e0005000f4fb8470400283728003100b84705000c49014019200001326a926810580022094b9847002806d0084d2888084988474000401945882580002001b0f0bdc046e9481502ffff000039850002decafade49570002";
 const TM_DUPLICATE_MARK=0x314d5444;
 const TM_DUPLICATE_LEGACY_MARK=0x324d5444;
