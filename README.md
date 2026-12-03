@@ -2,7 +2,7 @@
 
 Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El generador y el actualizador funcionan en el navegador con archivos locales.
 
-- **Último ZIP publicado.** [Descargar el randomizador 1.6.5](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.6.5/randomizador-1.6.5.zip).
+- **Último ZIP publicado.** [Descargar el randomizador 1.6.6](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.6.6/randomizador-1.6.6.zip).
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
@@ -22,7 +22,7 @@ Para compartir una partida, exporta los ajustes con la semilla. Usad el mismo ar
 3. Copia el `.sav` con el mismo nombre que la ROM actualizada. Por ejemplo, `MiPartida-actualizada.nds` y `MiPartida-actualizada.sav`. Colócalos juntos o usa la carpeta de guardados configurada en melonDS.
 4. Abre la ROM actualizada y elige **Continuar** desde el título. Comprueba el equipo y el PC antes de guardar. Usa el guardado normal del juego.
 
-Las opciones de generación, como el NPC, las grutas, el reparto de habilidades, los movimientos por ejemplar y los premios de combate, se conservan cuando ya están activadas en la ROM. Para elegirlas desde cero, usa el generador con una copia limpia. La adaptación a Boundless Black 2 **v1.0.8** se sigue por separado. [Tarea #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14).
+Las opciones de generación, como el NPC, las grutas, el reparto de habilidades, los movimientos por ejemplar y los premios de combate, se conservan cuando ya están activadas en la ROM. Si ya activaste el NPC de cambio de forma, el actualizador amplía su catálogo en tu partida. Para activar una opción de generación desde cero, usa una copia limpia. La adaptación a Boundless Black 2 **v1.0.8** se sigue por separado. [Tarea #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14).
 
 ## Pokémon
 
@@ -30,7 +30,7 @@ Las opciones de generación, como el NPC, las grutas, el reparto de habilidades,
 - **Iniciales, estáticos e intercambios.** Puedes sortear tres iniciales de familias con dos evoluciones por delante, los encuentros fijos y los Pokémon que recibes de personajes. La opción de etapa final desde nivel 50 se aplica a encuentros, rivales, regalos e intercambios. También puedes habilitar métodos de evolución en solitario.
 - **Grutas ocultas.** La semilla fija los Pokémon de los huecos y grupos de las 20 grutas. Entrar de nuevo o reintentar el mismo encuentro conserva la especie. Se mantienen los niveles, los objetos y las reapariciones del juego.
 - **Huevos de medalla.** La Criapokémon entrega un Huevo por medalla en los Centros Pokémon, uno por conversación. Los premios pendientes esperan hasta que haya espacio en el equipo. La eclosión rápida es una casilla independiente que permite eclosionar en un ciclo de pasos.
-- **NPC de cambio de forma.** La casilla añade un NPC en la planta baja del Centro Pokémon de Ciudad Engobe. Para **Rotom**, visita Ciudad Caolín y llévalo en el equipo. El NPC usa la selección original de electrodomésticos, con sus movimientos especiales y el regreso a la forma base. Para **Deoxys**, visita Ciudad Esmalte y llévalo en el equipo. Cada uso avanza en el ciclo Normal, Ataque, Defensa y Velocidad.
+- **NPC de cambio de forma.** Activa la casilla en **Pokémon** y habla con el NPC de la planta baja del Centro Pokémon de Ciudad Engobe. Elige un ejemplar de tu equipo y la forma que quieras usar entre las disponibles. El catálogo incluye 88 especies, con formas de Alola, Galar, Hisui y Paldea y variantes como las letras de Unown. Rotom conserva su desbloqueo en Ciudad Caolín y la selección de movimientos de electrodoméstico. Deoxys se desbloquea en Ciudad Esmalte. Las fusiones, las Megas y las formas que dependen de un objeto, movimiento o efecto de combate siguen usando sus reglas originales.
 
 ## Combate
 
