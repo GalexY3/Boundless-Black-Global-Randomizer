@@ -59,7 +59,7 @@ El resultado es `dist/windows-x64/BoundlessRandomizer.exe`.
 | --- | --- |
 | Salvajes y entrenadores | El modo por medallas sortea el equipo o la especie al iniciar el combate. Los modos de reparto fijo hacen el sorteo al generar la ROM. |
 | Habilidades, ataques por nivel y compatibilidad de MT | Si activas estos ajustes, cada especie o forma recibe su reparto al generar la ROM. Sus ejemplares comparten ese reparto. |
-| Objetos del mapa | El sorteo fija el objeto de cada ubicación al generar la ROM. La opción de sortear al recoger está en discusión en la [tarea sobre objetos dinámicos](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/12). |
+| Objetos del mapa | El sorteo fija el objeto de cada ubicación al generar la ROM. La [evaluación del sorteo al recoger](#evaluación-del-sorteo-dinámico-de-objetos) describe cómo podría añadirse como opción. |
 
 El modo dinámico decide **cuándo** se sortea. El modo por ejemplar decide **qué Pokémon comparten el resultado**. Un salvaje puede salir de un encuentro dinámico y tener las mismas ranuras de habilidad que otro ejemplar de su especie.
 
@@ -70,6 +70,32 @@ Los objetos reutilizables incluyen Repartir Exp., Huevo Suerte, Restos, los obje
 Las gemas, las bayas y los objetos que se gastan al evolucionar siguen en el sorteo normal y pueden repetirse. Al generar, puedes excluir Repartir Exp. o los objetos X, Directo y Protección X por separado. Los filtros se aplican al surtido normal de las tiendas, a las recogidas visibles y ocultas y a los regalos compatibles. El intercambio de la Escama Roja por Repartir Exp. conserva su recompensa original. Los archivos de ajustes anteriores cargan con las dos casillas desactivadas.
 
 Al actualizar, los premios ya asignados y el inventario del jugador se conservan. Se retiran los objetos reutilizables de la lista de posibles sustituciones de MT repetidas. Los nuevos sorteos de regalos respetan el filtro de objetos X guardado en la ROM.
+## Evaluación del sorteo dinámico de objetos
+
+La [tarea #12](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/12) evalúa un modo opcional en **Objetos y MT** para calcular el premio al recogerlo. El reparto fijo seguiría siendo el modo de los ajustes anteriores. Se propone empezar en la 1.0.1 por los objetos visibles y ocultos de una sola recogida con ubicación inequívoca.
+
+| Guiones verificados en la ROM limpia 1.0.1 | Visibles | Ocultos |
+| --- | ---: | ---: |
+| Entradas reconocidas por el generador | 400 | 213 |
+| Entradas con una única ubicación identificada | 367 | 212 |
+| Candidatos ordinarios con una única ubicación | 241 | 191 |
+
+Los 432 candidatos son un máximo previo a la asignación fija de MT y a los filtros de la partida. Las 27 entradas visibles con varias ubicaciones y las 7 entradas sin ubicación verificada quedan fuera del primer alcance. Los regalos de personajes, los objetos de historia y los premios con un reparto limitado, como reutilizables y megapiedras, conservan su circuito actual. Los objetos que una opción retira de esas fuentes siguen sujetos a su filtro.
+
+### Cuándo se fija un premio
+
+1. Al generar la ROM, guardar una versión del algoritmo, la semilla, el catálogo filtrado y un identificador estable por fuente. Para los objetos del mapa, validar el identificador con el tipo, el mapa y la entidad o el evento. Al actualizar, conservar el catálogo y su orden para que una versión nueva produzca el mismo premio.
+2. En la primera interacción elegible, calcular el objeto a partir de la semilla y el identificador, usando `ordinaryRewardPool` y la política actual de excluir el objeto original cuando hay alternativas. No usar el RNG global ni las posiciones de los guiones como identidad persistente. El mismo cálculo reproduce el resultado tras reentrar o recargar, incluso si la bolsa estaba llena.
+3. Pasar la cantidad original y el objeto elegido por las comprobaciones normales de entrega. Solo una entrega exitosa marca la recogida como usada. Una bolsa llena deja la fuente disponible y el mismo objeto pendiente.
+
+Para las **MT**, la primera versión conservaría las asignaciones fijas de campo y gimnasio. Si más adelante se incluye su sustitución en el modo dinámico, debe reutilizar las comprobaciones de posesión y los filtros de la opción de MT repetidas. La elección final entre la MT y su reemplazo depende del inventario. Por eso, una fuente dinámica de MT necesitaría guardar el premio pendiente antes de comprobar el espacio de la bolsa. Si el jugador guarda después de un intento fallido, el premio debe quedar registrado en la misma copia del guardado que el inventario y los indicadores de recogida. No se debe consumir ni reasignar por un intento fallido.
+
+En una **fuente repetible** con un reinicio de ciclo identificado, el primer intento válido usaría el identificador de la fuente y el número de entregas confirmadas. El contador solo avanzaría al entregar el premio y el siguiente sorteo solo estaría disponible cuando el juego reactive la fuente. Reentrar, cerrar el diálogo o encontrar la bolsa llena no inicia un sorteo nuevo. Las papeleras y los regalos recurrentes requieren verificar por separado ese reinicio y su persistencia. El registro Nuzlocke de Cháchara ya tiene uso propio. Cualquier estado nuevo debe utilizar almacenamiento independiente y versionado.
+
+### Qué se comprobó
+
+El prototipo offline usó los datos de la ROM limpia y el catálogo del generador. El catálogo ordinario tuvo 282 candidatos sin filtros opcionales y 226 con todos ellos activados. Recorrer las fuentes en orden inverso y simular intentos fallidos devolvió los mismos premios para la misma semilla y el mismo identificador. No se publicaron cambios en el juego. La implementación tendría que probar en melonDS la bolsa llena, guardar y recargar, las MT repetidas con la regla activada y desactivada, y la migración de partidas ya iniciadas antes de extender el modo a premios repetibles.
+
 ## Ajustes y capturas estáticas
 
 El generador agrupa los ajustes en cuatro pestañas de Pokémon, Combate, Objetos y MT, y Reglas. Cambiar de pestaña conserva las selecciones. Los perfiles sirven como punto de partida y el archivo de ajustes guarda las opciones de la partida.
