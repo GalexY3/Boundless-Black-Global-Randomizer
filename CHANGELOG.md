@@ -11,6 +11,10 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## Cambios pendientes de publicación
 
+- **Grutas ocultas.** Dos casillas independientes para sortear sus Pokémon y dar a cada gruta un registro de captura Nuzlocke propio.
+- **Movimientos por ejemplar.** Sorteo reproducible por semilla y Pokémon para los ataques iniciales y los movimientos por nivel. El Recordador usa el mismo reparto.
+- **Pokédex desde el equipo.** Casilla para abrir la ficha de la forma seleccionada y volver al mismo Pokémon con B.
+
 - **Tres habilidades por forma.** Casilla para dar a cada forma dos habilidades normales y una oculta. Las Megas y otras transformaciones emparejan cada habilidad de origen con la correspondiente de su propia ficha. El informe registra las parejas.
 
 - **NPC de cambio de forma.** Casilla para añadir un especialista de Rotom y Deoxys al Centro Pokémon de Ciudad Engobe. Usa los cambios originales tras visitar Ciudad Caolín o Ciudad Esmalte, respectivamente.

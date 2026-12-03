@@ -69,6 +69,20 @@ Activa **Dos habilidades normales y una oculta por forma** en la pestaña **Comb
 
 En las Megas y otras transformaciones, cada ranura de origen se empareja con la misma ranura de destino. Por ejemplo, si tu Charizard tiene su segunda habilidad normal, Mega-Charizard usará la segunda de su propia ficha. Cada Mega tiene sus propias parejas. El informe de la semilla las muestra y la Pokédex indica las tres habilidades de cada Mega.
 
+## Grutas ocultas
+
+**Sortear los Pokémon de las grutas ocultas** cambia las especies que pueden aparecer en las 20 grutas. La especie depende de la semilla y del hueco y grupo que el juego guarda para esa gruta. Reentrar o reintentar el mismo encuentro conserva la especie. Los niveles, los objetos y las reglas de reaparición se mantienen.
+
+En Nuzlocke, **Llevar un registro de captura propio por gruta oculta** separa la captura de cada gruta de la de la ruta exterior. Puedes combinarla con el registro independiente de estáticos. La pantalla inferior y el radar del Holomisor usan el registro de la gruta mientras estás dentro.
+
+## Movimientos por ejemplar
+
+En **Combate**, elige **Sortear por ejemplar** en el selector de movimientos. La semilla y la identidad guardada del Pokémon determinan los movimientos que le tocan. Los ataques iniciales, la subida de nivel y el Recordador consultan el mismo reparto. Cada evolución usa sus niveles de aprendizaje y conserva los movimientos que el Pokémon ya conocía. Los movimientos requeridos por guiones o evoluciones conservan sus entradas.
+
+## Pokédex desde el equipo
+
+Activa **Abrir la Pokédex desde el menú del equipo**. Al seleccionar un Pokémon del equipo aparece **Ver en la Pokédex**, que abre la ficha de su forma. **B** vuelve al mismo Pokémon.
+
 ## Filtros de objetos
 
 Los objetos reutilizables incluyen Repartir Exp., Huevo Suerte, Restos, los objetos Elegidos y los que Boundless devuelve después del combate, como Banda Focus, Globo Helio y Seguro Debilidad. Las recogidas compatibles cambian de sitio conservando las cantidades originales del mapa. Los regalos reutilizables y los surtidos que ya los venden mantienen sus fuentes. Ni el sorteo común ni los reemplazos de MT repetidas generan copias adicionales. Las megapiedras y las MT conservan sus propias reglas.

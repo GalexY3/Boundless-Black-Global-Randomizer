@@ -127,6 +127,29 @@ function pickSpecies(pool,balance,rng){
     return choices[rng(choices.length)];
   };
 }
+
+async function randomizeGrottoSpecies(editor,pool,o,r){
+  const archive=await editor.bytes(0x0a78ba00,0x0a78cc04);
+  const {entries}=narc(archive,"grutas ocultas");
+  insist(entries.length===20 && entries.every(row=>row.length===220),"No se reconoce la tabla de grutas ocultas.");
+  const stats=await editor.read("stats"),pick=pickSpecies(pool,o.balance,generator(o.seed,"grutas-ocultas"));
+  entries.forEach((row,index)=>{
+    // The game resolves its saved Pokémon slot and group when making the encounter.
+    for(let slot=0;slot<3;slot++)for(let group=0;group<4;group++){
+      const p=78+26*slot,id=word(row,p+2*group);
+      if(!id)continue;
+      insist(mon(id) && row[p+8+group]>=row[p+12+group],"Entrada no válida en una gruta oculta.");
+      const next=pick(id),ratio=stats[next][18];
+      putWord(row,p+2*group,next);
+      row[p+20+group]=0;
+      if(ratio===254)row[p+16+group]=100;
+      if(ratio===0 || ratio===255)row[p+16+group]=0;
+      r.lines.push(["Gruta oculta",index+1,"Hueco "+(slot+1)+" · grupo "+(group+1),
+        label(id),label(next),"Nv. "+row[p+12+group]+"–"+row[p+8+group]]);
+    }
+  });
+}
+
 function editWild(slots,pool,o,report){
   const rng=generator(o.seed,"encuentros"),pick=pickSpecies(pool,o.balance,rng),mapping=new Map();
   for(const {a,at,id,zone,season,method,lo,hi} of slots){
@@ -774,6 +797,95 @@ function movesEdit(entries,personal,o,r){
     if(changed)r.moves++;
   }
 }
+
+
+const PARTY_DEX_MARK=0x31584450; // PDX1
+const PARTY_DEX_CODE="f8b504000d001600694b984766482058406c00283fd1306800283cd17068012803d072a08068002835d02e78002e32d0082e30d8013e072e14d0700040194188062928d181800c2777437f197869b969fa6938627962ba6228780130287069a71a2005e0002668695b4b98476ea71b2071004919488014202188554b984704003900544b98470c2777437f197c615348b8610020f861f8bd036c1b2b1dd01a2b19d170b50400e56b052100222800474b98474ea630806f2100222800434b984770800020206420003a4b9847364820587d21016570bd374b184770b50400364b984742a50120a8603049615842a22000324b98470020a86070bd00bf0b6d7d2b0cd110b5040001230b652d4b9847042803d136a35c600121e16010bd284b184710b50400274b984730a35a68944201d10221818110bd00bf10b50400224b98472aa35a68944203d100205860e060042010bd00bf70b525a4214d6468002c03d022a49c600124dc60a84770bd1fa35b68002b02d00123336170471a4b184700bff0b583b00c00089d099e00950196164eb04716a35a68002a04d01a88a24201d15a882a6003b0f0bd8c02000058010000311921029d7f2102edce190255fb1902497e2102d5ba150245bb1502f9cc0102318504021586040265850402e039000089a9030201d20002c9d30002000000000000000000000000000000000600000010000000560065007200200065006e0020006c006100200050006f006b00e900640065007800ffff4400610074006f0073002000640065006c00200050006f006b00e9006d006f006e00ffff";
+async function installPartyDex(editor,r){
+  const [arm,party,detail]=await Promise.all([
+    editor.code("arm9"),editor.code("ov165"),editor.code("ov298")
+  ]);
+  const code=bbDexHex(PARTY_DEX_CODE),addr=dword(arm,0x773f0),at=dword(arm,0xfb0)-0x2004000,size=code.length+4;
+  const [last]=extensionRegions(arm);
+  insist(last?.address+last?.size===addr && addr+size<=0x2240000,"Falta espacio para el acceso a la Pokédex.");
+  for(const [bin,base,pc,old,entry] of [
+    [party,0x2199a00,0x219fb5c,0xfee8f071,0],
+    [party,0x2199a00,0x219cee4,0xf85af07b,152],
+    [detail,0x219fbc0,0x21a303a,0xf9c5f66a,384]
+  ]){
+    const p=pc-base;
+    insist(dword(bin,p)===old,"No se reconoce la llamada a la Pokédex "+pc.toString(16)+".");
+    bbDexBranch(bin,p,pc,addr+entry);
+  }
+  const out=new Uint8Array(arm.length+size+16),view=new DataView(out.buffer);
+  out.set(arm.subarray(0,at));out.set(code,at);out.set(arm.subarray(at),at+size);
+  for(const [p,original,entry] of [[0xb5b8c,0x02217e49,252],[0xb5ba0,0x0215bad5,288],[0xb5ba4,0x0215bb45,312]]){
+    insist(dword(out,p)===original,"No se reconoce la tabla de aplicaciones del equipo.");
+    view.setUint32(p,(addr+entry)|1,true);
+  }
+  view.setUint32(at+size-4,PARTY_DEX_MARK,true);
+  view.setUint32(0xfb0,0x2004000+at+size,true);
+  view.setUint32(0xfb4,0x2004000+out.length,true);
+  view.setUint32(0x773f0,addr+size,true);
+  view.setUint32(out.length-16,addr,true);
+  view.setUint32(out.length-12,size,true);
+  fitBootHeap(out);
+  editor.replaceCode("arm9",out);
+  r.lines.push(["Pokédex","","Menú del equipo","","Ver en la Pokédex","B vuelve al mismo Pokémon"]);
+  return addr;
+}
+
+const INDIVIDUAL_MOVES_MARK=0x31564f4d; // MOV1
+const INDIVIDUAL_MOVES_CODE="330004e0019b02e02b0000e03300f0b581b0140015001f68214eb047214e774000d1214f0026688864282fd81a2e2dd200f02ef86888002825d028881ca10a88002a03d090421ed00231f8e73806000e002e01d11f21084040001449085a2100a9420fd20a88904201d00431f8e70f4900228b5a984201d00232fae70232d005000ee9e7288004350136cce701b0f0bd78034740780c474078014740704700bf610202020115c0deb979379e0215c0de";
+async function installIndividualMoves(editor,options,r){
+  const [arm,party,field,moves,evolutions]=await Promise.all([
+    editor.code("arm9"),editor.code("ov12"),editor.code("ov36"),editor.read("moves"),editor.read("evolutions")
+  ]);
+  const keep=new Set([547,548,620]); // Relic Song, Secret Sword and Dragon Ascent.
+  for(const row of evolutions)for(let p=0;p+6<=row.length;p+=6)if(word(row,p)===21)keep.add(word(row,p+2));
+  keep.delete(0);
+  const excluded=new Set([117,165,166,214,255,256,353,464,621]);
+  const observed=new Set();
+  for(const row of moves)for(const {move} of learnset(row)||[])observed.add(move);
+  const eligible=[...observed].filter(id=>MOVES[id]?.[5]>0 && !excluded.has(id) && !keep.has(id) && !OHKO_REPLACEMENTS.has(id));
+  const rng=generator(options.seed,"movimientos-por-ejemplar");
+  const opener=id=>MOVES[id][2]>0 && MOVES[id][3]>=35 && MOVES[id][3]<=70 && MOVES[id][4]>=85;
+  const first=shuffle(eligible.filter(opener),rng).slice(0,32),firstSet=new Set(first);
+  const pool=first.concat(shuffle(eligible.filter(id=>!firstSet.has(id)),rng).slice(0,224));
+  insist(first.length===32 && pool.length===256,"Faltan movimientos compatibles para el sorteo por ejemplar.");
+  const code=bbDexHex(INDIVIDUAL_MOVES_CODE),addr=dword(arm,0x773f0),at=dword(arm,0xfb0)-0x2004000;
+  const movesAt=(code.length+2*(keep.size+1)+3)&~3,size=movesAt+512+4;
+  const [last]=extensionRegions(arm);
+  insist(last?.address+last?.size===addr && addr+size<=0x2240000,"Falta espacio para el sorteo por ejemplar.");
+  for(const [bin,base,pc,old,entry] of [
+    [arm,0x2004000,0x201d01c,0xf920f003,0], // Initial moves.
+    [arm,0x2004000,0x201d3b2,0xff55f002,4], // Level-up.
+    [party,0x21503c0,0x2169d2e,0xfa97f6b6,8], // Move Reminder.
+    [field,0x217f600,0x21bd6c4,0xfdccf662,12] // Day Care withdrawal.
+  ]){
+    const p=pc-base;
+    insist(dword(bin,p)===old,"No se reconoce el lector de movimientos "+pc.toString(16)+".");
+    bbDexBranch(bin,p,pc,addr+entry);
+  }
+  const out=new Uint8Array(arm.length+size+16),view=new DataView(out.buffer);
+  out.set(arm.subarray(0,at));out.set(code,at);out.set(arm.subarray(at),at+size);
+  insist(dword(code,code.length-12)===0xdec01501 && dword(code,code.length-4)===0xdec01502,
+    "El lector de movimientos por ejemplar está incompleto.");
+  view.setUint32(at+code.length-12,rng(0x100000000),true);
+  view.setUint32(at+code.length-4,addr+movesAt,true);
+  [...keep].forEach((id,i)=>putWord(out,at+code.length+2*i,id));
+  pool.forEach((id,i)=>putWord(out,at+movesAt+2*i,id));
+  view.setUint32(at+size-4,INDIVIDUAL_MOVES_MARK,true);
+  view.setUint32(0xfb0,0x2004000+at+size,true);
+  view.setUint32(0xfb4,0x2004000+out.length,true);
+  view.setUint32(0x773f0,addr+size,true);
+  view.setUint32(out.length-16,addr,true);
+  view.setUint32(out.length-12,size,true);
+  fitBootHeap(out);
+  editor.replaceCode("arm9",out);
+  r.lines.push(["Movimientos por ejemplar","","Aprendizaje por nivel","","Semilla y PID","Movimientos iniciales, subidas de nivel, Recordador y guardería"]);
+}
+
 function disableEVItems(items,r){
   let changed=0;
   for(let id=1;id<items.length;id++){
@@ -2050,7 +2162,7 @@ async function installDex(editor,abilities,r){
 // The existing state 12 frees the summary and rebuilds the correct species list.
 const BB_HABITAT_ORIGINAL = "78b581b0051c286800686af615fa63f6d5fb061cd720144c80000090134b6920211c00228cf66cfe0021221ca863cbf63ee92868ac6b00682060281cfff770fd281cfff777fd301c211c00f0cffa68680749084a231c8df619fa281c0c21fff773fd01b078bdc046d8090000a0e51a0230010000ac1d1a02";
 const BB_HABITAT_FIXED = "d7218900f2b505002868076838006af613fa63f6d3fb06001449154b692000228cf66efe0400a863104a0021cbf63ee927602800fff774fd2800fff77bfd3000210000f0d3fa207900280ad068684c218900084a23008df619fa0c21a9620020f8bd3048042121500c20f8bdd8090000a0e51a02ac1d1a02";
-async function installHabitatFix(editor){
+async function installHabitatFix(editor,partyDexAddress=null){
   const head=await editor.ndsHeader(),overlay=await editor.overlay(302);
   const {lo,hi,entry}=overlay,meta=dword(entry,28);
   insist(lo===0x2f8200 && hi>=0x2f96e0 && hi<=0x2f9800 &&
@@ -2061,9 +2173,14 @@ async function installHabitatFix(editor){
   const expected=bbDexHex(BB_HABITAT_ORIGINAL),fixed=bbDexHex(BB_HABITAT_FIXED);
   const matches=bytes=>bytes.every((value,i)=>code[offset+i]===value);
   insist(code.length===0x1700 && dword(code,0x740)===0x9d4,"La pantalla de hábitats de esta ROM tiene otro formato.");
-  if(matches(fixed))return false;
-  insist(matches(expected),"El código de la lista de hábitats no coincide con la versión compatible.");
+  if(matches(fixed) && partyDexAddress===null)return false;
+  insist(matches(fixed)||matches(expected),"El código de la lista de hábitats no coincide con la versión compatible.");
   code.set(fixed,offset);
+  if(partyDexAddress!==null)for(const [pc,signature,entry] of [[0x21ad348,0xfb1ef68d,340],[0x21ad388,0xff3af65f,364]]){
+    const p=pc-0x21acee0;
+    insist(dword(code,p)===signature,"No se reconoce la navegación en la ficha de la Pokédex.");
+    bbDexBranch(code,p,pc,partyDexAddress+entry);
+  }
   // The next overlay starts at the next sector. Only claim verified padding.
   const fatPos=dword(head,72)+302*8,fat=await editor.bytes(fatPos,fatPos+16);
   const limit=dword(fat,8);
@@ -2189,7 +2306,7 @@ async function installAspertiaUpdate(editor){
 // data immediately before the table. Later updates may append another entry.
 function extensionRegions(arm){
   const table=dword(arm,0xfb0)-0x2004000,end=dword(arm,0xfb4)-0x2004000;
-  insist(end===arm.length && table>=0xc367c && (end-table)%16===0 && end-table>=96 && end-table<=384,"Tabla de memoria de Boundless desconocida.");
+  insist(end===arm.length && table>=0xc367c && (end-table)%16===0 && end-table>=96 && end-table<=448,"Tabla de memoria de Boundless desconocida.");
   const rows=[];let start=table;
   for(let p=end-16;p>=table+96;p-=16){
     const size=dword(arm,p+4),address=dword(arm,p);
@@ -2866,10 +2983,10 @@ function fitBootHeap(arm){
   const size=budget(end),current=dword(arm,at);
   insist(regions[0].address+regions[0].size===end && dword(arm,0x77358)===0x23e0000 &&
     dword(arm,at-8)===0x6000 && dword(arm,at-4)===0 && dword(arm,at+4)===0 &&
-    dword(arm,at-16)===0x48ae00 && size>=0x1a0000,
+    dword(arm,at-16)===0x48ae00 && size>=0x19f000,
     "La distribución de memoria al arrancar difiere de Boundless.");
   // An update can append the trainer section after an already repaired game.
-  insist(current===normal || current===size || current===budget(end-0xa00) || ([0x314c4956,0x34353142,0x354f484b,0x37354242,TRAINER_MEGA_MARK,CAPTURE_HUD_MARK,TM_DUPLICATE_MARK,TM_DUPLICATE_LEGACY_MARK,MEGA_DEX_TAG,CANDY_BATCH_TAG,STATIC_CAPTURE_MARK,RULE_OPTIONS_MARK,WILD_SHINY_RETRY_MARK,DYNAMIC_FIELD_MARK].includes(dword(arm,regions[0].start+regions[0].size-4)) && current===budget(end-regions[0].size)),
+  insist(current===normal || current===size || current===budget(end-0xa00) || ([0x314c4956,0x34353142,0x354f484b,0x37354242,TRAINER_MEGA_MARK,INDIVIDUAL_MOVES_MARK,PARTY_DEX_MARK,CAPTURE_HUD_MARK,TM_DUPLICATE_MARK,TM_DUPLICATE_LEGACY_MARK,MEGA_DEX_TAG,CANDY_BATCH_TAG,STATIC_CAPTURE_MARK,RULE_OPTIONS_MARK,WILD_SHINY_RETRY_MARK,DYNAMIC_FIELD_MARK].includes(dword(arm,regions[0].start+regions[0].size-4)) && current===budget(end-regions[0].size)),
     "El tamaño de memoria de esta ROM fue modificado por otra herramienta.");
   if(current===size)return false;
   new DataView(arm.buffer,arm.byteOffset,arm.byteLength).setUint32(at,size,true);
@@ -3949,6 +4066,23 @@ const CAPTURE_RADAR_HOOKS=[
   [0x219d5f6,"00f051f9",0x021a0ee8]
 ];
 
+
+const GROTTO_RADAR_SIZE=0xa0+292+4;
+function patchGrottoRadar(code,address){
+  const patches=[
+    [0x21a0b40,0x980f3690,0xcc,true],
+    [0x21a0b50,0x680949af,0xdc,true],
+    [0x21a0b80,0x40199b09,0xec,false]
+  ];
+  for(const [pc,signature,entry,extra] of patches){
+    const p=pc-CAPTURE_RADAR_ADDRESS;
+    insist(dword(code,p)===signature && (!extra || [0x47b0,0x4788].includes(word(code,p+4))),
+      "No se reconoce la consulta de captura del Holomisor.");
+    bbDexBranch(code,p,pc,address+entry);
+    if(extra)putWord(code,p+4,0x46c0);
+  }
+}
+
 async function installCaptureRadar(ed,arm){
   if(dword(arm,0x19e88)===0x8800308e)return false;
   const wipe=extensionRegions(arm).find(r=>r.size===WIPE_SIZE && dword(arm,r.start+r.size-4)===WIPE_TAG);
@@ -3956,6 +4090,8 @@ async function installCaptureRadar(ed,arm){
   const meta=await ed.overlay(259),base=dword(meta.entry,4),ramSize=dword(meta.entry,8);
   const bytes=bbDexHex(CAPTURE_RADAR_CODE),wipePointer=0x021a11a4-CAPTURE_RADAR_ADDRESS;
   insist(dword(bytes,wipePointer)===0xdeadbeef,"El código del radar está incompleto.");
+  const grotto=extensionRegions(arm).find(r=>r.size===GROTTO_RADAR_SIZE && dword(arm,r.start+r.size-4)===STATIC_CAPTURE_MARK);
+  if(grotto)patchGrottoRadar(bytes,grotto.address+0xa0);
   new DataView(bytes.buffer).setUint32(wipePointer,wipe.address+WIPE_AWARD.length/2+1,true);
   insist(base===0x21998c0 && dword(meta.entry,12)===0 && (dword(meta.entry,28)>>>24)===3,
     "El Holomisor de esta ROM usa una distribución de memoria distinta.");
@@ -4086,6 +4222,7 @@ async function generate(file,o){
   if(needWild || o.pool==="seen")slots=wildSlots(await read("wild"));
   const seen=new Set(slots.map(s=>s.id));
   const basePool=(o.pool==="seen"?Array.from(new Set(Array.from(seen,id=>id&2047))).sort((a,b)=>a-b):BASE_IDS).filter(id=>DEX[id]&&(!o.rare||!mon(id)[4]));
+  if(o.grottoSpecies)await randomizeGrottoSpecies(editor,basePool,o,r);
   let dynamicPool=null;
   if(needWild){
     const regional=o.forms?Array.from(seen).filter(id=>id>=2048 && DEX[id] && (!o.rare||!mon(id)[4])):[];
@@ -4104,7 +4241,7 @@ async function generate(file,o){
   }
   let moves;
   if(o.moveMode!=="off" || (o.trainer!=="off" && o.trainer!=="dynamic" && o.adapt))moves=await read("moves");
-  if(o.moveMode!=="off")movesEdit(moves,await read("stats"),o,r);
+  if(o.moveMode!=="off" && o.moveMode!=="individual")movesEdit(moves,await read("stats"),o,r);
   if(o.trainer!=="off" && o.trainer!=="dynamic")trainerEdit(await read("info"),await read("parties"),moves,basePool,o,r);
   if(o.starters || o.statics){
     await editEvents(editor,{...o,starters:false},r,basePool);
@@ -4134,11 +4271,13 @@ async function generate(file,o){
     await checkBellScript(editor);
     patchNuzlockeStart(await editor.code("arm9"));
   }
-  await installHabitatFix(editor);
+  if(!o.partyDex)await installHabitatFix(editor);
   await installDex(editor,o.dexAbilities!==false,r);
   await installAspertiaUpdate(editor);
 
   if(o.trainer==="dynamic" || o.trainerItems)editor.replaceCode("arm9",trainerRuntime(await editor.code("arm9"),basePool,o,r));
+  if(o.moveMode==="individual")await installIndividualMoves(editor,o,r);
+  if(o.partyDex)await installHabitatFix(editor,await installPartyDex(editor,r));
   await editor.growArm();
   if(o.badgeEggs || o.formNpc)await addCenterExtras(editor,basePool,o,r);
   await rememberRuleOptions(editor,o);
