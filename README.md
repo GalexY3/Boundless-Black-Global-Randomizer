@@ -61,6 +61,14 @@ El resultado es `dist/windows-x64/BoundlessRandomizer.exe`.
 
 El modo dinámico decide **cuándo** se sortea. El modo por ejemplar decide **qué Pokémon comparten el resultado**. Un salvaje puede salir de un encuentro dinámico y tener las mismas ranuras de habilidad que otro ejemplar de su especie.
 
+## Filtros de objetos
+
+Repartir Exp. y Huevo Suerte conservan sus fuentes originales compatibles. Los sorteos de objetos normales y los reemplazos de MT repetidas dejan de crear copias adicionales de esos dos premios. Las megapiedras conservan su propio reparto y las MT reutilizables siguen aplicando la regla de duplicados. Las gemas pueden salir varias veces y se consumen al activarse.
+
+Al generar, puedes excluir Repartir Exp. o los objetos X, Directo y Protección X por separado. Los filtros se aplican al surtido normal de las tiendas, a las recogidas visibles y ocultas y a los regalos compatibles. El intercambio de la Escama Roja por Repartir Exp. conserva su recompensa original. Los archivos de ajustes anteriores cargan con las dos casillas desactivadas.
+
+Al actualizar, los premios ya asignados y el inventario del jugador se conservan. Se retiran Repartir Exp. y Huevo Suerte de la lista de posibles sustituciones de MT repetidas. Los nuevos sorteos de regalos respetan el filtro de objetos X guardado en la ROM.
+
 ## Registro de captura de Montaña Reversia
 
 En Boundless Black 2 v1.0.1, el exterior y las salas de la cueva usan el mismo registro Nuzlocke `132`, aunque cada mapa tenga su propia tabla de encuentros. Consumir una captura normal en el exterior también gasta la de la cueva. La puerta de la Casa Extraña y la salida a Pueblo Arenisca cruzan a registros propios.

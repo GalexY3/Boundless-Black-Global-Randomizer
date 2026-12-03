@@ -17,6 +17,8 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 - **Caramelos Raros seguidos.** Elige la cantidad al seleccionar un Pokémon. La bolsa y el límite de nivel acotan la selección. Se procesa cada nivel con sus movimientos y evoluciones. Cancela con B entre caramelos para conservar los que queden.
 - **Regalos de guion.** El sorteo de objetos del mapa también cambia las ocho MT de Teselia y las cinco de Johto. Si ya tienes la MT sorteada, recibes el objeto alternativo que anuncia el juego. El premio de Kate en la Ruta 34 también entra en el sorteo de regalos de personajes. Al actualizar, las entregas ya registradas y el contenido del guardado se conservan.
 
+- **Filtros de recompensas.** Añade filtros independientes para Repartir Exp. y objetos X, Directo y Protección X en tiendas y premios compatibles. Repartir Exp. y Huevo Suerte conservan sus fuentes sin generar copias adicionales. Las gemas siguen siendo consumibles y pueden repetirse. Los repartos ya asignados se conservan al actualizar.
+
 ## 1.6.3
 
 - **MT repetidas.** Si un objeto visible, un objeto oculto, una papelera normal o un regalo compatible va a dar una MT que ya tienes, recibes un objeto al azar del conjunto normal de campo. Se respetan los filtros del sorteo y se conserva la cantidad del premio. También se puede aplicar a una partida empezada mediante el actualizador.
