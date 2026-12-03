@@ -11,6 +11,8 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## Cambios pendientes de publicación
 
+- **Probabilidad shiny configurable.** Elige un denominador par entre 2 y 65.536 o usa la probabilidad original. El generador muestra la probabilidad efectiva por tirada cuando el juego necesita redondearla. Los ajustes importados y las ROM ya aleatorizadas conservan su comportamiento.
+
 - **Eclosión rápida opcional.** Al generar una ROM, puedes hacer que los huevos de medalla eclosionen en un ciclo de pasos. El ritmo normal sigue siendo el predeterminado. El actualizador conserva la opción elegida y el progreso de los huevos ya recogidos.
 - **Cartas y megapiedras.** Los dos filtros se pueden ajustar por separado. Al sortear los objetos con megapiedras permitidas, las recogidas compatibles cambian de ubicación sin duplicar la piedra. El informe indica la zona y las coordenadas. Los ajustes anteriores conservan la selección de ambos filtros.
 - **Megaevoluciones en la Pokédex.** Pulsa Y en INFO tras capturar la especie para consultar cada ficha Mega y su habilidad de combate. Funciona al generar una ROM o al actualizar una partida con el panel de habilidades.
@@ -20,6 +22,7 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 - **Encuentros estáticos.** Opción Nuzlocke para dar un registro de captura propio a 129 encuentros compatibles. Los ajustes del generador se agrupan en pestañas.
 - **Reglas personalizables.** Casillas independientes para evoluciones en solitario, etapa final desde nivel 50, veto de movimientos fulminantes, reemplazo de MT repetidas y tandas de Caramelos Raros. El actualizador conserva las elecciones de la ROM.
 - **Filtros de recompensas.** Añade filtros independientes para Repartir Exp. y objetos X, Directo y Protección X en tiendas y premios compatibles. El reparto de los reutilizables cambia ubicaciones compatibles sin generar copias adicionales, incluidos los que vuelven tras un combate. Las gemas y los objetos que se gastan al evolucionar pueden repetirse. Los repartos ya asignados se conservan al actualizar.
+- **Reshiram y Zekrom shiny.** Se incorpora la corrección del guion de la Torre Duodraco de Boundless Black 2 v1.0.8. Se conservan las especies sorteadas y la probabilidad shiny elegida. Probado con generación y actualización sobre la base 1.0.1.
 
 ## 1.6.3
 

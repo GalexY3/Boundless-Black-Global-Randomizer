@@ -10,6 +10,8 @@ Randomizador para **Boundless Black 2 v1.0.1**. Genera una ROM con tu semilla y 
 2. Abre `Randomizador-Boundless.html` en tu navegador y selecciona tu copia de **Boundless Black 2 v1.0.1**.
 3. Elige la semilla y los ajustes, genera la ROM y abre el archivo `.nds` resultante en melonDS.
 
+En **Reglas de la partida**, activa **Personalizar la probabilidad shiny** y escribe un denominador par entre 2 y 65.536. Si eliges 100, el juego usa 655 de sus 65.536 valores y la interfaz muestra aproximadamente 1 entre 100,05 por tirada. Desactiva la casilla para usar la probabilidad de la ROM base. El actualizador conserva la probabilidad de una ROM ya aleatorizada.
+
 Para compartir una semilla, exporta los ajustes y pásale el archivo a tu amigo. Usad la misma versión del randomizador y la misma ROM de partida.
 
 ## Regalos ligados al guion
