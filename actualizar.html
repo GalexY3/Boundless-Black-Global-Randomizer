@@ -1745,7 +1745,7 @@ async function installAspertiaUpdate(editor){
 // data immediately before the table. Later updates may append another entry.
 function extensionRegions(arm){
   const table=dword(arm,0xfb0)-0x2004000,end=dword(arm,0xfb4)-0x2004000;
-  insist(end===arm.length && table>=0xc367c && (end-table)%16===0 && end-table>=96 && end-table<=320,"Tabla de memoria de Boundless desconocida.");
+  insist(end===arm.length && table>=0xc367c && (end-table)%16===0 && end-table>=96 && end-table<=352,"Tabla de memoria de Boundless desconocida.");
   const rows=[];let start=table;
   for(let p=end-16;p>=table+96;p-=16){
     const size=dword(arm,p+4),address=dword(arm,p);
@@ -2376,7 +2376,7 @@ function fitBootHeap(arm){
     dword(arm,at-16)===0x48ae00 && size>=0x1a0000,
     "La distribución de memoria al arrancar difiere de Boundless.");
   // An update can append the trainer section after an already repaired game.
-  insist(current===normal || current===size || current===budget(end-0xa00) || ([0x314c4956,0x34353142,0x354f484b,0x37354242,TRAINER_MEGA_MARK,CAPTURE_HUD_MARK,TM_DUPLICATE_MARK,TM_DUPLICATE_LEGACY_MARK].includes(dword(arm,regions[0].start+regions[0].size-4)) && current===budget(end-regions[0].size)),
+  insist(current===normal || current===size || current===budget(end-0xa00) || ([0x314c4956,0x34353142,0x354f484b,0x37354242,TRAINER_MEGA_MARK,CAPTURE_HUD_MARK,TM_DUPLICATE_MARK,TM_DUPLICATE_LEGACY_MARK,CANDY_BATCH_TAG].includes(dword(arm,regions[0].start+regions[0].size-4)) && current===budget(end-regions[0].size)),
     "El tamaño de memoria de esta ROM fue modificado por otra herramienta.");
   if(current===size)return false;
   new DataView(arm.buffer,arm.byteOffset,arm.byteLength).setUint32(at,size,true);
@@ -2783,6 +2783,72 @@ function repairVialEntry154(bank,value){
     putWord(bank,start+2*i,c^key);key=(key<<3|key>>>13)&65535;
   }
 }
+const CANDY_BATCH_TAG=0x31444e43; // CND1
+const CANDY_BATCH_CODE="b0b50400a32080002558686c052810d128005430018832290bd1c07f002808d1206b062805d2e16b200000f017f8012803d8094920008847b0bd0649c874012008748874286811c1206b0860200000f039f8b0bd00c0fadecdb21902f0b581b0002923d00c0005004c210026114b20003200984700281ad10f492000884704000e4880470700401e632800d3642732210b4a280090473e1b864200d30600a74200d80026002c02d1260000e00026300001b0f0bdf9cc010261d401021941210235e61902f0b5a3b006904d480278501e411e884180004b4941580d884f20830007a8002d0cd0891c002607af3d80bf1c8c1c761c0d88002da4466146f6d100e000260699c9180591710007ab3e4c5c52012a0ed03a4949780a291ad3cd2212040a394a43d20e0923db4353435918313210e0334dab7830220a2b0fd3cd2109040a3b5943c90e0924e4434c43e318313105e030222e3007ab9a8514e0110007ace18213432383e9780a2909d3cd2212040a394a43d20e0923db435343591831321e3007ab9a8330220a43028005988569286803280ad01d4c22009032069f380029009047032238002900a047069c2188701c174e32003c32904707a9154a070004909047144a200029009047a86a0690124ca0476868b047010005980068112292010097019002923834012706983a003b00a0476f6270360498b04723b0f0bd10c0fade00decadeffff00006df71902f58404021586040285fa1902451c0202f0b581b00400a32080002158414d2a7b042a09d8012090401923184204d03e492000884701b0f0bd207b0228f7d1486c052809d10b0054331888322804d1281f00680e68864202d00020a881e7e7db7f002b03d00020a8813049e1e7052a19d16a682263ca6469682f4a90470100e0632000fff7e3fe002820d0697b884200d2687324206874062028732c602000fff709ffc7e72868a042d6d1214fb84781070cd401263040297b06290bd100281cd1687c401e68740006b4d116e00020a8811849ade700280ed14837b8474106b446614611d40921c94302060ad4c2060ad480069fd508e0a87b6873200000f01ef898e7093100e00a21aa7b8818012800dc3000e97b884200db080090428ad0a873bce7c04604c0fade09bb1902cdb21902fdde0302f5dd190209ff0102b0b504000c4d28000c380460e06b0b498847287102202870552080002158084a200090470749200088472878022801d100202880b0bdc04610c0fade61d40102fdf71902cdb21902b0b50400322908d1114d2878022804d128000c380068a04203d00e4a20009047b0bde06b0c4988472979491c88420bd13221084a200090476878401e6870000602d003202870b0bd00202880b0bdc04610c0fade49e6190261d4010210b504000949884709480178032908d1a3218900615809680200103a12688a4200d010bd0521017010bdc04619de190210c0fadef0b581b00c000500174e307c032822d13068216881421ed15421615a32291ad1e16cb268914216d1226d052a15d0092a11d10e4a90470090052100273a000c4b9847b0816f2100983a00094b984704213174f08101e000203082064a28002100904701b0f0bdc04600c0fade09ff0102f9cc0102cdb91502f0b581b00c000500154e307c04281ed1002c1ad030686168814216d1a17ab2688a4212d10f4a90470700052100220e4b00919847b18988420fd16f2100223800094b9847f189884207d100203082074a28002100904701b0f0bd00983074f6e700c0fade09ff0102f9cc0102a5c31502";
+const CANDY_BATCH_FUNCTIONS={CandyPick:0,CandySelectFrame:544,CandyDebit:916,CandyLevelDone:1008,CandyPartyResult:1060,CandyEvolutionResult:1180};
+async function candyBatchEdition(file,report=null){
+  const ed=romEditor(file),arm=await ed.code("arm9"),regions=extensionRegions(arm);
+  if(regions.some(r=>dword(arm,r.start+r.size-4)===CANDY_BATCH_TAG))return null;
+  const party=await ed.code("ov165"),field=await ed.code("ov12");
+  const hooks=[
+    [0x219bd3c,0xfac6f7ff,"CandyPick"],
+    [0x2199f00,0xfe02f001,"CandySelectFrame"],
+    [0x219b400,0xf922f003,"CandyDebit"],
+    [0x21a0c80,0xf8caf7fd,"CandyLevelDone"]
+  ];
+  const callbacks=[[0x216cba4,0x215b9cd,"CandyPartyResult"],[0x216ccac,0x215c3a5,"CandyEvolutionResult"]];
+  const partyBase=0x2199a00,fieldBase=0x21503c0;
+  insist(dword((await ed.overlay(165)).entry,4)===partyBase &&
+    dword((await ed.overlay(12)).entry,4)===fieldBase &&
+    hooks.every(([pc,old])=>dword(party,pc-partyBase)===old) &&
+    callbacks.every(([pc,old])=>dword(field,pc-fieldBase)===old) &&
+    dword(arm,0xb1c58)===0xb5104b0c,
+    "No se reconocen el menú de equipo y el límite de nivel de los Caramelos Raros.");
+
+  const address=dword(arm,0x773f0),table=dword(arm,0xfb0)-0x2004000,code=bbDexHex(CANDY_BATCH_CODE);
+  const stateAt=code.length,stringsAt=stateAt+24,promptAt=stringsAt+8;
+  const select="Caramelos: 00/00\ufffeArriba/Abajo  A: usar  B: salir";
+  const repeat="Caramelos pendientes: 00\ufffeA: seguir   B: parar";
+  const repeatAt=promptAt+2*(select.length+1),size=(repeatAt+2*(repeat.length+1)+7)&~3;
+  insist(regions.length && regions[0].address+regions[0].size===address && address+size<=0x2240000,
+    "No hay espacio para el menú de Caramelos Raros.");
+  const out=new Uint8Array(arm.length+size+16),view=new DataView(out.buffer);
+  out.set(arm.subarray(0,table));
+  out.set(code,table);
+  out.set(arm.subarray(table),table+size);
+  let patchedState=false,patchedStrings=false;
+  for(let i=0;i<code.length;i+=4){
+    const value=dword(code,i);
+    if(value>=0xdefac000 && value<0xdefac018){
+      view.setUint32(table+i,address+stateAt+value-0xdefac000,true);
+      patchedState=true;
+    }else if(value===0xdecade00){
+      view.setUint32(table+i,address+stringsAt,true);
+      patchedStrings=true;
+    }
+  }
+  insist(patchedState&&patchedStrings,"No se reconocen los datos del menú de Caramelos Raros.");
+  view.setUint32(table+stringsAt,address+promptAt,true);
+  view.setUint32(table+stringsAt+4,address+repeatAt,true);
+  for(const [at,prompt] of [[promptAt,select],[repeatAt,repeat]]){
+    for(let i=0;i<prompt.length;i++)putWord(out,table+at+2*i,prompt.charCodeAt(i));
+    putWord(out,table+at+2*prompt.length,0);
+  }
+  for(const [pc,,name] of hooks)bbDexBranch(party,pc-partyBase,pc,address+CANDY_BATCH_FUNCTIONS[name]);
+  const fieldView=new DataView(field.buffer,field.byteOffset,field.byteLength);
+  for(const [pc,,name] of callbacks)fieldView.setUint32(pc-fieldBase,(address+CANDY_BATCH_FUNCTIONS[name])|1,true);
+  view.setUint32(table+size-4,CANDY_BATCH_TAG,true);
+  view.setUint32(0xfb0,0x2004000+table+size,true);
+  view.setUint32(0xfb4,0x2004000+out.length,true);
+  view.setUint32(0x773f0,address+size,true);
+  view.setUint32(out.length-16,address,true);
+  view.setUint32(out.length-12,size,true);
+  fitBootHeap(out);
+  ed.replaceCode("arm9",out);
+  if(report)report.lines.push(["Caramelo Raro","","Menú del equipo","","Uso consecutivo","A confirma la cantidad y B detiene la tanda"]);
+  return ed.result();
+}
+
 const INFO154_TAG=0x34353142;
 async function fieldEdition154(file,enableTms,report=null){
   const ed=romEditor(file),arm=await ed.code("arm9"),regions=extensionRegions(arm);
@@ -3360,7 +3426,8 @@ async function generate(file,o){
   const prior=await expeditionEdition(current)||current;
   const fieldRom=await fieldEdition154(prior,o.fieldItems,r)||prior;
   const banned=await banOhkoEdition(fieldRom,r)||fieldRom;
-  return {rom:await battleEdition157(banned,o.fieldItems,o,r)||banned,r};
+  const prepared=await battleEdition157(banned,o.fieldItems,o,r)||banned;
+  return {rom:await candyBatchEdition(prepared,r)||prepared,r};
 }
 
 const UPGRADE_HEADER="147ca80fbef43c1aa6c911a775475998621bde5dc5ea37f16321419bdc3b30f1";
@@ -3460,8 +3527,9 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true){
   const capture=await captureHudEdition(mega||battleInfo||eggs||current);
   const prepared=capture||mega||battleInfo||eggs||current;
   const reroll=await tmDuplicateEdition(prepared);
-  return reroll||capture||mega||battleInfo||eggs||ban||changes||expedition||encounters||modern
-    ?{rom:reroll||prepared,updated:base?.updated||0}:base;
+  const candies=await candyBatchEdition(reroll||prepared);
+  return candies||reroll||capture||mega||battleInfo||eggs||ban||changes||expedition||encounters||modern
+    ?{rom:candies||reroll||prepared,updated:base?.updated||0}:base;
 }
 
 const el=id=>document.getElementById(id),link=el("download");let url;

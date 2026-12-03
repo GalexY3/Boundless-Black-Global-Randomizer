@@ -11,6 +11,7 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## 1.6.3
 
+- **Caramelos Raros seguidos.** Elige la cantidad al seleccionar un Pokémon. La bolsa y el límite de nivel acotan la selección. Se procesa cada nivel con sus movimientos y evoluciones. Cancela con B entre caramelos para conservar los que queden.
 - **MT repetidas.** Si un objeto visible, un objeto oculto, una papelera normal o un regalo compatible va a dar una MT que ya tienes, recibes un objeto al azar del conjunto normal de campo. Se respetan los filtros del sorteo y se conserva la cantidad del premio. También se puede aplicar a una partida empezada mediante el actualizador.
 
 ## 1.6.2
