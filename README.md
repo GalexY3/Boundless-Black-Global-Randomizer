@@ -59,7 +59,7 @@ El resultado es `dist/windows-x64/BoundlessRandomizer.exe`.
 | --- | --- |
 | Salvajes y entrenadores | El modo por medallas sortea el equipo o la especie al iniciar el combate. Los modos de reparto fijo hacen el sorteo al generar la ROM. |
 | Habilidades, ataques por nivel y compatibilidad de MT | Si activas estos ajustes, cada especie o forma recibe su reparto al generar la ROM. Sus ejemplares comparten ese reparto. |
-| Objetos del mapa | El sorteo fija el objeto de cada ubicación al generar la ROM. La [evaluación del sorteo al recoger](#evaluación-del-sorteo-dinámico-de-objetos) describe cómo podría añadirse como opción. |
+| Objetos del mapa | El reparto fijo se decide al generar la ROM. **Sortear los objetos del mapa al recogerlos** calcula el premio de las recogidas ordinarias compatibles al interactuar. |
 
 El modo dinámico decide **cuándo** se sortea. El modo por ejemplar decide **qué Pokémon comparten el resultado**. Un salvaje puede salir de un encuentro dinámico y tener las mismas ranuras de habilidad que otro ejemplar de su especie.
 
@@ -70,6 +70,12 @@ Los objetos reutilizables incluyen Repartir Exp., Huevo Suerte, Restos, los obje
 Las gemas, las bayas y los objetos que se gastan al evolucionar siguen en el sorteo normal y pueden repetirse. Al generar, puedes excluir Repartir Exp. o los objetos X, Directo y Protección X por separado. Los filtros se aplican al surtido normal de las tiendas, a las recogidas visibles y ocultas y a los regalos compatibles. El intercambio de la Escama Roja por Repartir Exp. conserva su recompensa original. Los archivos de ajustes anteriores cargan con las dos casillas desactivadas.
 
 Al actualizar, los premios ya asignados y el inventario del jugador se conservan. Se retiran los objetos reutilizables de la lista de posibles sustituciones de MT repetidas. Los nuevos sorteos de regalos respetan el filtro de objetos X guardado en la ROM.
+## Sorteo al recoger
+
+En **Objetos y MT**, activa el sorteo de objetos del mapa y marca **Sortear los objetos del mapa al recogerlos**. Las recogidas ordinarias compatibles, visibles y ocultas, calculan el premio al interactuar. La misma semilla y ubicación dan el mismo objeto al recargar o reintentar con la bolsa llena. Los filtros y las cantidades originales se aplican también en este modo.
+
+Las MT, las megapiedras, los objetos reutilizables, los regalos de personajes y las entregas protegidas siguen sus reglas habituales. Las recogidas ocultas que reaparecen conservan su premio por ubicación. Los ajustes antiguos cargan en modo fijo. El actualizador conserva el modo y el catálogo de una ROM ya generada.
+
 ## Evaluación del sorteo dinámico de objetos
 
 La [tarea #12](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/12) evalúa un modo opcional en **Objetos y MT** para calcular el premio al recogerlo. El reparto fijo seguiría siendo el modo de los ajustes anteriores. Se propone empezar en la 1.0.1 por los objetos visibles y ocultos de una sola recogida con ubicación inequívoca.
@@ -94,7 +100,7 @@ En una **fuente repetible** con un reinicio de ciclo identificado, el primer int
 
 ### Qué se comprobó
 
-El prototipo offline usó los datos de la ROM limpia y el catálogo del generador. El catálogo ordinario tuvo 282 candidatos sin filtros opcionales y 226 con todos ellos activados. Recorrer las fuentes en orden inverso y simular intentos fallidos devolvió los mismos premios para la misma semilla y el mismo identificador. No se publicaron cambios en el juego. La implementación tendría que probar en melonDS la bolsa llena, guardar y recargar, las MT repetidas con la regla activada y desactivada, y la migración de partidas ya iniciadas antes de extender el modo a premios repetibles.
+El prototipo offline usó los datos de la ROM limpia y el catálogo del generador. El catálogo ordinario tuvo 282 candidatos sin filtros opcionales y 226 con todos ellos activados. Recorrer las fuentes en orden inverso y simular intentos fallidos devolvió los mismos premios para la misma semilla y el mismo identificador. La primera implementación conserva el ciclo de aparición original y mantiene estable el premio de los objetos ocultos recurrentes. El sorteo distinto en cada ciclo y los premios pendientes que dependan del inventario necesitarían guardar estado adicional.
 
 ## Ajustes y capturas estáticas
 
