@@ -63,6 +63,12 @@ El resultado es `dist/windows-x64/BoundlessRandomizer.exe`.
 
 El modo dinámico decide **cuándo** se sortea. El modo por ejemplar decide **qué Pokémon comparten el resultado**. Un salvaje puede salir de un encuentro dinámico y tener las mismas ranuras de habilidad que otro ejemplar de su especie.
 
+## Tres habilidades por forma
+
+Activa **Dos habilidades normales y una oculta por forma** en la pestaña **Combate** al generar la ROM. Cada forma con ficha propia recibe tres habilidades distintas. Los repertorios de las formas de una especie se sortean por separado y reservan las habilidades de guion de cada ficha. Puedes activar la casilla con o sin el sorteo general de habilidades.
+
+En las Megas y otras transformaciones, cada ranura de origen se empareja con la misma ranura de destino. Por ejemplo, si tu Charizard tiene su segunda habilidad normal, Mega-Charizard usará la segunda de su propia ficha. Cada Mega tiene sus propias parejas. El informe de la semilla las muestra y la Pokédex indica las tres habilidades de cada Mega.
+
 ## Filtros de objetos
 
 Los objetos reutilizables incluyen Repartir Exp., Huevo Suerte, Restos, los objetos Elegidos y los que Boundless devuelve después del combate, como Banda Focus, Globo Helio y Seguro Debilidad. Las recogidas compatibles cambian de sitio conservando las cantidades originales del mapa. Los regalos reutilizables y los surtidos que ya los venden mantienen sus fuentes. Ni el sorteo común ni los reemplazos de MT repetidas generan copias adicionales. Las megapiedras y las MT conservan sus propias reglas.

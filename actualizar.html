@@ -592,17 +592,121 @@ function changeBattleFormAbilities(data,pool,o,r){
     r.lines.push(["Habilidad de transformación",row,label(packed),PERSONAL_ABILITY_NAMES[old],PERSONAL_ABILITY_NAMES[replacement],"Objeto #"+item]);
   }
 }
+
+// A form with a personal entry has its own three slots. Reserve signature
+// abilities and keep the other picks disjoint within each species.
+function completePersonalAbilities(entries,pools,o,r,names){
+  const families=new Map(),usedBySpecies=new Map();
+  for(const species of BASE_IDS){
+    const base=entries[species],first=word(base,28);
+    if(first)for(let form=1;form<base[32];form++)families.set(first+form-1,species);
+  }
+  for(let id=1;id<entries.length;id++){
+    const a=entries[id];
+    if(!personalRecord(a))continue;
+    const species=families.get(id)??id;
+    const used=usedBySpecies.get(species)??new Set();
+    usedBySpecies.set(species,used);
+    const old=personalAbilities(a),after=[0,0,0],ext=extendedAbilities(a);
+    old.forEach((ability,slot)=>{
+      if(PERSONAL_SIGNATURE.has(ability) && !after.includes(ability))after[slot]=ability;
+    });
+    if(!o.abilities)old.forEach((ability,slot)=>{
+      if(!after[slot] && ability && !excludedAbility(ability,o) && !after.includes(ability) && !used.has(ability))after[slot]=ability;
+    });
+    const rng=generator(o.seed,"tres-habilidades/"+id);
+    for(let slot=0;slot<3;slot++){
+      if(after[slot])continue;
+      const candidates=pools[Number(ext)].filter(ability=>!used.has(ability) && !after.includes(ability));
+      insist(candidates.length>0,"No quedan habilidades compatibles para "+(names.get(id)||id)+".");
+      after[slot]=candidates[rng(candidates.length)];
+    }
+    for(let slot=0;slot<3;slot++){
+      a[24+slot]=after[slot]&255;
+      if(ext)a[53+slot]=after[slot]>>>8;
+      used.add(after[slot]);
+    }
+    const show=list=>list.map(id=>id?(PERSONAL_ABILITY_NAMES[id]||String(id)):"—").join(" / ");
+    r.abilities++;
+    r.lines.push(["Habilidades",id,names.get(id)||"Ficha "+id,show(old),show(after),"1 / 2 / oculta"]);
+  }
+}
+
+function battleFormPersonal(entries,species,form){
+  const base=entries[species],first=word(base,28);
+  const a=form?entries[first+form-1]:base;
+  insist((!form || (first && form<base[32])) && personalRecord(a),"No se reconoce la ficha de "+label(species+form*2048)+".");
+  return a;
+}
+
+const FORM_ABILITY_MARK=0x31424146; // FAB1
+const TRANSFORM_MODULE=0x0adf23c8,TRANSFORM_RULES=0x180c,TRANSFORM_END=0x218a;
+const TRANSFORM_CODE_SIZE=0x2a5c;
+const BATTLE_ABILITY_PAIR_SIZE=BATTLE_FORM_SOURCE.length*12;
+const FORM_ABILITY_CODE="40b5200010a60e4bf31aeb1a16d30d4a934213d2122b02d3123b0c36fae7002b0cd1e28a71888a4204d0b1888a4203d0f18840bd318940bd718940bde98840bd7fc1dec07e090000";
+function prepareBattleAbilityPairs(entries,data,r){
+  const pairs=new Uint8Array(BATTLE_FORM_SOURCE.length*12);
+  insist(data.length===BATTLE_FORM_SOURCE.length*18,"No se reconoce la tabla de transformaciones.");
+  BATTLE_FORM_SOURCE.forEach(([packed,original],i)=>{
+    const at=i*18,species=word(data,at),from=data[at+8],to=data[at+9];
+    insist(species===(packed&2047) && to===(packed>>>11) && word(data,at+6)===original,
+      "No se reconoce la transformación de "+label(packed)+".");
+    const a=personalAbilities(battleFormPersonal(entries,species,from));
+    const b=personalAbilities(battleFormPersonal(entries,species,to));
+    [...a,...b].forEach((id,j)=>putWord(pairs,i*12+j*2,id));
+    putWord(data,at+6,b[0]);
+    r.transformAbilities++;
+    r.lines.push(["Parejas de habilidades",i,label(packed),label(species+from*2048),
+      a.map((id,j)=>PERSONAL_ABILITY_NAMES[id]+" → "+PERSONAL_ABILITY_NAMES[b[j]]).join(" / "),"1 / 2 / oculta"]);
+  });
+  return pairs;
+}
+
+function installBattleAbilityPairs(module,pairs){
+  const headerSize=16,code=bbDexHex(FORM_ABILITY_CODE);
+  const payloadSize=code.length+pairs.length+4;
+  const offset=headerSize+TRANSFORM_CODE_SIZE,dirSize=4*14+2*0x4e;
+  insist(dword(module,0)===0x314e4353 && dword(module,4)===TRANSFORM_CODE_SIZE &&
+    dword(module,8)===14 && dword(module,12)===0x4e &&
+    offset+dirSize+payloadSize<=module.length && module.subarray(offset+dirSize).every(b=>b===0),
+    "No se reconoce el módulo de transformaciones.");
+  // SCN1 loads code followed by the relocation and export tables. Insert a
+  // position-independent routine and its pairs inside that loaded module.
+  for(const [hook,following] of [[0x1ae,0xff2df7ff],[0x552,0x82e14b0c]]){
+    insist(dword(module,hook)===0x002088e9 && dword(module,hook+4)===following,
+      "No se reconoce la aplicación de habilidades de transformación.");
+    bbDexBranch(module,hook,hook,offset);
+  }
+  const view=new DataView(module.buffer,module.byteOffset,module.byteLength);
+  const codeView=new DataView(code.buffer),literal=code.length-8;
+  insist(dword(code,literal)===0xc0dec17f,"El lector de parejas de habilidades está incompleto.");
+  codeView.setUint32(literal,offset+code.length-TRANSFORM_RULES,true);
+  module.copyWithin(offset+payloadSize,offset,offset+dirSize);
+  module.set(code,offset);module.set(pairs,offset+code.length);
+  view.setUint32(offset+payloadSize-4,FORM_ABILITY_MARK,true);
+  view.setUint32(4,TRANSFORM_CODE_SIZE+payloadSize,true);
+}
+
+async function hasBattleAbilityPairs(editor){
+  const header=await editor.bytes(TRANSFORM_MODULE,TRANSFORM_MODULE+16);
+  const end=16+TRANSFORM_CODE_SIZE+FORM_ABILITY_CODE.length/2+BATTLE_ABILITY_PAIR_SIZE+4;
+  if(dword(header,0)!==0x314e4353 || dword(header,4)!==end-16)return false;
+  const tag=await editor.bytes(TRANSFORM_MODULE+end-4,TRANSFORM_MODULE+end);
+  return dword(tag,0)===FORM_ABILITY_MARK;
+}
+
 function editPersonal(entries,o,r,extraTM,transforms){
   r.abilities=0;r.tmCompat=0;r.noEV=0;r.transformAbilities=0;r.transformAbilitiesSkipped=0;
   const drawAbilities=generator(o.seed,"habilidades"),drawTMs=generator(o.seed,"compatibilidad-MT");
-  const names=personalNames(entries),withAbilities=o.abilities || abilityFiltersOn(o);
+  const names=personalNames(entries),withAbilities=o.abilities || o.tripleAbilities || abilityFiltersOn(o);
   const pools=withAbilities?personalAbilityPools(entries,o):null;
   if(o.tmCompat)checkExtraTMs(extraTM);
-  if(withAbilities)changeBattleFormAbilities(transforms,pools[1],o,r);
+  if(o.tripleAbilities)completePersonalAbilities(entries,pools,o,r,names);
+  else if(withAbilities)changeBattleFormAbilities(transforms,pools[1],o,r);
   for(let id=1;id<entries.length;id++){
     const a=entries[id];if(!personalRecord(a))continue;
     const name=names.get(id)||"Ficha "+id;
-    if(withAbilities){
+    if(withAbilities && !o.tripleAbilities){
       const change=changePersonalAbilities(a,pools,o,drawAbilities);
       if(change){r.abilities++;r.lines.push(["Habilidades",id,name,...change,"1 / 2 / oculta"]);}
     }
@@ -618,6 +722,7 @@ function editPersonal(entries,o,r,extraTM,transforms){
       }
     }
   }
+  return o.tripleAbilities?prepareBattleAbilityPairs(entries,transforms,r):null;
 }
 
 function listLearnsets(personal){
@@ -3352,7 +3457,7 @@ async function candyBatchEdition(file,report=null){
 const INFO154_TAG=0x34353142;
 const MEGA_DEX_TEXT=0x1f800000,MEGA_DEX_TAG=0x3158444d; // MDX1
 const MEGA_DEX_CODE="f8b51d4b98470400082109020c4231d0a86800282ed0a889194a90422ad2174a125c002a26d01ca73b68ab4202d1bb88834203d03d60b8800023bb71bb79934200d30023581cb8710e4ad218002002212b880d4eb04700280cd007007c26b600a8590a4b9847af512800094b98472800084b98472000f8bd01c0dec002c0dec03e040000f40100005d870402d587040255e819024de319020000000000000000";
-function megaDexCards(stats,transforms,entries){
+function megaDexCards(stats,transforms,entries,paired=false){
   const count=word(entries,2),pages=range(3).map(()=>Array(count).fill(""));
   const counts=new Uint8Array(1086),cards=new Map(),speciesByRecord=new Map();
   insist(count===1271 && transforms.length===BATTLE_FORM_SOURCE.length*18,"No se reconocen las fichas Mega de Boundless.");
@@ -3370,7 +3475,9 @@ function megaDexCards(stats,transforms,entries){
     insist(word(transforms,at)===species && speciesByRecord.has(species) && ability>0,
       "No se reconoce la habilidad de "+name+".");
     const list=cards.get(species)||[];
-    list.push({name,ability,form:packed>>>11});
+    const form=packed>>>11;
+    const abilities=paired?personalAbilities(battleFormPersonal(stats,species,form)):null;
+    list.push({name,ability,abilities,form});
     cards.set(species,list);
   });
   for(const [species,list] of cards){
@@ -3381,7 +3488,12 @@ function megaDexCards(stats,transforms,entries){
   function fill(species,index){
     const list=cards.get(species);
     if(!list)return;
-    list.forEach(({name,ability},i)=>{
+    list.forEach(({name,ability,abilities},i)=>{
+      if(abilities){
+        const [first,second,hidden]=abilities.map(id=>PERSONAL_ABILITY_NAMES[id]||("N.º "+id));
+        pages[i][index]=name+"\n1. "+first+"\n2. "+second+"\nOculta: "+hidden;
+        return;
+      }
       pages[i][index]=name+"\nHab. "+(PERSONAL_ABILITY_NAMES[ability]||("N.º "+ability))+
         (list.length>1?"\nY: siguiente Mega ("+(i+1)+"/"+list.length+")":"");
     });
@@ -3402,7 +3514,8 @@ async function megaDexEdition(file,r=null){
   const hook=0x203defc-0x2004000,callOffset=0x20,originalInput=0x7e;
   insist(info && dword(arm,hook)===0x47184b00 && dword(arm,hook+4)===info.address+1 &&
     dword(arm,info.start+callOffset)===0xf82df000,"No se reconoce el lector de fichas de la Pokédex.");
-  const {banks,counts}=megaDexCards(await ed.read("stats"),await ed.bytes(0x0adf3bd4,0x0adf4552),text[442]);
+  const paired=await hasBattleAbilityPairs(ed);
+  const {banks,counts}=megaDexCards(await ed.read("stats"),await ed.bytes(0x0adf3bd4,0x0adf4552),text[442],paired);
   const code=bbDexHex(MEGA_DEX_CODE),address=dword(arm,0x773f0),table=dword(arm,0xfb0)-0x2004000;
   const size=(code.length+counts.length+7)&~3;
   insist(regions[0].address+regions[0].size===address && address+size<=0x2240000,
@@ -3981,10 +4094,13 @@ async function generate(file,o){
       if(o.level)editWild(slots,[],{...o,wild:"off"},r);
     }else editWild(slots,[...basePool,...regional],o,r);
   }
-  if(o.abilities||abilityFiltersOn(o)||o.tmCompat||o.noEV){
+  if(o.abilities||o.tripleAbilities||abilityFiltersOn(o)||o.tmCompat||o.noEV){
     const extra=o.tmCompat?await editor.bytes(0x0e206c90,0x0e207ec8):null;
-    const transforms=o.abilities||abilityFiltersOn(o)?await editor.bytes(0x0adf3bd4,0x0adf4552):null;
-    editPersonal(await read("stats"),o,r,extra,transforms);
+    const module=o.tripleAbilities?await editor.bytes(TRANSFORM_MODULE,TRANSFORM_MODULE+0x6000):null;
+    const transforms=module?module.subarray(TRANSFORM_RULES,TRANSFORM_END):
+      o.abilities||abilityFiltersOn(o)?await editor.bytes(0x0adf3bd4,0x0adf4552):null;
+    const pairs=editPersonal(await read("stats"),o,r,extra,transforms);
+    if(pairs)installBattleAbilityPairs(module,pairs);
   }
   let moves;
   if(o.moveMode!=="off" || (o.trainer!=="off" && o.trainer!=="dynamic" && o.adapt))moves=await read("moves");
