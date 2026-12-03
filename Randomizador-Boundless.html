@@ -1450,6 +1450,29 @@ const CLAUSE_CODE="7fb51400324d002028606860a8602168002957d12022a15c002953d10332a
 const CLAUSE_HOOKS=[[35232600, 4189253632, 4203933848], [35321378, 4233623532, 4258656386], [35321418, 1634213894, 4259704962]];
 // Append a seventh entry to the TWL-SDK's 16-byte ARM9 autoload descriptors.
 // Reserve its page before the DS main arena can hand that memory to the heap.
+// Boundless Black 2 v1.0.8 removes two WorkOr instructions for script 426.
+// Write NOPs so every jump keeps its existing target and any randomized
+// species, capture flags and other changes in this script are preserved.
+function patchDragonShinyLocks(row){
+  const was=[19,0x8024,0x10],now=[351,351,351];
+  const matches=(at,words)=>words.every((value,i)=>word(row,at+i*2)===value);
+  const offsets=[0x396,0x722];
+  for(const at of offsets){
+    insist(matches(at-6,[40,0x8024,1]) && (matches(at,was)||matches(at,now)),
+      "No se reconoce la condición shiny de Reshiram y Zekrom en la Torre Duodraco.");
+  }
+  for(const at of [0x3c4,0x3e3,0x739]){
+    insist(word(row,at)===372 && word(row,at+6)===0x8024,"No se reconoce el combate de la Torre Duodraco.");
+  }
+  let changed=false;
+  for(const at of offsets){
+    if(matches(at,now))continue;
+    now.forEach((op,i)=>putWord(row,at+i*2,op));
+    changed=true;
+  }
+  return changed;
+}
+
 function addCaptureClauses(arm,overlay,progress){
   const start=0x2232080, table=0xc367c;
   insist(arm.length===table+96 && dword(arm,0xfb0)===0x2004000+table &&
@@ -1474,29 +1497,6 @@ function addCaptureClauses(arm,overlay,progress){
   }
   return out;
 }
-// Boundless Black 2 v1.0.8 removes two WorkOr instructions for script 426.
-// Write NOPs so every jump keeps its existing target and any randomized
-// species, capture flags and other changes in this script are preserved.
-function patchDragonShinyLocks(row){
-  const was=[19,0x8024,0x10],now=[351,351,351];
-  const matches=(at,words)=>words.every((value,i)=>word(row,at+i*2)===value);
-  const offsets=[0x396,0x722];
-  for(const at of offsets){
-    insist(matches(at-6,[40,0x8024,1]) && (matches(at,was)||matches(at,now)),
-      "No se reconoce la condición shiny de Reshiram y Zekrom en la Torre Duodraco.");
-  }
-  for(const at of [0x3c4,0x3e3,0x739]){
-    insist(word(row,at)===372 && word(row,at+6)===0x8024,"No se reconoce el combate de la Torre Duodraco.");
-  }
-  let changed=false;
-  for(const at of offsets){
-    if(matches(at,now))continue;
-    now.forEach((op,i)=>putWord(row,at+i*2,op));
-    changed=true;
-  }
-  return changed;
-}
-
 function setShinyRate(arm,report){
   // PML_UtilPIDIsRare compares the 16-bit XOR of trainer ID and personality.
   const pos=0x18df0;
@@ -3719,13 +3719,13 @@ async function generate(file,o){
   }
   if(o.trades)editTrades({trades:await read("trades"),story:await read("story"),text:await read("text"),pool:basePool},o,r);
   if(o.fieldItems || o.shopTms || o.noHeal || o.noMail || o.noMegaStones)await applyItemOptions(editor,o,r);
+  patchDragonShinyLocks((await read("scripts"))[426]);
   if(o.noEV){
     disableEVItems(await read("items"),r);
     editNoEVNative(await editor.code("arm9"),r);
   }
   if(o.ballPrice || o.shopTms)await applyBallPrice(file,editor,o,r);
   if(o.shinyRate)setShinyRate(await editor.code("arm9"),r);
-  patchDragonShinyLocks((await read("scripts"))[426]);
   if(o.nuzlocke || dynamicPool){
     const arm=await editor.code("arm9"),overlay=o.nuzlocke?await editor.code("ov167"):null;
     if(overlay)editNuzlockeNative(arm,overlay,r);

@@ -1402,30 +1402,6 @@ const CLAUSE_CODE="7fb51400324d002028606860a8602168002957d12022a15c002953d10332a
 const CLAUSE_HOOKS=[[35232600, 4189253632, 4203933848], [35321378, 4233623532, 4258656386], [35321418, 1634213894, 4259704962]];
 // Append a seventh entry to the TWL-SDK's 16-byte ARM9 autoload descriptors.
 // Reserve its page before the DS main arena can hand that memory to the heap.
-function addCaptureClauses(arm,overlay,progress){
-  const start=0x2232080, table=0xc367c;
-  insist(arm.length===table+96 && dword(arm,0xfb0)===0x2004000+table &&
-    dword(arm,0xfb4)===0x2004000+arm.length && dword(arm,0x773f0)===start &&
-    dword(arm,table+80)===0x1ff93a0 && dword(arm,table+84)===0x6a00,
-    "La distribución de memoria no corresponde a Boundless v1.0.");
-  const payload=new Uint8Array((progress?(0xa80+progress.length+31):(512+2*FAMILY_NEXT.length+31))&~31);
-  if(progress)payload.set(progress,0xa80);
-  payload.set(Uint8Array.from(CLAUSE_CODE.match(/../g),v=>parseInt(v,16)));
-  FAMILY_NEXT.forEach((id,i)=>putWord(payload,512+2*i,id));
-  const out=new Uint8Array(arm.length+payload.length+16);
-  out.set(arm.subarray(0,table));out.set(payload,table);out.set(arm.subarray(table),table+payload.length);
-  const view=new DataView(out.buffer),entry=out.length-16;
-  view.setUint32(0x773f0,start+payload.length,true);
-  view.setUint32(0xfb0,0x2004000+table+payload.length,true);
-  view.setUint32(0xfb4,0x2004000+out.length,true);
-  view.setUint32(entry,start,true);view.setUint32(entry+4,payload.length,true);
-  for(const [at,expected,replacement] of (overlay?CLAUSE_HOOKS:[])){
-    const pos=at-0x21998c0;
-    insist(dword(overlay,pos)===expected,"No se reconoce el control de captura del combate.");
-    new DataView(overlay.buffer,overlay.byteOffset,overlay.byteLength).setUint32(pos,replacement,true);
-  }
-  return out;
-}
 // Boundless Black 2 v1.0.8 removes two WorkOr instructions for script 426.
 // Write NOPs so every jump keeps its existing target and any randomized
 // species, capture flags and other changes in this script are preserved.
@@ -1453,6 +1429,30 @@ async function dragonShinyEdition(file){
   return patchDragonShinyLocks((await ed.read("scripts"))[426])?ed.result():null;
 }
 
+function addCaptureClauses(arm,overlay,progress){
+  const start=0x2232080, table=0xc367c;
+  insist(arm.length===table+96 && dword(arm,0xfb0)===0x2004000+table &&
+    dword(arm,0xfb4)===0x2004000+arm.length && dword(arm,0x773f0)===start &&
+    dword(arm,table+80)===0x1ff93a0 && dword(arm,table+84)===0x6a00,
+    "La distribución de memoria no corresponde a Boundless v1.0.");
+  const payload=new Uint8Array((progress?(0xa80+progress.length+31):(512+2*FAMILY_NEXT.length+31))&~31);
+  if(progress)payload.set(progress,0xa80);
+  payload.set(Uint8Array.from(CLAUSE_CODE.match(/../g),v=>parseInt(v,16)));
+  FAMILY_NEXT.forEach((id,i)=>putWord(payload,512+2*i,id));
+  const out=new Uint8Array(arm.length+payload.length+16);
+  out.set(arm.subarray(0,table));out.set(payload,table);out.set(arm.subarray(table),table+payload.length);
+  const view=new DataView(out.buffer),entry=out.length-16;
+  view.setUint32(0x773f0,start+payload.length,true);
+  view.setUint32(0xfb0,0x2004000+table+payload.length,true);
+  view.setUint32(0xfb4,0x2004000+out.length,true);
+  view.setUint32(entry,start,true);view.setUint32(entry+4,payload.length,true);
+  for(const [at,expected,replacement] of (overlay?CLAUSE_HOOKS:[])){
+    const pos=at-0x21998c0;
+    insist(dword(overlay,pos)===expected,"No se reconoce el control de captura del combate.");
+    new DataView(overlay.buffer,overlay.byteOffset,overlay.byteLength).setUint32(pos,replacement,true);
+  }
+  return out;
+}
 function setShinyRate(arm,report){
   // PML_UtilPIDIsRare compares the 16-bit XOR of trainer ID and personality.
   const pos=0x18df0;
@@ -3671,13 +3671,13 @@ async function generate(file,o){
   }
   if(o.trades)editTrades({trades:await read("trades"),story:await read("story"),text:await read("text"),pool:basePool},o,r);
   if(o.fieldItems || o.shopTms || o.noHeal || o.noMail || o.noMegaStones)await applyItemOptions(editor,o,r);
+  patchDragonShinyLocks((await read("scripts"))[426]);
   if(o.noEV){
     disableEVItems(await read("items"),r);
     editNoEVNative(await editor.code("arm9"),r);
   }
   if(o.ballPrice || o.shopTms)await applyBallPrice(file,editor,o,r);
   if(o.shinyRate)setShinyRate(await editor.code("arm9"),r);
-  patchDragonShinyLocks((await read("scripts"))[426]);
   if(o.nuzlocke || dynamicPool){
     const arm=await editor.code("arm9"),overlay=o.nuzlocke?await editor.code("ov167"):null;
     if(overlay)editNuzlockeNative(arm,overlay,r);
