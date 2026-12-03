@@ -11,6 +11,7 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## 1.6.3
 
+- **Cartas y megapiedras.** Los dos filtros se pueden ajustar por separado. Al sortear los objetos con megapiedras permitidas, las recogidas compatibles cambian de ubicación sin duplicar la piedra. El informe indica la zona y las coordenadas. Los ajustes anteriores conservan la selección de ambos filtros.
 - **MT repetidas.** Si un objeto visible, un objeto oculto, una papelera normal o un regalo compatible va a dar una MT que ya tienes, recibes un objeto al azar del conjunto normal de campo. Se respetan los filtros del sorteo y se conserva la cantidad del premio. También se puede aplicar a una partida empezada mediante el actualizador.
 
 ## 1.6.2

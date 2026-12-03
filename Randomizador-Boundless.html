@@ -15,7 +15,7 @@
 <section class="card"><h2>Iniciales y encuentros especiales</h2><label class="check"><input type="checkbox" id="badgeEggs">Recoger un Huevo por medalla en los Centros Pokémon</label><p class="hint">Habla con la Criapokémon en la planta baja. Cualquier centro puede entregar las medallas pendientes, un Huevo por conversación. Lleva un hueco libre en el equipo. Son ocho especies sorpresa de primera etapa elegidas por la semilla.</p><label class="check"><input type="checkbox" id="starters">Sortear tres iniciales con dos evoluciones a partir de la semilla</label><label class="check"><input type="checkbox" id="statics">Cambiar los Pokémon de encuentros fijos, como los legendarios que esperan en el mapa</label><label class="check"><input type="checkbox" id="trades">Cambiar el Pokémon que recibes en los intercambios con personajes</label><p class="hint">Bel abre el maletín y te enseña tres Pokémon. Puedes mirar las tres Poké Balls antes de elegir. La misma semilla y los mismos ajustes dan los mismos tres iniciales y en el mismo orden. A partir del nivel 50, los encuentros, los rivales y los regalos aparecen en su evolución final. Tus Pokémon evolucionan por sus propios métodos. Los intercambios simples pasan a nivel 37. Si la evolución exigía llevar un objeto al intercambiar, basta con subir un nivel llevándolo. En los intercambios, el personaje sigue pidiendo la especie de siempre.</p><details><summary>Evoluciones en solitario</summary><p>Al subir un nivel con el objeto se mantiene la rama elegida. Onix con Revestimiento Metálico pasa a Steelix. El Cordón Unión también sigue funcionando. Los métodos que pedían conocer un movimiento o llevar otra especie en el equipo pasan a nivel 35. Los de 1.000 pasos pasan a nivel 30, y Sliggoo evoluciona al 50 incluso sin lluvia. Para Sylveon puedes usar una Piedra Día. Los métodos habituales por nivel, piedras o amistad se conservan salvo estas sustituciones.</p></details></section>
 <section class="card"><h2>Habilidades y ataques</h2><p>Guillotina, Perforador, Fisura y Frío Polar están vetados para todos los Pokémon, incluidos los que ya están en tu partida. Se sustituyen por Cuchillada, Cornada, Terratemblor y Viento Hielo, respectivamente.</p><label class="check"><input type="checkbox" id="abilities">Cambiar las habilidades normales y ocultas de cada especie</label><label class="check"><input type="checkbox" id="banNegative">Quitar habilidades que perjudican a su portador</label><p class="hint">Ausente, Inicio Lento, Flaqueza, Zoquete y Rezagado. Por ejemplo, Ausente obliga a descansar un turno de cada dos.</p><label class="check"><input type="checkbox" id="banBad">Quitar las habilidades que ZX considera poco útiles</label><details><summary class="hint">Ver cuáles se quitan</summary><p class="hint">Menos, Más, Anticipación, Alerta, Cacheo, Recogemiel, Rompeaura, Receptor y Reacción Química. Se incluyen las que ZX excluye para partidas centradas en combates individuales: Compiescolta, Alma Cura, Telepatía, Simbiosis y Batería. El sorteo también evita asignar habilidades que dependen de una especie concreta, como Predicción o Multitipo. Se respetan en sus portadores originales cuando intervienen en una transformación. Cada filtro sustituye también las habilidades originales que estén en su lista.</p></details><label class="check"><input type="checkbox" id="banAbilities">Excluir siete habilidades muy ventajosas, como Superguarda y Potencia</label><details><summary class="hint">Ver las siete habilidades</summary><p class="hint">Superguarda, Potencia, Energía Pura, Amor Filial, Veleta, Trampa Arena y Sombratrampa. El filtro también se puede aplicar a las habilidades originales.</p></details><label class="field">Movimientos que aprende cada especie por nivel<select id="moveMode" aria-describedby="moveModeHelp"><option value="off" data-help="Cada especie aprende los movimientos de Boundless en los niveles habituales.">Mantener sus movimientos originales</option><option value="any" data-help="Se sortean los movimientos de la lista que aprende cada especie. Si aprende alguno entre los niveles 1 y 5, al menos uno de esos primeros movimientos hará daño.">Aprender movimientos nuevos de cualquier tipo</option><option value="type" data-help="Un Pokémon de Agua tendrá más oportunidades de aprender ataques de Agua. También podrán tocarle ataques de otros tipos.">Aprender movimientos nuevos, priorizando su tipo</option><option value="order" data-help="La especie conserva su lista de movimientos. A partir del nivel 6 pueden cambiar de orden dentro de tres tramos de nivel (6–24, 25–49 y 50–100).">Conservar sus movimientos y cambiar el orden</option></select></label><p class="hint" id="moveModeHelp"></p></section>
 <section class="card"><h2>Máquinas técnicas</h2><label class="check"><input type="checkbox" id="shopTms">Cambiar qué MT se venden en cada tienda</label><label class="check"><input type="checkbox" id="tmCompat">Cambiar qué MT puede usar cada especie</label><p class="hint">Si una especie podía aprender 20 de las 119 MT, seguirá pudiendo aprender 20, aunque podrán ser otras. Las MO conservan sus usuarios habituales.</p></section>
-<section class="card"><h2>Combate y Pokédex</h2><p class="hint">En combate, abre Lucha y señala un ataque con la cruceta. Mantén Y para ver qué hace, su tipo, su potencia base y su precisión base. «Sin tirada» indica que el juego omite la comprobación de precisión. Suelta Y para volver a los cuatro ataques sin gastar el turno. Mantén R para mostrar los tipos actuales de los Pokémon en sus barras de PS. Suelta R para volver a ver sus nombres.</p><label class="check"><input type="checkbox" id="dexAbilities">Ver las habilidades normales y la oculta en la ficha de las especies capturadas</label><p class="hint">Con INFO abierta, pulsa L para leer la primera habilidad, R para la segunda o L y R a la vez para la oculta. START recupera la lista y SELECT muestra la descripción de la especie. Si todavía no has visto ninguna especie de Teselia, la Pokédex abre la lista nacional.</p></section><section class="card"><h2>Objetos y tiendas</h2><p class="hint">Puedes sustituir movimientos MO como Vuelo o Buceo cuando aprendas otro ataque. Al curar el equipo en un Centro Pokémon recibes cargas de Pokévial en el bolsillo de objetos clave. Empiezas con una carga y ganas capacidad para otra por medalla, hasta nueve. Cada uso recupera los PS, los PP y el estado de todos los Pokémon en pie.</p><p class="hint">Cada puesto conserva sus productos permitidos. Cuando los filtros retiran todo, vende Poké Balls, Repelentes y Cuerdas Huida. La Banda Focus vuelve a su portador al terminar el combate. Una gema se gasta si potencia un ataque. Las 17 tablas de Arceus pueden salir al sortear objetos. Cualquier Pokémon puede llevar una para potenciar los movimientos de su tipo. Los demás objetos propios de legendarios y singulares siguen fuera del sorteo. Se retiran los objetos de entrenamiento de EV, incluidas las seis bayas que los reducen.</p><label class="check"><input type="checkbox" id="fieldItems">Sortear los regalos de personajes, los objetos del suelo y las MT de papeleras</label><p class="hint">Pueden cambiar regalos como el Mineral Evolutivo o el Casco Dentado. Cada personaje mantiene la cantidad y las condiciones de entrega. Se conservan los objetos clave, los regalos de historia, las MO y las diez Poké Balls de Bel.</p><label class="check"><input type="checkbox" id="noHeal">Quitar pociones, antídotos y otros curativos de tiendas y sorteos. Mantener las bayas salvo las que reducen EV</label><label class="check"><input type="checkbox" id="noMegaMail">Evitar que salgan megapiedras o cartas al sortear objetos</label><label class="check"><input type="checkbox" id="ballPrice">Comprar cualquier tipo de Poké Ball por 1 ₽ la unidad</label><p class="hint">Alrededor de uno de cada cinco premios individuales será una MT. En las papeleras normales puede aparecer una MT fija para esa ubicación. Si ya la tienes, recibes un objeto al azar. Se conservan los objetos clave, las MO y las diez Poké Balls iniciales de Bel. El precio se aplica a las tiendas que cobran en dinero. Activar el precio de 1 ₽ también desactiva la reventa de Poké Balls.</p><p class="hint">En los Centros Pokémon, el segundo vendedor ofrece Caramelos Raros a 1 ₽ y Cápsulas y Parches Habilidad a 15.000 ₽ cada uno, además de su surtido local. La Poké Ball básica se vende en el mostrador normal de cada Centro. El Caramelo Raro queda sin valor de reventa.</p></section>
+<section class="card"><h2>Combate y Pokédex</h2><p class="hint">En combate, abre Lucha y señala un ataque con la cruceta. Mantén Y para ver qué hace, su tipo, su potencia base y su precisión base. «Sin tirada» indica que el juego omite la comprobación de precisión. Suelta Y para volver a los cuatro ataques sin gastar el turno. Mantén R para mostrar los tipos actuales de los Pokémon en sus barras de PS. Suelta R para volver a ver sus nombres.</p><label class="check"><input type="checkbox" id="dexAbilities">Ver las habilidades normales y la oculta en la ficha de las especies capturadas</label><p class="hint">Con INFO abierta, pulsa L para leer la primera habilidad, R para la segunda o L y R a la vez para la oculta. START recupera la lista y SELECT muestra la descripción de la especie. Si todavía no has visto ninguna especie de Teselia, la Pokédex abre la lista nacional.</p></section><section class="card"><h2>Objetos y tiendas</h2><p class="hint">Puedes sustituir movimientos MO como Vuelo o Buceo cuando aprendas otro ataque. Al curar el equipo en un Centro Pokémon recibes cargas de Pokévial en el bolsillo de objetos clave. Empiezas con una carga y ganas capacidad para otra por medalla, hasta nueve. Cada uso recupera los PS, los PP y el estado de todos los Pokémon en pie.</p><p class="hint">Cada puesto conserva sus productos permitidos. Cuando los filtros retiran todo, vende Poké Balls, Repelentes y Cuerdas Huida. La Banda Focus vuelve a su portador al terminar el combate. Una gema se gasta si potencia un ataque. Las 17 tablas de Arceus pueden salir al sortear objetos. Cualquier Pokémon puede llevar una para potenciar los movimientos de su tipo. Los demás objetos propios de legendarios y singulares siguen fuera del sorteo. Se retiran los objetos de entrenamiento de EV, incluidas las seis bayas que los reducen.</p><label class="check"><input type="checkbox" id="fieldItems">Sortear los regalos de personajes, los objetos del suelo y las MT de papeleras</label><p class="hint">Pueden cambiar regalos como el Mineral Evolutivo o el Casco Dentado. Cada personaje mantiene la cantidad y las condiciones de entrega. Se conservan los objetos clave, los regalos de historia, las MO y las diez Poké Balls de Bel.</p><label class="check"><input type="checkbox" id="noHeal">Quitar pociones, antídotos y otros curativos de tiendas y sorteos. Mantener las bayas salvo las que reducen EV</label><label class="check"><input type="checkbox" id="noMail">Excluir cartas del sorteo y de las tiendas</label><label class="check"><input type="checkbox" id="noMegaStones" aria-describedby="megaHelp">Excluir megapiedras del sorteo de objetos</label><p class="hint" id="megaHelp">Si sorteas los objetos y permites las megapiedras, las recogidas compatibles cambian de sitio una sola vez. Consulta el informe para encontrar las nuevas ubicaciones.</p><label class="check"><input type="checkbox" id="ballPrice">Comprar cualquier tipo de Poké Ball por 1 ₽ la unidad</label><p class="hint">Alrededor de uno de cada cinco premios individuales será una MT. En las papeleras normales puede aparecer una MT fija para esa ubicación. Si ya la tienes, recibes un objeto al azar. Se conservan los objetos clave, las MO y las diez Poké Balls iniciales de Bel. El precio se aplica a las tiendas que cobran en dinero. Activar el precio de 1 ₽ también desactiva la reventa de Poké Balls.</p><p class="hint">En los Centros Pokémon, el segundo vendedor ofrece Caramelos Raros a 1 ₽ y Cápsulas y Parches Habilidad a 15.000 ₽ cada uno, además de su surtido local. La Poké Ball básica se vende en el mostrador normal de cada Centro. El Caramelo Raro queda sin valor de reventa.</p></section>
 <section class="card"><h2>Reglas de la partida</h2><label class="check"><input type="checkbox" id="noEV">Desactivar los puntos de esfuerzo (EV) para tu equipo y los rivales</label><p class="hint">Los EV son los puntos de entrenamiento que aumentan las estadísticas. Con esta regla quedan a cero incluso si combates, usas vitaminas o entrenas en la Galería Unión.</p><label class="check"><input type="checkbox" id="shinyRate">Probabilidad shiny de 1 entre 1.024 por tirada</label><p class="hint">Se aplica aunque juegues sin Nuzlocke. El porcentaje base es aproximadamente el 0,098 %. Un encuentro con varias tiradas puede dar una probabilidad distinta.</p><label class="check"><input type="checkbox" id="nuzlocke">Empezar el Nuzlocke después del tutorial de captura de Bell</label><p class="hint" id="nuzHelp">Las bajas permanentes y el límite de capturas por lugar empiezan al terminar la explicación de Bell en la Ruta 19. Puedes perder el primer combate contra tu rival y curar al inicial. La demostración de Bell deja libre la captura de la Ruta 19. Si ya capturaste un Shinx, puedes huir de Shinx, Luxio o Luxray y seguir buscando en esa ruta. Si decides atrapar al repetido, gastas la captura normal. Un shiny se puede capturar incluso en una ruta gastada. Si aparece solo, conserva tu oportunidad normal. Huir de una especie nueva o debilitarla gasta la oportunidad. Los Pokémon de tu equipo que caen en combate quedan a 0 PS. El juego usa la grabación de Chatot para recordar las rutas. En el juego, abre Mochila &gt; Objetos clave &gt; Xtransceiver &gt; Usar. El radar muestra el estado de captura del lugar en la pantalla superior del Holomisor. Si todo el equipo y las 40 cajas del PC se han quedado sin combatientes, al curar el equipo se recupera el primer Pokémon retirado del equipo. Colócalo primero para elegirlo. Si solo hay candidatos en el PC, se recupera el primero por orden de caja. Los huevos no cuentan. Un wipe total se confirma al curar el equipo cuando todos tus Pokémon del equipo y del PC están retirados. Recuperas uno y puedes capturar cinco Pokémon normales en cualquier ruta, incluso en la misma. Solo cuentan las capturas que consigues. Los shiny conservan su excepción. Tras la quinta vuelven los límites normales, incluidas las rutas usadas durante la recuperación. Cada wipe te hace perder el siguiente huevo de medalla pendiente de la Criapokémon, aunque todavía no hayas ganado esa medalla. Un nuevo wipe vuelve a dejar el contador en cinco.</p></section></div>
 <div class="actions"><button class="primary" id="generate" disabled>Generar ROM</button><span id="taskStatus" class="status" role="status"></span></div><section class="card" id="result" hidden><h2>Partida generada</h2><p class="summary" id="summary"></p><p id="details" class="hint"></p><div id="runWarnings"></div><p id="nuzInfo" hidden></p><div class="actions"><a class="button primary" id="saveRom">Descargar .nds</a><a class="button" id="log">Descargar la lista de cambios (con spoilers)</a></div><p class="hint">Abre la nueva ROM en tu emulador y empieza una partida nueva. El informe revela las sustituciones.</p></section>
 <details class="card"><summary>Compatibilidad y alcance</summary><p><a href="./actualizar.html">Actualizar una ROM que ya estás jugando (entrenadores, tiendas y reglas tras un wipe)</a></p><p><a href="./reparar.html">Reparar una ROM que se queda en blanco antes del título</a> · <a href="./arranque.html">Comparar dos ROM</a></p><p>Se comprueban los 64 bloques de la ROM con las sumas de cada parche oficial (1.0 y 1.0.1). El archivo se procesa en este navegador. La Pokédex del autor proporciona los identificadores internos del hack, sus formas y los datos de equilibrio.</p><p>El informe recoge las sustituciones por tipo y por número de registro. Los diálogos de eventos que mencionan un objeto concreto y el mapa de hábitats pueden conservar textos del hack. Las habilidades que controlan transformaciones especiales se mantienen cuando su cambio impediría la transformación.</p><p>Versión del randomizador 1.4. Referencias: <a href="https://magickappy.github.io/boundless-black-2/download/" target="_blank" rel="noreferrer">parche de magickappy</a>, <a href="https://magickappy.github.io/boundless-black-2/docs/" target="_blank" rel="noreferrer">guía del hack</a> y configuración de Negro 2 en PokeRandoZX 4.6.1.</p><h2 class="gap">Diagnóstico de compatibilidad</h2><p>Si quieres compartir las tablas que usa el randomizador para una prueba técnica, selecciona la ROM, espera a que se verifique y guarda las cinco tablas básicas. En la web también puedes <a href="./diagnostico.html">obtener el diagnóstico ampliado</a>.</p><button id="exportTables" disabled>Exportar tablas de diagnóstico</button><span id="diagMsg" role="status"></span></details></div>
@@ -1121,8 +1121,11 @@ function bbItemName(id){
   if(BB_TM_INDEX.has(id))return "MT"+String(BB_TM_INDEX.get(id)).padStart(2,"0");
   return BB_ITEM_LABELS[id]||("Objeto #"+id);
 }
-function bbMegaOrMail(id){
-  return (id>=137&&id<=148)||(id>=639&&id<=730)||(id>=850&&id<=880);
+function bbMail(id){return id>=137&&id<=148;}
+function bbMegaStone(id){return (id>=639&&id<=730)||(id>=850&&id<=880);}
+function ordinaryRewardPool(info,noHeal,noMail){
+  return range(info.length).filter(id=>bbOrdinary(id,info[id])&&!excludedRandomItem(id)&&!bbMegaStone(id)&&
+    !(noHeal&&info[id].healing)&&!(noMail&&bbMail(id)));
 }
 function bbItemInfo(items,id){
   const data=items[id];
@@ -1173,7 +1176,7 @@ function bbShopEdits(shops,counts,info,o,r){
     if(extended)insist(word(a,count*2)===65535 && pricesAt+4*count<=a.length,"Formato de precios desconocido en la tienda "+store+".");
     const kept=[];let touched=false;
     for(let slot=0;slot<count;slot++){
-      const id=word(a,slot*2),heal=o.noHeal&&info[id]?.healing,mail=o.noMegaMail&&id>=137&&id<=148;
+      const id=word(a,slot*2),heal=o.noHeal&&info[id]?.healing,mail=o.noMail&&bbMail(id);
       if(heal||mail){
         touched=true;if(heal)r.shopHeals++;else r.shopMail++;
         r.lines.push(["Tienda",store,"Retirado",bbItemName(id),"",""]);continue;
@@ -1241,19 +1244,72 @@ function bbPickupRecords(scripts){
   });
   return records;
 }
-function applyItemOptions({items,shops,shopCounts,scripts},o,r){
+// Global scripts 7000/8000 are the visible and hidden pickups. Only move
+// stones between single-use records with one physical location in the ROM.
+async function megaPickupLocations(editor,scripts){
+  const [[zones],entities,text]=await Promise.all([editor.read("zones"),editor.read("entities"),editor.read("text")]);
+  const names=text[109],locations=new Map();
+  function add(member,script,start,zone,name,x,z){
+    const row=scripts[member],p=4*(script-start);
+    if(p<0||p>=3200||p+4>row.length)return;
+    const at=p+10+dword(row,p),key=member+"/"+at;
+    const entries=locations.get(key)||[];
+    entries.push(name+" (mapa "+zone+", "+x+", "+z+")");
+    locations.set(key,entries);
+  }
+  for(let p=0;p+48<=zones.length;p+=48){
+    const row=entities[word(zones,p+22)];
+    if(!row||row.length<8)continue;
+    const bgEnd=8+20*row[4],npcEnd=bgEnd+36*row[5];
+    if(npcEnd>row.length)continue;
+    const zone=p/48,place=word(zones,p+26)&1023;
+    const name=names&&place<word(names,2)?tradeMessage(names,place).value:"Zona";
+    for(let i=8;i<bgEnd;i+=20){
+      if(word(row,i+2)===2&&word(row,i+6)===0)add(1241,word(row,i),8000,zone,name,dword(row,i+8)|0,dword(row,i+12)|0);
+    }
+    for(let i=bgEnd;i<npcEnd;i+=36){
+      if(dword(row,i+24)===0)add(1240,word(row,i+10),7000,zone,name,word(row,i+28),word(row,i+30));
+    }
+  }
+  return locations;
+}
+function shuffleMegaPickups(records,locations,info,seed,r){
+  const slots=records.filter(rec=>{
+    const {a,at,member}=rec,id=word(a,at);
+    return locations.get(member+"/"+at)?.length===1 && word(a,at+6)===1 &&
+      bbOrdinary(id,info[id]) && !excludedRandomItem(id) && !isFixedLegendGift(rec,id);
+  });
+  const allStones=records.filter(({a,at})=>bbMegaStone(word(a,at)));
+  const counts=new Map();
+  for(const {a,at} of allStones){
+    const id=word(a,at);
+    counts.set(id,(counts.get(id)||0)+1);
+  }
+  const sources=slots.filter(({a,at})=>counts.get(word(a,at))===1);
+  const destinations=shuffle(slots.filter(({a,at})=>!bbMegaStone(word(a,at))),generator(seed,"ubicaciones-de-megapiedras"));
+  insist(sources.length && destinations.length>=sources.length,"Faltan ubicaciones seguras para sortear las megapiedras.");
+  shuffle(sources,generator(seed,"orden-de-megapiedras")).forEach((source,i)=>{
+    const dest=destinations[i],stone=word(source.a,source.at),item=word(dest.a,dest.at);
+    putWord(source.a,source.at,item);
+    putWord(dest.a,dest.at,stone);
+    const [where]=locations.get(dest.member+"/"+dest.at);
+    r.lines.push(["Megapiedra",dest.member,dest.type,bbItemName(item),bbItemName(stone),where]);
+  });
+}
+async function applyItemOptions(editor,o,r){
   Object.assign(r,{itemChanges:0,fieldItems:0,shopHeals:0,shopTms:0,initialItems:0,fieldHeals:0,fieldBans:0,npcGifts:0,shopMail:0,shopFallback:0});
-  const info=items.map((_,id)=>bbItemInfo(items,id));
-  if(o.noHeal||o.shopTms||o.noMegaMail)bbShopEdits(shops,shopCounts,info,o,r);
-  if(o.fieldItems||o.noHeal||o.noMegaMail){
-    const candidates=range(items.length).filter(id=>bbOrdinary(id,info[id])&&!excludedRandomItem(id)&&!(o.noHeal&&info[id].healing)&&!(o.noMegaMail&&bbMegaOrMail(id)));
+  const items=await editor.read("items"),info=items.map((_,id)=>bbItemInfo(items,id));
+  if(o.noHeal||o.shopTms||o.noMail)bbShopEdits(await editor.read("shops"),await editor.read("shopCounts"),info,o,r);
+  if(o.fieldItems||o.noHeal||o.noMail||o.noMegaStones){
+    const scripts=await editor.read("scripts"),candidates=ordinaryRewardPool(info,o.noHeal,o.noMail);
     insist(candidates.length>=2,"La selección de objetos está vacía.");
     const pos=new Map(candidates.map((id,i)=>[id,i])),rng=generator(o.seed,"objetos-de-campo");
     const records=bbPickupRecords(scripts);
     for(const {a,at,member,type} of records){
       const id=word(a,at),meta=info[id];
       if(!bbOrdinary(id,meta)||isFixedLegendGift({member,at},id))continue;
-      const heal=o.noHeal&&meta.healing,banned=o.noMegaMail&&bbMegaOrMail(id);
+      if(bbMegaStone(id)&&!o.noMegaStones)continue;
+      const heal=o.noHeal&&meta.healing,banned=(o.noMail&&bbMail(id))||(o.noMegaStones&&bbMegaStone(id));
       if(!o.fieldItems&&!heal&&!banned)continue;
       // Draw from the filtered pool, skipping the original when it is in it.
       const oldPos=pos.get(id);let j=rng(candidates.length-(oldPos===undefined?0:1));
@@ -1264,6 +1320,7 @@ function applyItemOptions({items,shops,shopCounts,scripts},o,r){
       if(banned)r.fieldBans++;
       r.lines.push(["Objeto",member,type,bbItemName(id),bbItemName(next),""]);
     }
+    if(o.fieldItems&&!o.noMegaStones)shuffleMegaPickups(records,await megaPickupLocations(editor,scripts),info,o.seed,r);
   }
   r.itemChanges=r.shopTms+r.shopHeals+r.shopMail+r.fieldItems;
   return r.itemChanges;
@@ -2717,7 +2774,7 @@ async function applyFieldTmRewards(editor,report=null){
     const {a,at,member}=rec,id=word(a,at);
     // The old generators deliberately protected key items, HMs, Bianca's ten
     // Balls, and story gifts. Also leave every multi-item reward at its full original count.
-    if(word(a,at+6)!==1 || !bbOrdinary(id,info[id]) || isFixedLegendGift(rec,id))continue;
+    if(word(a,at+6)!==1 || !bbOrdinary(id,info[id]) || bbMegaStone(id) || isFixedLegendGift(rec,id))continue;
     const group=member===1240?0:member===1241?1:2;
     groups[group].push(rec);
     for(const v of [member,at,id])hash=Math.imul(hash^v,16777619);
@@ -2767,9 +2824,8 @@ async function tmDuplicateEdition(file,options=null){
   // Older randomized ROMs do not store the field filters. Infer them from the
   // existing table, as with the NPC reward update.
   const noHeal=options?.noHeal??!fields.some(id=>info[id]?.healing);
-  const noMegaMail=options?.noMegaMail??!fields.some(bbMegaOrMail);
-  const pool=range(items.length).filter(id=>bbOrdinary(id,info[id])&&!excludedRandomItem(id)&&
-    !(noHeal&&info[id].healing)&&!(noMegaMail&&bbMegaOrMail(id)));
+  const noMail=options?.noMail??!fields.some(bbMail);
+  const pool=ordinaryRewardPool(info,noHeal,noMail);
   insist(pool.length>1,"Faltan los objetos de campo para sustituir las MT repetidas.");
 
   // The drop, hidden-item and gift scripts all set the item before the regular
@@ -3097,14 +3153,24 @@ function npcGiftOffset157(row,bank,originalAt,qty,global){
 async function randomizeNpcGifts157(editor,options=null,report=null){
   const scripts=await editor.read("scripts"),items=await editor.read("items");
   const info=items.map((_,id)=>bbItemInfo(items,id));
-  let noHeal=options?.noHeal,noMegaMail=options?.noMegaMail,seed=options?.seed;
-  if(seed==null||noHeal==null||noMegaMail==null){
+  let noHeal=options?.noHeal,noMail=options?.noMail,seed=options?.seed;
+  if(noHeal==null||noMail==null){
+    const arm=await editor.code("arm9"),installed=extensionRegions(arm).find(r=>[TM_DUPLICATE_MARK,TM_DUPLICATE_LEGACY_MARK].includes(dword(arm,r.start+r.size-4)));
+    if(installed){
+      const offset=installed.start+((TM_DUPLICATE_CODE.length/2+1)&~1),count=word(arm,offset);
+      insist(count>1&&offset+2+count*2<=installed.start+installed.size-4,"No se reconoce la lista de objetos de las MT repetidas.");
+      const pool=range(count).map(i=>word(arm,offset+2+2*i));
+      noHeal??=!pool.some(id=>info[id]?.healing);
+      noMail??=!pool.some(bbMail);
+    }
+  }
+  if(seed==null||noHeal==null||noMail==null){
     // Older images do not store their settings as a separate file. Match the installed
     // field pool. Use only data outside the NPC awards so reapplying is idempotent.
     const fields=bbPickupRecords(scripts).filter(r=>r.member===1240||r.member===1241);
     const fieldIds=fields.filter(r=>!isFixedLegendGift(r,word(r.a,r.at))).map(r=>word(r.a,r.at));
     if(noHeal==null)noHeal=!fieldIds.some(id=>info[id]?.healing);
-    if(noMegaMail==null)noMegaMail=!fieldIds.some(bbMegaOrMail);
+    if(noMail==null)noMail=!fieldIds.some(bbMail);
     if(seed==null){
       let h=2166136261;
       for(const id of fieldIds)h=Math.imul(h^id,16777619);
@@ -3112,8 +3178,7 @@ async function randomizeNpcGifts157(editor,options=null,report=null){
       seed=h>>>0;
     }
   }
-  const pool=range(items.length).filter(id=>bbOrdinary(id,info[id])&&!excludedRandomItem(id)&&
-    !(noHeal&&info[id].healing)&&!(noMegaMail&&bbMegaOrMail(id)));
+  const pool=ordinaryRewardPool(info,noHeal,noMail);
   insist(pool.length>1,"Faltan los objetos de Boundless para sortear los regalos.");
   let changed=0,checks=0;
   for(const [key,locations] of Object.entries(NPC_GIFTS_157)){
@@ -3123,7 +3188,7 @@ async function randomizeNpcGifts157(editor,options=null,report=null){
       if(at===undefined)continue;
       const previous=word(row,at);
       const valid=id=>bbOrdinary(id,info[id])||BB_TM_INDEX.has(id);
-      if(!valid(previous))continue;
+      if(!valid(previous)||bbMegaStone(previous))continue;
       const checkAt=at+checkDelta,duplicateAt=at+duplicateDelta;
       if(checkDelta!==undefined&&(word(row,checkAt-2)!==183||word(row,checkAt+2)!==qty||
         word(row,checkAt+4)!==checkVar||!valid(word(row,checkAt))))continue;
@@ -3374,10 +3439,7 @@ async function generate(file,o){
     }
   }
   if(o.trades)editTrades({trades:await read("trades"),story:await read("story"),text:await read("text"),pool:basePool},o,r);
-  if(o.fieldItems || o.shopTms || o.noHeal || o.noMegaMail){
-    const shop=o.shopTms || o.noHeal || o.noMegaMail;
-    applyItemOptions({items:await read("items"),scripts:await read("scripts"),shops:shop?await read("shops"):[],shopCounts:shop?await read("shopCounts"):[]},o,r);
-  }
+  if(o.fieldItems || o.shopTms || o.noHeal || o.noMail || o.noMegaStones)await applyItemOptions(editor,o,r);
   if(o.noEV){
     disableEVItems(await read("items"),r);
     editNoEVNative(await editor.code("arm9"),r);
@@ -3421,8 +3483,8 @@ async function generate(file,o){
 }
 
 const $=id=>document.getElementById(id);
-const baseline={dexAbilities:true,badgeEggs:false,wild:"area",level:0,forms:true,pool:"all",balance:"bst",rare:true,trainer:"off",trainerItems:false,adapt:true,protect:true,moveMode:"off",abilities:false,banAbilities:false,banBad:false,banNegative:false,shinyRate:true,tmCompat:false,noEV:false,starters:false,statics:false,shopTms:false,fieldItems:false,noHeal:false,noMegaMail:false,ballPrice:false,trades:false,nuzlocke:false};
-const club={...baseline,badgeEggs:true,trainer:"dynamic",trainerItems:true,protect:false,moveMode:"type",abilities:true,banAbilities:true,banBad:true,banNegative:true,tmCompat:true,noEV:true,starters:true,statics:true,shopTms:true,fieldItems:true,noHeal:true,noMegaMail:true,ballPrice:true,trades:true,nuzlocke:true};
+const baseline={dexAbilities:true,badgeEggs:false,wild:"area",level:0,forms:true,pool:"all",balance:"bst",rare:true,trainer:"off",trainerItems:false,adapt:true,protect:true,moveMode:"off",abilities:false,banAbilities:false,banBad:false,banNegative:false,shinyRate:true,tmCompat:false,noEV:false,starters:false,statics:false,shopTms:false,fieldItems:false,noHeal:false,noMail:false,noMegaStones:false,ballPrice:false,trades:false,nuzlocke:false};
+const club={...baseline,badgeEggs:true,trainer:"dynamic",trainerItems:true,protect:false,moveMode:"type",abilities:true,banAbilities:true,banBad:true,banNegative:true,tmCompat:true,noEV:true,starters:true,statics:true,shopTms:true,fieldItems:true,noHeal:true,noMail:true,noMegaStones:true,ballPrice:true,trades:true,nuzlocke:true};
 const presets={
   club,balanced:baseline,
   nuz:{...baseline,wild:"area",balance:"type",banBad:true,banNegative:true,noHeal:true,banAbilities:true,nuzlocke:true,trainer:"global"},
@@ -3494,6 +3556,9 @@ listenFile("settingsFile","loadSettings",async f=>{
   const options=legacy?{...baseline,...obj.options,moveMode:obj.options.moves?"order":"off"}:obj.version==="1.1"?{badgeEggs:false,banBad:true,banNegative:true,shinyRate:true,...obj.options}:obj.version==="1.2"?{badgeEggs:false,...obj.options}:obj.options;
   if(options.trainerItems===undefined)options.trainerItems=false;
   if(options.dexAbilities===undefined)options.dexAbilities=true;
+  const previousFilter=obj.options.noMegaMail;
+  if(obj.options.noMail===undefined)options.noMail=previousFilter??baseline.noMail;
+  if(obj.options.noMegaStones===undefined)options.noMegaStones=previousFilter??baseline.noMegaStones;
   checkSettings(options);install(options);$("preset").value="custom";status("settingsMsg",legacy?"Ajustes 1.0 importados. La versión 1.3 usa su propio sorteo y conserva las estadísticas base.":obj.version==="1.1"?"Ajustes 1.1 importados con los nuevos filtros y la probabilidad shiny de 1/1.024.":"Ajustes cargados.");
 },"settingsMsg");
 $("rom").onchange=async()=>{

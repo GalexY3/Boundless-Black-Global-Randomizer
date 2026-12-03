@@ -1074,8 +1074,11 @@ function bbItemName(id){
   if(BB_TM_INDEX.has(id))return "MT"+String(BB_TM_INDEX.get(id)).padStart(2,"0");
   return BB_ITEM_LABELS[id]||("Objeto #"+id);
 }
-function bbMegaOrMail(id){
-  return (id>=137&&id<=148)||(id>=639&&id<=730)||(id>=850&&id<=880);
+function bbMail(id){return id>=137&&id<=148;}
+function bbMegaStone(id){return (id>=639&&id<=730)||(id>=850&&id<=880);}
+function ordinaryRewardPool(info,noHeal,noMail){
+  return range(info.length).filter(id=>bbOrdinary(id,info[id])&&!excludedRandomItem(id)&&!bbMegaStone(id)&&
+    !(noHeal&&info[id].healing)&&!(noMail&&bbMail(id)));
 }
 function bbItemInfo(items,id){
   const data=items[id];
@@ -1126,7 +1129,7 @@ function bbShopEdits(shops,counts,info,o,r){
     if(extended)insist(word(a,count*2)===65535 && pricesAt+4*count<=a.length,"Formato de precios desconocido en la tienda "+store+".");
     const kept=[];let touched=false;
     for(let slot=0;slot<count;slot++){
-      const id=word(a,slot*2),heal=o.noHeal&&info[id]?.healing,mail=o.noMegaMail&&id>=137&&id<=148;
+      const id=word(a,slot*2),heal=o.noHeal&&info[id]?.healing,mail=o.noMail&&bbMail(id);
       if(heal||mail){
         touched=true;if(heal)r.shopHeals++;else r.shopMail++;
         r.lines.push(["Tienda",store,"Retirado",bbItemName(id),"",""]);continue;
@@ -1194,19 +1197,72 @@ function bbPickupRecords(scripts){
   });
   return records;
 }
-function applyItemOptions({items,shops,shopCounts,scripts},o,r){
+// Global scripts 7000/8000 are the visible and hidden pickups. Only move
+// stones between single-use records with one physical location in the ROM.
+async function megaPickupLocations(editor,scripts){
+  const [[zones],entities,text]=await Promise.all([editor.read("zones"),editor.read("entities"),editor.read("text")]);
+  const names=text[109],locations=new Map();
+  function add(member,script,start,zone,name,x,z){
+    const row=scripts[member],p=4*(script-start);
+    if(p<0||p>=3200||p+4>row.length)return;
+    const at=p+10+dword(row,p),key=member+"/"+at;
+    const entries=locations.get(key)||[];
+    entries.push(name+" (mapa "+zone+", "+x+", "+z+")");
+    locations.set(key,entries);
+  }
+  for(let p=0;p+48<=zones.length;p+=48){
+    const row=entities[word(zones,p+22)];
+    if(!row||row.length<8)continue;
+    const bgEnd=8+20*row[4],npcEnd=bgEnd+36*row[5];
+    if(npcEnd>row.length)continue;
+    const zone=p/48,place=word(zones,p+26)&1023;
+    const name=names&&place<word(names,2)?tradeMessage(names,place).value:"Zona";
+    for(let i=8;i<bgEnd;i+=20){
+      if(word(row,i+2)===2&&word(row,i+6)===0)add(1241,word(row,i),8000,zone,name,dword(row,i+8)|0,dword(row,i+12)|0);
+    }
+    for(let i=bgEnd;i<npcEnd;i+=36){
+      if(dword(row,i+24)===0)add(1240,word(row,i+10),7000,zone,name,word(row,i+28),word(row,i+30));
+    }
+  }
+  return locations;
+}
+function shuffleMegaPickups(records,locations,info,seed,r){
+  const slots=records.filter(rec=>{
+    const {a,at,member}=rec,id=word(a,at);
+    return locations.get(member+"/"+at)?.length===1 && word(a,at+6)===1 &&
+      bbOrdinary(id,info[id]) && !excludedRandomItem(id) && !isFixedLegendGift(rec,id);
+  });
+  const allStones=records.filter(({a,at})=>bbMegaStone(word(a,at)));
+  const counts=new Map();
+  for(const {a,at} of allStones){
+    const id=word(a,at);
+    counts.set(id,(counts.get(id)||0)+1);
+  }
+  const sources=slots.filter(({a,at})=>counts.get(word(a,at))===1);
+  const destinations=shuffle(slots.filter(({a,at})=>!bbMegaStone(word(a,at))),generator(seed,"ubicaciones-de-megapiedras"));
+  insist(sources.length && destinations.length>=sources.length,"Faltan ubicaciones seguras para sortear las megapiedras.");
+  shuffle(sources,generator(seed,"orden-de-megapiedras")).forEach((source,i)=>{
+    const dest=destinations[i],stone=word(source.a,source.at),item=word(dest.a,dest.at);
+    putWord(source.a,source.at,item);
+    putWord(dest.a,dest.at,stone);
+    const [where]=locations.get(dest.member+"/"+dest.at);
+    r.lines.push(["Megapiedra",dest.member,dest.type,bbItemName(item),bbItemName(stone),where]);
+  });
+}
+async function applyItemOptions(editor,o,r){
   Object.assign(r,{itemChanges:0,fieldItems:0,shopHeals:0,shopTms:0,initialItems:0,fieldHeals:0,fieldBans:0,npcGifts:0,shopMail:0,shopFallback:0});
-  const info=items.map((_,id)=>bbItemInfo(items,id));
-  if(o.noHeal||o.shopTms||o.noMegaMail)bbShopEdits(shops,shopCounts,info,o,r);
-  if(o.fieldItems||o.noHeal||o.noMegaMail){
-    const candidates=range(items.length).filter(id=>bbOrdinary(id,info[id])&&!excludedRandomItem(id)&&!(o.noHeal&&info[id].healing)&&!(o.noMegaMail&&bbMegaOrMail(id)));
+  const items=await editor.read("items"),info=items.map((_,id)=>bbItemInfo(items,id));
+  if(o.noHeal||o.shopTms||o.noMail)bbShopEdits(await editor.read("shops"),await editor.read("shopCounts"),info,o,r);
+  if(o.fieldItems||o.noHeal||o.noMail||o.noMegaStones){
+    const scripts=await editor.read("scripts"),candidates=ordinaryRewardPool(info,o.noHeal,o.noMail);
     insist(candidates.length>=2,"La selección de objetos está vacía.");
     const pos=new Map(candidates.map((id,i)=>[id,i])),rng=generator(o.seed,"objetos-de-campo");
     const records=bbPickupRecords(scripts);
     for(const {a,at,member,type} of records){
       const id=word(a,at),meta=info[id];
       if(!bbOrdinary(id,meta)||isFixedLegendGift({member,at},id))continue;
-      const heal=o.noHeal&&meta.healing,banned=o.noMegaMail&&bbMegaOrMail(id);
+      if(bbMegaStone(id)&&!o.noMegaStones)continue;
+      const heal=o.noHeal&&meta.healing,banned=(o.noMail&&bbMail(id))||(o.noMegaStones&&bbMegaStone(id));
       if(!o.fieldItems&&!heal&&!banned)continue;
       // Draw from the filtered pool, skipping the original when it is in it.
       const oldPos=pos.get(id);let j=rng(candidates.length-(oldPos===undefined?0:1));
@@ -1217,6 +1273,7 @@ function applyItemOptions({items,shops,shopCounts,scripts},o,r){
       if(banned)r.fieldBans++;
       r.lines.push(["Objeto",member,type,bbItemName(id),bbItemName(next),""]);
     }
+    if(o.fieldItems&&!o.noMegaStones)shuffleMegaPickups(records,await megaPickupLocations(editor,scripts),info,o.seed,r);
   }
   r.itemChanges=r.shopTms+r.shopHeals+r.shopMail+r.fieldItems;
   return r.itemChanges;
@@ -2670,7 +2727,7 @@ async function applyFieldTmRewards(editor,report=null){
     const {a,at,member}=rec,id=word(a,at);
     // The old generators deliberately protected key items, HMs, Bianca's ten
     // Balls, and story gifts. Also leave every multi-item reward at its full original count.
-    if(word(a,at+6)!==1 || !bbOrdinary(id,info[id]) || isFixedLegendGift(rec,id))continue;
+    if(word(a,at+6)!==1 || !bbOrdinary(id,info[id]) || bbMegaStone(id) || isFixedLegendGift(rec,id))continue;
     const group=member===1240?0:member===1241?1:2;
     groups[group].push(rec);
     for(const v of [member,at,id])hash=Math.imul(hash^v,16777619);
@@ -2720,9 +2777,8 @@ async function tmDuplicateEdition(file,options=null){
   // Older randomized ROMs do not store the field filters. Infer them from the
   // existing table, as with the NPC reward update.
   const noHeal=options?.noHeal??!fields.some(id=>info[id]?.healing);
-  const noMegaMail=options?.noMegaMail??!fields.some(bbMegaOrMail);
-  const pool=range(items.length).filter(id=>bbOrdinary(id,info[id])&&!excludedRandomItem(id)&&
-    !(noHeal&&info[id].healing)&&!(noMegaMail&&bbMegaOrMail(id)));
+  const noMail=options?.noMail??!fields.some(bbMail);
+  const pool=ordinaryRewardPool(info,noHeal,noMail);
   insist(pool.length>1,"Faltan los objetos de campo para sustituir las MT repetidas.");
 
   // The drop, hidden-item and gift scripts all set the item before the regular
@@ -3050,14 +3106,24 @@ function npcGiftOffset157(row,bank,originalAt,qty,global){
 async function randomizeNpcGifts157(editor,options=null,report=null){
   const scripts=await editor.read("scripts"),items=await editor.read("items");
   const info=items.map((_,id)=>bbItemInfo(items,id));
-  let noHeal=options?.noHeal,noMegaMail=options?.noMegaMail,seed=options?.seed;
-  if(seed==null||noHeal==null||noMegaMail==null){
+  let noHeal=options?.noHeal,noMail=options?.noMail,seed=options?.seed;
+  if(noHeal==null||noMail==null){
+    const arm=await editor.code("arm9"),installed=extensionRegions(arm).find(r=>[TM_DUPLICATE_MARK,TM_DUPLICATE_LEGACY_MARK].includes(dword(arm,r.start+r.size-4)));
+    if(installed){
+      const offset=installed.start+((TM_DUPLICATE_CODE.length/2+1)&~1),count=word(arm,offset);
+      insist(count>1&&offset+2+count*2<=installed.start+installed.size-4,"No se reconoce la lista de objetos de las MT repetidas.");
+      const pool=range(count).map(i=>word(arm,offset+2+2*i));
+      noHeal??=!pool.some(id=>info[id]?.healing);
+      noMail??=!pool.some(bbMail);
+    }
+  }
+  if(seed==null||noHeal==null||noMail==null){
     // Older images do not store their settings as a separate file. Match the installed
     // field pool. Use only data outside the NPC awards so reapplying is idempotent.
     const fields=bbPickupRecords(scripts).filter(r=>r.member===1240||r.member===1241);
     const fieldIds=fields.filter(r=>!isFixedLegendGift(r,word(r.a,r.at))).map(r=>word(r.a,r.at));
     if(noHeal==null)noHeal=!fieldIds.some(id=>info[id]?.healing);
-    if(noMegaMail==null)noMegaMail=!fieldIds.some(bbMegaOrMail);
+    if(noMail==null)noMail=!fieldIds.some(bbMail);
     if(seed==null){
       let h=2166136261;
       for(const id of fieldIds)h=Math.imul(h^id,16777619);
@@ -3065,8 +3131,7 @@ async function randomizeNpcGifts157(editor,options=null,report=null){
       seed=h>>>0;
     }
   }
-  const pool=range(items.length).filter(id=>bbOrdinary(id,info[id])&&!excludedRandomItem(id)&&
-    !(noHeal&&info[id].healing)&&!(noMegaMail&&bbMegaOrMail(id)));
+  const pool=ordinaryRewardPool(info,noHeal,noMail);
   insist(pool.length>1,"Faltan los objetos de Boundless para sortear los regalos.");
   let changed=0,checks=0;
   for(const [key,locations] of Object.entries(NPC_GIFTS_157)){
@@ -3076,7 +3141,7 @@ async function randomizeNpcGifts157(editor,options=null,report=null){
       if(at===undefined)continue;
       const previous=word(row,at);
       const valid=id=>bbOrdinary(id,info[id])||BB_TM_INDEX.has(id);
-      if(!valid(previous))continue;
+      if(!valid(previous)||bbMegaStone(previous))continue;
       const checkAt=at+checkDelta,duplicateAt=at+duplicateDelta;
       if(checkDelta!==undefined&&(word(row,checkAt-2)!==183||word(row,checkAt+2)!==qty||
         word(row,checkAt+4)!==checkVar||!valid(word(row,checkAt))))continue;
@@ -3323,10 +3388,7 @@ async function generate(file,o){
     }
   }
   if(o.trades)editTrades({trades:await read("trades"),story:await read("story"),text:await read("text"),pool:basePool},o,r);
-  if(o.fieldItems || o.shopTms || o.noHeal || o.noMegaMail){
-    const shop=o.shopTms || o.noHeal || o.noMegaMail;
-    applyItemOptions({items:await read("items"),scripts:await read("scripts"),shops:shop?await read("shops"):[],shopCounts:shop?await read("shopCounts"):[]},o,r);
-  }
+  if(o.fieldItems || o.shopTms || o.noHeal || o.noMail || o.noMegaStones)await applyItemOptions(editor,o,r);
   if(o.noEV){
     disableEVItems(await read("items"),r);
     editNoEVNative(await editor.code("arm9"),r);
