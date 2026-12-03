@@ -1124,16 +1124,16 @@ function bbItemName(id){
 }
 function bbMail(id){return id>=137&&id<=148;}
 function bbMegaStone(id){return (id>=639&&id<=730)||(id>=850&&id<=880);}
-const EXP_SHARE=216, LUCKY_EGG=231;
+const EXP_SHARE=216;
+const BB_RESTORED_HELD_ITEMS=new Set([275,541,815]); // Focus Sash, Air Balloon, Weakness Policy
+const BB_HELD_EVOLUTION_ITEMS=new Set([221,226,227,233,235,252,286,321,322,323,324,325,326,327,537,732,733]);
 function bbXItem(id){return id>=55&&id<=62;}
-// Keep the original supplies of these reusable rewards out of repeatable pools.
-function bbSourceLimitedReward(id){return id===EXP_SHARE||id===LUCKY_EGG;}
 function optionalRewardFilter(id,{noExpShare,noXItems}={}){
   return (noExpShare&&id===EXP_SHARE)||(noXItems&&bbXItem(id));
 }
 function ordinaryRewardPool(info,options){
   return range(info.length).filter(id=>bbOrdinary(id,info[id])&&!excludedRandomItem(id)&&!bbMegaStone(id)&&
-    !bbSourceLimitedReward(id)&&!optionalRewardFilter(id,options)&&
+    !info[id].reusable&&!optionalRewardFilter(id,options)&&
     !(options.noHeal&&info[id].healing)&&!(options.noMail&&bbMail(id)));
 }
 function bbItemInfo(items,id){
@@ -1143,7 +1143,11 @@ function bbItemInfo(items,id){
   const berry=pocket===3||(id>=149&&id<=212);
   // ItemParams starts at byte 16. These bits heal status, revive, or restore HP/PP.
   const healEffect=data[12]===1&&Boolean((data[16]&127)||(data[17]&3)||(data[21]&7));
-  return {pocket,key:!!(flags&32)||pocket===4,berry,
+  // Kind 1 is equipment. The consumption flag alone misses items used by
+  // evolution and the items Boundless restores after battle.
+  const reusable=data[13]===1 && !BB_HELD_EVOLUTION_ITEMS.has(id) &&
+    (data[14]===0||BB_RESTORED_HELD_ITEMS.has(id));
+  return {pocket,key:!!(flags&32)||pocket===4,berry,reusable,
     healing:!berry&&(healEffect||id===1000||id>=17&&id<=44||[54,134,591].includes(id))};
 }
 function bbOrdinary(id,info){
@@ -1253,9 +1257,9 @@ function bbPickupRecords(scripts){
   });
   return records;
 }
-// Global scripts 7000/8000 are the visible and hidden pickups. Only move
-// stones between single-use records with one physical location in the ROM.
-async function megaPickupLocations(editor,scripts){
+// Global scripts 7000/8000 are the visible and hidden pickups.
+// Movable rewards must have one physical location in the ROM.
+async function pickupLocations(editor,scripts){
   const [[zones],entities,text]=await Promise.all([editor.read("zones"),editor.read("entities"),editor.read("text")]);
   const names=text[109],locations=new Map();
   function add(member,script,start,zone,name,x,z){
@@ -1286,7 +1290,7 @@ function shuffleMegaPickups(records,locations,info,seed,r){
   const slots=records.filter(rec=>{
     const {a,at,member}=rec,id=word(a,at);
     return locations.get(member+"/"+at)?.length===1 && word(a,at+6)===1 &&
-      bbOrdinary(id,info[id]) && !bbSourceLimitedReward(id) && !excludedRandomItem(id) && !isFixedLegendGift(rec,id);
+      bbOrdinary(id,info[id]) && (bbMegaStone(id)||!info[id].reusable) && !excludedRandomItem(id) && !isFixedLegendGift(rec,id);
   });
   const allStones=records.filter(({a,at})=>bbMegaStone(word(a,at)));
   const counts=new Map();
@@ -1305,6 +1309,22 @@ function shuffleMegaPickups(records,locations,info,seed,r){
     r.lines.push(["Megapiedra",dest.member,dest.type,bbItemName(item),bbItemName(stone),where]);
   });
 }
+function shuffleReusablePickups(records,locations,info,seed,r){
+  const slots=records.filter(rec=>{
+    const {a,at,member}=rec,id=word(a,at);
+    return locations.get(member+"/"+at)?.length===1 && word(a,at+6)===1 &&
+      bbOrdinary(id,info[id]) && info[id].reusable && !bbMegaStone(id) &&
+      !excludedRandomItem(id) && !isFixedLegendGift(rec,id);
+  });
+  const prizes=shuffle(slots.map(({a,at})=>word(a,at)),generator(seed,"ubicaciones-de-objetos-reutilizables"));
+  slots.forEach(({a,at,member,type},i)=>{
+    const original=word(a,at),next=prizes[i];
+    if(next===original)return;
+    putWord(a,at,next);
+    r.fieldItems++;
+    r.lines.push(["Objeto reutilizable",member,type,bbItemName(original),bbItemName(next),locations.get(member+"/"+at)[0]]);
+  });
+}
 async function applyItemOptions(editor,o,r){
   Object.assign(r,{itemChanges:0,fieldItems:0,shopHeals:0,shopTms:0,initialItems:0,fieldHeals:0,fieldBans:0,npcGifts:0,shopMail:0,shopRewardFilters:0,shopFallback:0});
   const items=await editor.read("items"),info=items.map((_,id)=>bbItemInfo(items,id));
@@ -1319,7 +1339,7 @@ async function applyItemOptions(editor,o,r){
       if(!bbOrdinary(id,meta)||isFixedLegendGift({member,at},id))continue;
       if(bbMegaStone(id)&&!o.noMegaStones)continue;
       const heal=o.noHeal&&meta.healing,banned=(o.noMail&&bbMail(id))||(o.noMegaStones&&bbMegaStone(id))||optionalRewardFilter(id,o);
-      if(bbSourceLimitedReward(id)&&!banned)continue;
+      if(meta.reusable&&!bbMegaStone(id)&&!banned)continue;
       if(!o.fieldItems&&!heal&&!banned)continue;
       // Draw from the filtered pool, skipping the original when it is in it.
       const oldPos=pos.get(id);let j=rng(candidates.length-(oldPos===undefined?0:1));
@@ -1330,7 +1350,11 @@ async function applyItemOptions(editor,o,r){
       if(banned)r.fieldBans++;
       r.lines.push(["Objeto",member,type,bbItemName(id),bbItemName(next),""]);
     }
-    if(o.fieldItems&&!o.noMegaStones)shuffleMegaPickups(records,await megaPickupLocations(editor,scripts),info,o.seed,r);
+    if(o.fieldItems){
+      const locations=await pickupLocations(editor,scripts);
+      shuffleReusablePickups(records,locations,info,o.seed,r);
+      if(!o.noMegaStones)shuffleMegaPickups(records,locations,info,o.seed,r);
+    }
   }
   r.itemChanges=r.shopTms+r.shopHeals+r.shopMail+r.shopRewardFilters+r.fieldItems;
   return r.itemChanges;
@@ -2806,7 +2830,7 @@ async function applyFieldTmRewards(editor,report=null){
     const {a,at,member}=rec,id=word(a,at);
     // The old generators deliberately protected key items, HMs, Bianca's ten
     // Balls, and story gifts. Also leave every multi-item reward at its full original count.
-    if(word(a,at+6)!==1 || !bbOrdinary(id,info[id]) || bbMegaStone(id) || bbSourceLimitedReward(id) || isFixedLegendGift(rec,id))continue;
+    if(word(a,at+6)!==1 || !bbOrdinary(id,info[id]) || bbMegaStone(id) || info[id].reusable || isFixedLegendGift(rec,id))continue;
     if(member===872 && id===58 && (at===102||at===106))continue;
     const group=member===1240?0:member===1241?1:2;
     groups[group].push(rec);
@@ -2938,9 +2962,10 @@ function installedTmRewardPool(arm,regions=extensionRegions(arm)){
 async function tmDuplicateEdition(file,options=null){
   const ed=romEditor(file),arm=await ed.code("arm9"),regions=extensionRegions(arm);
   const installed=installedTmRewardPool(arm,regions);
+  const items=await ed.read("items"),info=items.map((_,id)=>bbItemInfo(items,id));
   if(installed){
     const {at,ids}=installed;
-    const pool=ids.filter(id=>!bbSourceLimitedReward(id)&&!optionalRewardFilter(id,options??{}));
+    const pool=ids.filter(id=>!info[id]?.reusable&&!optionalRewardFilter(id,options??{}));
     if(pool.length===ids.length)return null;
     insist(pool.length>1,"Faltan los objetos de campo para sustituir las MT repetidas.");
     arm.fill(0,at+2,at+2+ids.length*2);
@@ -2949,8 +2974,7 @@ async function tmDuplicateEdition(file,options=null){
     return ed.result();
   }
 
-  const scripts=await ed.read("scripts"),items=await ed.read("items");
-  const info=items.map((_,id)=>bbItemInfo(items,id));
+  const scripts=await ed.read("scripts");
   const fields=bbPickupRecords(scripts).filter(r=>r.member===1240||r.member===1241)
     .filter(r=>!isFixedLegendGift(r,word(r.a,r.at))).map(r=>word(r.a,r.at));
   // Older randomized ROMs do not store the field filters. Infer them from the
@@ -3486,7 +3510,7 @@ async function randomizeNpcGifts157(editor,options=null,report=null,onlyFilters=
       const tutorial=bank===872&&originalAt===102;
       const filtered=optionalRewardFilter(next,options??{});
       if(onlyFilters&&!filtered&&!optionalRewardFilter(original,options??{}))continue;
-      if(filtered||(!onlyFilters&&next===original&&!bbSourceLimitedReward(next)&&!tutorial)){
+      if(filtered||(!onlyFilters&&next===original&&!info[next]?.reusable&&!tutorial)){
         const choices=pool.filter(id=>id!==next);
         next=choices[generator(seed,"Regalo NPC "+bank+"/"+originalAt)(choices.length)];
       }

@@ -63,11 +63,11 @@ El modo dinámico decide **cuándo** se sortea. El modo por ejemplar decide **qu
 
 ## Filtros de objetos
 
-Repartir Exp. y Huevo Suerte conservan sus fuentes originales compatibles. Los sorteos de objetos normales y los reemplazos de MT repetidas dejan de crear copias adicionales de esos dos premios. Las megapiedras conservan su propio reparto y las MT reutilizables siguen aplicando la regla de duplicados. Las gemas pueden salir varias veces y se consumen al activarse.
+Los objetos reutilizables incluyen Repartir Exp., Huevo Suerte, Restos, los objetos Elegidos y los que Boundless devuelve después del combate, como Banda Focus, Globo Helio y Seguro Debilidad. Las recogidas compatibles cambian de sitio conservando las cantidades originales del mapa. Los regalos reutilizables y los surtidos que ya los venden mantienen sus fuentes. Ni el sorteo común ni los reemplazos de MT repetidas generan copias adicionales. Las megapiedras y las MT conservan sus propias reglas.
 
-Al generar, puedes excluir Repartir Exp. o los objetos X, Directo y Protección X por separado. Los filtros se aplican al surtido normal de las tiendas, a las recogidas visibles y ocultas y a los regalos compatibles. El intercambio de la Escama Roja por Repartir Exp. conserva su recompensa original. Los archivos de ajustes anteriores cargan con las dos casillas desactivadas.
+Las gemas, las bayas y los objetos que se gastan al evolucionar siguen en el sorteo normal y pueden repetirse. Al generar, puedes excluir Repartir Exp. o los objetos X, Directo y Protección X por separado. Los filtros se aplican al surtido normal de las tiendas, a las recogidas visibles y ocultas y a los regalos compatibles. El intercambio de la Escama Roja por Repartir Exp. conserva su recompensa original. Los archivos de ajustes anteriores cargan con las dos casillas desactivadas.
 
-Al actualizar, los premios ya asignados y el inventario del jugador se conservan. Se retiran Repartir Exp. y Huevo Suerte de la lista de posibles sustituciones de MT repetidas. Los nuevos sorteos de regalos respetan el filtro de objetos X guardado en la ROM.
+Al actualizar, los premios ya asignados y el inventario del jugador se conservan. Se retiran los objetos reutilizables de la lista de posibles sustituciones de MT repetidas. Los nuevos sorteos de regalos respetan el filtro de objetos X guardado en la ROM.
 
 ## Registro de captura de Montaña Reversia
 
