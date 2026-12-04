@@ -4,8 +4,8 @@
 
 Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El generador y el actualizador funcionan en el navegador con archivos locales.
 
-- **Último ZIP publicado.** [Descargar el randomizador 1.7.2](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.2/randomizador-1.7.2.zip).
-- **Cambios de la 1.7.2.** El sorteo se amplía a los premios Pokémon del PWT, fósiles, Huevos de regalo, Ultraumbrales y más entregas. Si ya activaste esas opciones, el actualizador aplica los cambios a las entregas pendientes.
+- **Último ZIP publicado.** [Descargar el randomizador 1.7.3](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.3/randomizador-1.7.3.zip).
+- **Cambios de la 1.7.3.** Se rediseña el panel de habilidades de la Pokédex, con columnas alineadas y un distintivo dorado para la habilidad oculta y las fichas Mega.
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
@@ -41,7 +41,7 @@ Las opciones de generación, como el NPC, las grutas, el reparto de habilidades,
 - **Entrenadores.** Puedes conservar sus equipos, fijar un sustituto, sortear cada miembro o sortear al iniciar el combate según tus medallas. Hay ajustes para objetos equipados, ataques elegidos por el juego y equipos con formas alternativas. Los puestos con Mega admiten un sustituto compatible con su megapiedra y con las reglas del encuentro.
 - **Habilidades.** El sorteo general y los filtros de habilidades se pueden ajustar por separado. **Dos habilidades normales y una oculta por forma** completa las tres ranuras de cada forma con ficha propia y asigna repertorios propios, con las habilidades de guion reservadas. En una Mega, cada ranura de origen activa su pareja en la misma ranura de la ficha Mega. El informe de la semilla muestra las parejas.
 - **Movimientos por nivel.** Puedes conservarlos, reordenarlos, sustituirlos con preferencia por el tipo o sortearlos de cualquier tipo. **Sortear por ejemplar** usa la semilla y la identidad guardada del Pokémon para fijar su reparto. Los ataques iniciales, la subida de nivel y el Recordador consultan el mismo reparto. Al evolucionar se aplican los niveles de aprendizaje de la nueva forma y se conservan los movimientos ya aprendidos. El veto de movimientos fulminantes es independiente.
-- **Pokédex.** El panel opcional muestra las habilidades de las especies capturadas. Pulsa **Y** en **INFO** para recorrer sus fichas Mega. Con la opción de tres ranuras, cada ficha Mega muestra sus tres habilidades. **Abrir la Pokédex desde el menú del equipo** añade **POKEDEX**, que abre la ficha de la forma elegida y vuelve al mismo Pokémon con **B**. Si los movimientos de campo llenan el menú, la entrada está dentro de **POKEMON INFO**.
+- **Pokédex.** El panel opcional muestra las habilidades de las especies capturadas. Pulsa **Y** en **INFO** para recorrer sus fichas Mega. Con la opción de tres ranuras, cada ficha Mega muestra sus tres habilidades. El panel alinea las ranuras y destaca en dorado la habilidad oculta y el distintivo Mega. **Abrir la Pokédex desde el menú del equipo** añade **POKEDEX**, que abre la ficha de la forma elegida y vuelve al mismo Pokémon con **B**. Si los movimientos de campo llenan el menú, la entrada está dentro de **POKEMON INFO**.
 - **Información durante el combate.** Mantén **Y** sobre un ataque para consultar su descripción, tipo, potencia y precisión. Mantén **R** para ver los tipos actuales junto a las barras de PS.
 
 ## Objetos y MT
