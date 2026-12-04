@@ -4,8 +4,8 @@
 
 Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El generador y el actualizador funcionan en el navegador con archivos locales.
 
-- **Último ZIP publicado.** [Descargar el randomizador 1.7.9](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.9/randomizador-1.7.9.zip).
-- **Cambios de la 1.7.9.** Los combates normales contra salvajes y entrenadores empiezan con una onda que mantiene recta la pantalla.
+- **Último ZIP publicado.** [Descargar el randomizador 1.7.10](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.10/randomizador-1.7.10.zip).
+- **Cambios de la 1.7.10.** Los combates recuperan sus transiciones originales. El actualizador corrige el eje de la cámara y conserva los accesos del PokéVial que ya estaban registrados.
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
