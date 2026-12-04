@@ -1,8 +1,14 @@
 # Historial de cambios
 
-Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.6.8).
+Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.6.9).
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
+
+## 1.6.9
+
+- **Pokévial con Y.** Si Y está libre, puedes usar el Pokévial en el mapa. Los accesos registrados conservan la prioridad. La cura sigue gastando una sola carga cuando el equipo la necesita. [Tarea #46](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/46).
+
+- **NPC de cambio de forma.** La conversación muestra una pregunta antes del selector. Elige Sí para continuar o No o B para salir. El actualizador amplía el diálogo si ya tenías el NPC activado. [Tarea #51](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/51).
 
 ## 1.6.8
 
