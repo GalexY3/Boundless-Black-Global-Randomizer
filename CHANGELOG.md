@@ -1,8 +1,13 @@
 # Historial de cambios
 
-Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.2).
+Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.3).
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
+
+## 1.7.3
+
+- **Pokédex.** Se alinean las ranuras de habilidad y se destaca la oculta en dorado. El distintivo Mega y la variante aparecen a la derecha.
+- **Pokédex.** Aligned ability slots with a gold highlight for the Hidden Ability. The Mega badge and variant sit in their own column.
 
 ## 1.7.2
 
