@@ -1,6 +1,6 @@
 # Boundless Black Global Randomizer
 
-[Download v1.7.3](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.3) · [Guía en español](README.es.md) · [Changelog](CHANGELOG.md)
+[Download v1.7.4](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.4) · [Guía en español](README.es.md) · [Changelog](CHANGELOG.md)
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
 
@@ -53,8 +53,8 @@ The static roll also covers the PWT’s eight prizes, the Pokémon sold on Marve
 ## In-game controls
 
 - **POKEDEX** opens the selected party Pokémon's entry when the party shortcut is enabled. Press **B** to return to the same Pokémon. If the main party menu is full, find it under **POKEMON INFO**.
-- In Pokédex **INFO**, press **L**, **R**, or **L+R** for the first, second, or Hidden Ability. **Y** cycles through a caught species' Mega entries. The ability slots align in columns, with the Hidden Ability and Mega variant marked in gold. **SELECT** shows the species description.
-- In battle, hold **Y** on a move to see its effect and stats. Hold **R** to see current Pokémon types beside their HP bars.
+- In Pokédex **INFO**, press **L**, **R**, or **L+R** for the first, second, or Hidden Ability. **Y** cycles through a caught species' Mega entries and returns to the base-form abilities after the last Mega. The ability slots align in columns, with the Hidden Ability and Mega variant marked in gold. **SELECT** shows the species description.
+- In the **Fight** menu, hold **SELECT** on a move to see its effect and stats. **Y** activates Mega Evolution when available. Hold **R** to see current Pokémon types beside their HP bars.
 - On the map, **Y** uses the **PokéVial** when no shortcut is registered. It spends one charge only when it can heal a party member who has not fainted. Refill it at a Pokémon Center. Use Key Items if another shortcut is registered.
 - In a Nuzlocke run, use the **Xtransceiver** from Key Items to see the location's catch status.
 
