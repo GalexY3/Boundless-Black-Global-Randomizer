@@ -1,8 +1,14 @@
 # Historial de cambios
 
-Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.7).
+Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.8).
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
+
+## 1.7.8
+
+- **Atajo del PokéVial.** Corrige el nombre en el menú de Y y los mensajes que comparten Y y la mochila. [Tarea #68](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/68).
+- **Primera carga.** Tras elegir inicial, la primera entrada en un Centro Pokémon entrega el PokéVial con 1/1 cargas. El contador de la mochila se actualiza también en inglés. [Tarea #69](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/69).
+- **Transición de combate.** Si el mapa carece de memoria para la animación seleccionada, la entrada a combate usa la onda blanca del juego como alternativa. [Tarea #70](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/70).
 
 ## 1.7.7
 
