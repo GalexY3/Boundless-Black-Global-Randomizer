@@ -1,4 +1,4 @@
-Boundless Black 2 Randomizer 1.7.7
+Boundless Black 2 Randomizer 1.7.8
 
 En la Pokédex, Y recorre las Megas y vuelve a las habilidades de la forma normal. En Lucha, mantén SELECT para leer el ataque y pulsa Y para megaevolucionar.
 
@@ -103,7 +103,7 @@ Guillotina, Perforador, Fisura y Frío Polar están vetados para todos los Poké
 
 VERSIÓN 1.5.4
 En la ficha INFO de un Pokémon capturado, pulsa L para leer la primera habilidad, R para la segunda o L y R a la vez para la oculta. START recupera la lista y SELECT muestra el texto de la Pokédex.
-El Pokévial aparece en Objetos clave. La descripción indica las cargas disponibles y la capacidad. Se recarga al curar el equipo en un Centro Pokémon. El vial vacío permanece en la mochila.
+El Pokévial aparece en Objetos clave. Recibes una carga al entrar por primera vez en un Centro Pokémon tras elegir inicial. La descripción indica las cargas disponibles y la capacidad. Se recarga al curar el equipo en un Centro Pokémon. El vial vacío permanece en la mochila.
 La opción de sortear objetos del mapa incluye MT. Se conservan las diez Poké Balls de Bel, los objetos clave y las MO. Para añadir las MT a una ROM que ya hayas generado, usa actualizar.html.
 
 VERSIÓN 1.5.3
