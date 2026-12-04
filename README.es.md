@@ -4,8 +4,8 @@
 
 Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El generador y el actualizador funcionan en el navegador con archivos locales.
 
-- **Último ZIP publicado.** [Descargar el randomizador 1.7.6](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.6/randomizador-1.7.6.zip).
-- **Cambios de la 1.7.6.** El trío de iniciales puede sortearse al abrir el maletín de Bel dentro del juego.
+- **Último ZIP publicado.** [Descargar el randomizador 1.7.7](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.7/randomizador-1.7.7.zip).
+- **Cambios de la 1.7.7.** El PokéVial tiene una casilla para asignarlo a Y y pide confirmación antes de gastar una carga.
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
@@ -79,7 +79,7 @@ Los Pokémon prestados para las películas de **Pokéstar Studios** conservan su
 
 ## Reglas y Nuzlocke
 
-- **Pokévial.** Está en Objetos clave. Empieza con una carga, gana otra por medalla hasta llegar a nueve y se rellena en los Centros Pokémon. Cada uso recupera PS, PP y estado de los integrantes del equipo que siguen en pie.
+- **Pokévial.** Marca su casilla en **Mochila → Objetos clave** para usarlo con **Y** junto con tus otros accesos. Desde Y o la mochila, confirma para gastar una carga. Si está vacío o el equipo está sano, aparece un aviso. Recupéralo en los Centros Pokémon. Empieza con una carga y gana otra por medalla hasta nueve. Cada uso recupera PS, PP y estado de los Pokémon que siguen en pie.
 - **EV.** La casilla correspondiente desactiva los puntos de esfuerzo para tu equipo y los rivales y retira fuentes de entrenamiento compatibles.
 - **Shiny.** **Personalizar la probabilidad shiny** admite denominadores pares entre 2 y 65.536. La interfaz muestra la probabilidad efectiva por tirada. Por ejemplo, elegir 100 da una probabilidad de aproximadamente 1 entre 100,05. Puedes conservar la probabilidad original de la ROM.
 - **Nuzlocke.** Puedes activarlo al acabar el tutorial de captura de Bel y añadir registros independientes para 129 encuentros estáticos y para las 20 grutas. El primer encuentro elegible de un estático consume su oportunidad al iniciar el combate, incluso si huyes o lo debilitas. Las variantes del mismo evento comparten una oportunidad. En Montaña Reversia, el exterior y la cueva comparten el registro de zona. [Auditoría de Montaña Reversia](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/8).
