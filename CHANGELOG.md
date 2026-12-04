@@ -6,6 +6,8 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## En desarrollo
 
+- **Combates de grutas.** El motor ya acepta la instrucción que permite shinies. Se repara ese mismo comando en los encuentros de Reshiram y Zekrom al generar o actualizar una ROM.
+
 - **Capturas estáticas y grutas.** El registro Nuzlocke se escribe cuando el combate ya tiene su estructura preparada. El sorteo de grutas usa Pokémon con modelo de campo. Al actualizar, se corrigen las especies sorteadas que no tienen modelo y se mantienen las entradas de objetos. [Tarea #42](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/42).
 
 ## 1.6.6

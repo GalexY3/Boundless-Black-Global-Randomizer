@@ -1686,40 +1686,40 @@ const CLAUSE_CODE="7fb51400324d002028606860a8602168002957d12022a15c002953d10332a
 const CLAUSE_HOOKS=[[35232600, 4189253632, 4203933848], [35321378, 4233623532, 4258656386], [35321418, 1634213894, 4259704962]];
 // Append a seventh entry to the TWL-SDK's 16-byte ARM9 autoload descriptors.
 // Reserve its page before the DS main arena can hand that memory to the heap.
-// Boundless Black 2 v1.0.8 removes two WorkOr instructions for script 426.
-// Write NOPs so every jump keeps its existing target and any randomized
-// species, capture flags and other changes in this script are preserved.
+function clearEncounterShinyFlag(row,at,error){
+  const matches=(a,b,c)=>word(row,at)===a && word(row,at+2)===b && word(row,at+4)===c;
+  if(matches(19,0x8024,0))return false;
+  insist(matches(19,0x8024,16)||matches(351,351,351),error);
+  // WorkOr with zero retains the other battle flags and the original
+  // instruction length. The field VM rejects the legacy 0x15f command.
+  putWord(row,at,19);putWord(row,at+2,0x8024);putWord(row,at+4,0);
+  return true;
+}
+
+// Bring the official encounter flags back without shifting any script jumps.
 function patchDragonShinyLocks(row){
-  const was=[19,0x8024,0x10],now=[351,351,351];
-  const matches=(at,words)=>words.every((value,i)=>word(row,at+i*2)===value);
+  const error="No se reconoce la condición shiny de Reshiram y Zekrom en la Torre Duodraco.";
   const offsets=[0x396,0x722];
   for(const at of offsets){
-    insist(matches(at-6,[40,0x8024,1]) && (matches(at,was)||matches(at,now)),
-      "No se reconoce la condición shiny de Reshiram y Zekrom en la Torre Duodraco.");
+    insist(word(row,at-6)===40 && word(row,at-4)===0x8024 && word(row,at-2)===1,error);
   }
   for(const at of [0x3c4,0x3e3,0x739]){
     insist(word(row,at)===372 && word(row,at+6)===0x8024,"No se reconoce el combate de la Torre Duodraco.");
   }
   let changed=false;
-  for(const at of offsets){
-    if(matches(at,now))continue;
-    now.forEach((op,i)=>putWord(row,at+i*2,op));
-    changed=true;
-  }
+  for(const at of offsets)if(clearEncounterShinyFlag(row,at,error))changed=true;
   return changed;
 }
-// v1.0.6 removes the NOT_SHINY flag from the shared Hidden Grotto script.
+
 function patchGrottoShinyLock(row){
   const matches=(at,words)=>words.every((value,i)=>word(row,at+i*2)===value);
   insist(matches(0x5c,[40,0x8024,0,19,0x8024,8]) &&
     matches(0x6e,[19,0x8024,128,19,0x8024,512]) &&
     matches(0xe0,[0x297,0x8021,0x8020,0x8022,0x8024]),
     "No se reconoce el combate de las grutas ocultas.");
-  if(matches(0x68,[351,351,351]))return false;
-  insist(matches(0x68,[19,0x8024,16]),"No se reconoce el bloqueo shiny de las grutas ocultas.");
-  for(let at=0x68;at<0x6e;at+=2)putWord(row,at,351);
-  return true;
+  return clearEncounterShinyFlag(row,0x68,"No se reconoce el bloqueo shiny de las grutas ocultas.");
 }
+
 function patchEncounterShinyLocks(scripts){
   const dragons=patchDragonShinyLocks(scripts[426]);
   const grottos=patchGrottoShinyLock(scripts[1036]);
