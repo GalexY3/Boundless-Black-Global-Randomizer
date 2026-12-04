@@ -1,6 +1,6 @@
 # Boundless Black Global Randomizer
 
-[Download v1.7.5](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.5) · [Guía en español](README.es.md) · [Changelog](CHANGELOG.md)
+[Download v1.7.6](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.6) · [Guía en español](README.es.md) · [Changelog](CHANGELOG.md)
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
 
@@ -12,6 +12,12 @@ Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and 
 
 To update, save in-game first. Open [actualizar.html](actualizar.html), select your current randomized ROM and download the new copy. Place a copy of your `.sav` next to it with the same base filename, then start the game and choose **Continue**. Save states restore the code that was loaded when you saved them. The updater keeps existing generation settings. Use a clean base to start with a different set of generation options.
 
+### Playing again with different starters
+
+Enable **Randomize starters** and **Reroll starters in-game**. Open Bianca’s case in a new game, or load a normal save made before the choice and open the case again. A save state made with the case open restores the trio already on screen.
+
+For an existing ROM with fixed starters, use the updater’s **Roll starters in-game** checkbox. It uses the standard pool of non-Legendary and non-Mythical three-stage lines for that conversion. A starter you already received stays in your save.
+
 ## What each option changes
 
 | Setting | What happens |
@@ -19,7 +25,7 @@ To update, save in-game first. Open [actualizar.html](actualizar.html), select y
 | Wild encounters by area, globally, or by slot | Area mode maps each species once for each encounter table. Global mode uses the same replacement wherever that species appears. Slot mode rolls each entry independently, so two slots for the same species can become different Pokémon. All three are fixed at generation. |
 | Wild encounters by badge count | Each ordinary grass, surfing or fishing encounter rolls during play. The badge count controls the eligible base stat totals. The location still sets the level, subject to your level modifier. |
 | Species pool and similarity | Choose the full Boundless Pokédex or species already found in the wild. Filter out Legendary and Mythical Pokémon independently. Fixed replacements can match base stat totals, prioritize a shared type, or ignore similarity. |
-| Starters, static Pokémon and trades | Starter choices come from three-stage lines. Static randomization includes Pokémon gifts, such as N’s gift, the PWT prizes, fossil restorations and gift Eggs. In-game trades keep the original requested species. |
+| Starters, static Pokémon and trades | Starter choices come from three-stage lines. Choose an in-game roll whenever Bianca’s case opens or fix the trio when generating the ROM. Static randomization includes Pokémon gifts, such as N’s gift, the PWT prizes, fossil restorations and gift Eggs. In-game trades keep the original requested species. |
 | Hidden Grottos | The seed fixes Pokémon for eligible Grotto slots. Levels, item slots and respawn rules still come from the game. |
 | Badge Eggs and faster hatching | A Pokémon Center breeder can give one earned Egg per badge, one per conversation. Faster hatching takes one Egg cycle. A full party can return to claim the Egg later. |
 | Party form changer | In Aspertia City's Pokémon Center, choose a party member and a supported form. Rotom and Deoxys keep their unlock requirements. Forms driven by held items, fusions or battles keep their own rules. |
