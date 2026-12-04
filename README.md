@@ -1,6 +1,6 @@
 # Boundless Black Global Randomizer
 
-[Download v1.7.1](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.1) · [Guía en español](README.es.md) · [Changelog](CHANGELOG.md)
+[Download v1.7.2](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.2) · [Guía en español](README.es.md) · [Changelog](CHANGELOG.md)
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
 
@@ -19,7 +19,7 @@ To update, save in-game first. Open [actualizar.html](actualizar.html), select y
 | Wild encounters by area, globally, or by slot | Area mode maps each species once for each encounter table. Global mode uses the same replacement wherever that species appears. Slot mode rolls each entry independently, so two slots for the same species can become different Pokémon. All three are fixed at generation. |
 | Wild encounters by badge count | Each ordinary grass, surfing or fishing encounter rolls during play. The badge count controls the eligible base stat totals. The location still sets the level, subject to your level modifier. |
 | Species pool and similarity | Choose the full Boundless Pokédex or species already found in the wild. Filter out Legendary and Mythical Pokémon independently. Fixed replacements can match base stat totals, prioritize a shared type, or ignore similarity. |
-| Starters, static Pokémon and trades | Starter choices come from three-stage lines. Static randomization includes the Pokémon gifts from N, the Route 6 lab and Pokéstar Studios. In-game trades keep the original requested species. |
+| Starters, static Pokémon and trades | Starter choices come from three-stage lines. Static randomization includes Pokémon gifts, such as N’s gift, the PWT prizes, fossil restorations and gift Eggs. In-game trades keep the original requested species. |
 | Hidden Grottos | The seed fixes Pokémon for eligible Grotto slots. Levels, item slots and respawn rules still come from the game. |
 | Badge Eggs and faster hatching | A Pokémon Center breeder can give one earned Egg per badge, one per conversation. Faster hatching takes one Egg cycle. A full party can return to claim the Egg later. |
 | Party form changer | In Aspertia City's Pokémon Center, choose a party member and a supported form. Rotom and Deoxys keep their unlock requirements. Forms driven by held items, fusions or battles keep their own rules. |
@@ -42,11 +42,13 @@ To update, save in-game first. Open [actualizar.html](actualizar.html), select y
 | --- | --- |
 | N’s gift in Driftveil City | With static randomization on, Rood gives a seeded level-25 Pokémon. It keeps N as its original Trainer. |
 | Route 6 lab gift | With static randomization on, the lab gives a seeded level-30 Pokémon. The four Deerling on display are part of the lab exhibit. |
-| Pokéstar Studios gift | With static randomization on, the level-25 Cosplay Pikachu is replaced by a seeded Pokémon. If the party is full, the gift goes to the PC. With the option off, the original Cosplay Pikachu is awarded. Rental Pokémon and the PWT cap Pikachu keep their own rules. |
-| Unova and Johto Gym Leader rewards | Field item randomization changes the eight Unova TMs and five Johto TMs. The game shows the reward you actually received. The other three Johto rewards and progression items such as the SecretPotion and SquirtBottle are protected. |
+| Pokéstar Studios gift | With static randomization on, the level-25 Cosplay Pikachu is replaced by a seeded Pokémon. If the party is full, the gift goes to the PC. With the option off, the original Cosplay Pikachu is awarded. The same seeded species is awarded to the party or sent to the PC. Rental Pokémon remain part of the films. |
+| Unova and Johto Gym Leader rewards | Field item randomization changes the eight Unova TMs and five Johto TMs. The game shows the reward you actually received. The three Johto item prizes are also randomized. The SecretPotion and SquirtBottle still serve their original progression checks. |
 | Kate’s reward on Route 34 | Part of the NPC gift pool. It is still one item, and the Bag space check uses the item that was rolled. |
 
-The updater adds the two gifts to existing runs generated with static randomization. Gifts already claimed stay in your party or PC. Rood and the lab ask you to make room if your party is full.
+The updater adds the expanded gift and encounter rolls to existing runs that already use the corresponding options. Gifts already claimed stay in your party or PC. Rood and the lab ask you to make room if your party is full.
+
+The static roll also covers the PWT’s eight prizes, the Pokémon sold on Marvelous Bridge, fossil restorations, gift Eggs, Lillie’s gifts, and the species you fight in Ultra Wormholes. The dialogue, event flags, and route unlocks still follow the original encounter. Alder’s Kubfu stays available for the quest that asks you to raise it and choose a scroll. Field item randomization includes the Sprout Tower gift, the two-item Route 32 fishing gift, and the reward for handing in the Red Scale. The exchange still requires the Red Scale.
 
 ## In-game controls
 

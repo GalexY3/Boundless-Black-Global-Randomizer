@@ -4,8 +4,8 @@
 
 Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El generador y el actualizador funcionan en el navegador con archivos locales.
 
-- **Último ZIP publicado.** [Descargar el randomizador 1.7.1](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.1/randomizador-1.7.1.zip).
-- **Cambios de la 1.7.1.** El sorteo de encuentros fijos incluye ahora los regalos de N y del laboratorio de la Ruta 6. El actualizador lo aplica a entregas pendientes si el sorteo ya estaba activo.
+- **Último ZIP publicado.** [Descargar el randomizador 1.7.2](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.2/randomizador-1.7.2.zip).
+- **Cambios de la 1.7.2.** El sorteo se amplía a los premios Pokémon del PWT, fósiles, Huevos de regalo, Ultraumbrales y más entregas. Si ya activaste esas opciones, el actualizador aplica los cambios a las entregas pendientes.
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
@@ -59,13 +59,15 @@ Las opciones de generación, como el NPC, las grutas, el reparto de habilidades,
 | --- | --- |
 | Regalo de N en Ciudad Fayenza | Con el sorteo de encuentros fijos, Rood entrega un Pokémon de nivel 25 elegido por la semilla. Su Entrenador Original sigue siendo N. |
 | Regalo del laboratorio de la Ruta 6 | Con el sorteo de encuentros fijos, el laboratorio entrega un Pokémon de nivel 30 elegido por la semilla. Los cuatro Deerling estacionales siguen en exposición. |
-| Regalo de Pokéstar Studios | Con el sorteo de encuentros fijos activado, recibes un Pokémon sorteado al nivel 25. Si el equipo está lleno, va al PC. Con la opción desactivada, recibes el Pikachu Coqueta original. Los préstamos para las películas y los Pikachu con gorra del PWT mantienen sus reglas. |
+| Regalo de Pokéstar Studios | Con el sorteo de encuentros fijos activado, recibes un Pokémon sorteado al nivel 25. Si el equipo está lleno, va al PC. Con la opción desactivada, recibes el Pikachu Coqueta original. El mismo Pokémon sorteado se entrega al equipo o al PC. Los préstamos para las películas mantienen sus reglas. |
 | Premios de los líderes de Teselia | Las ocho MT se sortean al activar los objetos del mapa. El juego muestra el objeto que realmente se entrega. |
-| Premios de los líderes de Johto | Las cinco MT también se sortean. Los otros tres premios y entregas de progreso como la Poción Secreta y la Regadera se conservan. |
+| Premios de los líderes de Johto | Las cinco MT también se sortean. También se sortean los otros tres premios. La Poción Secreta y la Regadera se conservan para sus requisitos de progreso. |
 | Premio de Kate en la Ruta 34 | Entra en el sorteo general de regalos de personajes. El premio sigue siendo de una unidad y la comprobación de espacio usa el objeto sorteado. |
-| Regalos con instrucciones sobre un objeto concreto | Se conservan en los guiones revisados, como la Piedra Hoja de la Torre Bellsprout, las dos Lure Balls de la Ruta 32 y el premio por intercambiar la Escama Roja. |
+| Regalos de la Torre Bellsprout, la Ruta 32 y el canje de la Escama Roja | El sorteo de objetos cambia el premio. Se conservan las cantidades y la Escama Roja sigue siendo necesaria para el canje. |
 
 Si ya tienes la MT sorteada de un líder, se aplica la misma sustitución que en el resto del mapa y recibes un objeto común. Al actualizar, el sorteo afecta a las entregas pendientes. Los indicadores de entrega y el contenido del guardado se conservan. Si llevas el equipo lleno, haz hueco antes de reclamar el regalo de N o el del laboratorio.
+
+El sorteo de encuentros fijos cubre también los ocho premios Pokémon del PWT, la venta del Puente Progreso, los fósiles, los Huevos de regalo, los regalos de Lylia y los combates de los Ultraumbrales. Los indicadores y desbloqueos del guion siguen la secuencia original. Se conserva el Kubfu de Alder porque su misión requiere criarlo y elegir un pergamino.
 
 Los Pokémon prestados para las películas de **Pokéstar Studios** conservan sus habilidades y EV de guion. Los regalos compatibles del público se sortean al recibirlos, con los filtros de objetos del suelo y la cantidad original.
 

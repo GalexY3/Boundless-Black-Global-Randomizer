@@ -1,8 +1,14 @@
 # Historial de cambios
 
-Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.1).
+Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.2).
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
+
+## 1.7.2
+
+- **Regalos, premios y estáticos.** Se amplía la cobertura a los premios Pokémon del PWT, los fósiles, los Huevos de regalo, los Ultraumbrales, las variantes de Kyurem y más entregas de guion. Pokéstar Studios usa la misma especie al entregar al equipo o al PC.
+- **Regalos de objetos.** Se sortean los premios de la Torre Bellsprout, la Ruta 32, el canje de la Escama Roja y los tres premios de Johto que son objetos. Se respetan las cantidades y el requisito del canje.
+- **Gifts, rewards, and statics.** Expanded coverage for PWT prizes, fossils, gift Eggs, Ultra Wormholes, Kyurem variants, and more event gifts. Pokéstar uses the same roll for party and PC delivery. The Sprout Tower, Route 32, and Red Scale exchange rewards join the field item roll, alongside the three Johto Gym item prizes.
 
 ## 1.7.1
 
