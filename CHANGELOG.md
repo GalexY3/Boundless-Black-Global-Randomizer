@@ -6,6 +6,8 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## Próximos cambios
 
+- **Pokédex.** Mantén Y para consultar la ficha Mega en INFO. Con Y pulsado, SELECT cambia de Mega. Al soltar Y vuelves a la forma normal.
+
 - **PokéVial.** Se corrige el texto del atajo de Y y de los avisos al usarlo, también al actualizar una ROM de la 1.7.7. Los avisos salen en español al usar la herramienta en español. La recarga del Centro Pokémon usa los datos de la partida del propio guion de curación, incluido el tutorial de Ciudad Engobe tras elegir el inicial.
 
 ## 1.7.7
