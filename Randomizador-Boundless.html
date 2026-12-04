@@ -32,7 +32,7 @@ const ARCHIVES = {
   parties:[0xe2cb800,0xe2ddf48,1325], stats:[0xe2ed000,0xe30d400,1547],
   moves:[0xa8b2800,0xa8cb5d4,1547]
 };
-const NAMED={zones:[12,1],entities:[126,null],evolutions:[19,1547],items:[24,1179],scripts:[56,1819],trades:[163,35],story:[3,941],shops:[282,103],shopCounts:[283,1],text:[2,496],starterGraphics:[202,42],walking:[208,null]};
+const NAMED={zones:[12,1],entities:[126,null],evolutions:[19,1547],items:[24,1179],scripts:[56,1819],trades:[163,35],story:[3,941],shops:[282,103],shopCounts:[283,1],text:[2,496],starterGraphics:[202,42],actorModels:[47,1]};
 const METHODS = ["Hierba","Hierba oscura","Hierba agitada","Surf","Sombras en el agua","Pesca","Pesca en sombras"];
 const SLOTS = [12,12,12,5,5,5,5];
 const BASE_IDS = Object.keys(DEX).map(Number).filter(id=>id<2048);
@@ -156,52 +156,76 @@ async function grottoRows(editor){
   return entries;
 }
 
-async function grottoPokemonData(editor){
-  const [walking]=await editor.read("walking");
-  insist(walking.length>0 && walking.length%8===0,"No se reconoce la tabla de modelos de campo.");
-  const models=new Map();
-  for(let p=0;p<walking.length;p+=8){
-    const species=word(walking,p),sex=word(walking,p+2),form=word(walking,p+4),model=word(walking,p+6);
-    if(!form && sex<=2 && model>=4096)models.set(species,(models.get(species)||0)|(sex===2?3:1<<sex));
+const GROTTO_FOLLOWER_COUNT=1225;
+const GROTTO_FIRST_OBJCODE=0x228e;
+const GROTTO_FIRST_SPRITE=975;
+const GROTTO_FOLLOWER_OLD="002310b5094a9900895a88420bd001330f2bf8d1064a0e3b904202d8054b98470300180010bd0023fbe7c0469e872102890200008d911c02f8b50024064da600775bb94202d1ad196888f8bd01340f2cf5d1024ca047f8e79e872102";
+const GROTTO_FOLLOWER_CODE="10b50400044b9847002804d12000002100f004f8c00f10bd8d911c02024a904200d10530014b18471a04000011d32002000000000000000010b50c0008001900fff7ecff002803da20000021fff7e6ff0149401810bd00bf8e220000";
+
+async function installGrottoFollowerSprites(editor){
+  const arm=await editor.code("arm9");
+  const autoload=0x9abc0-0x21fd080,helper=autoload+0x22186e4;
+  const spriteRank=autoload+0x220d310,metadata=autoload+0x220ea20;
+  const maxModel=0xbe7c,first=GROTTO_FIRST_OBJCODE,last=first+GROTTO_FOLLOWER_COUNT;
+  const field=await editor.code("ov12"),modelOffset=0x2167f7a-0x21503c0;
+  const old=bbDexHex(GROTTO_FOLLOWER_OLD),code=bbDexHex(GROTTO_FOLLOWER_CODE);
+  if(dword(arm,maxModel)===last && dword(field,modelOffset)===0x46c00002 &&
+    code.every((value,i)=>arm[helper+i]===value))return false;
+  insist(dword(arm,maxModel)===first && old.every((value,i)=>arm[helper+i]===value) &&
+    dword(arm,spriteRank)===0xb5f74b22 && dword(arm,metadata)===0x02020001 &&
+    dword(field,modelOffset-4)===0x1d084359 && dword(field,modelOffset)===0x0c020400,
+    "No se reconoce el sistema de sprites de seguidores de Boundless.");
+
+  // The field's normal model loader reads these configurations. Both sizes
+  // use the follower's existing texture at 975 + 2 * rank.
+  const [models]=await editor.read("actorModels");
+  const gfx=await editor.bytes(0x0cc67200,0x0cc67220);
+  const size=28,count=dword(models,0),template=4+1008*size;
+  insist(count===1651 && models.length===4+count*size &&
+    word(models,template)===0x200b && word(models,template+size)===0x200c &&
+    word(models,models.length-size)===first-1 &&
+    dword(gfx,0)===0x4352414e && word(gfx,24)>GROTTO_FIRST_SPRITE+2*(GROTTO_FOLLOWER_COUNT-1),
+    "No se reconoce la tabla de modelos y gráficos de campo.");
+
+  const out=new Uint8Array(models.length+GROTTO_FOLLOWER_COUNT*size);
+  out.set(models);
+  new DataView(out.buffer).setUint32(0,count+GROTTO_FOLLOWER_COUNT,true);
+  for(let rank=0;rank<GROTTO_FOLLOWER_COUNT;rank++){
+    const source=template+((arm[metadata+rank]&128)?size:0),at=models.length+rank*size;
+    out.set(models.subarray(source,source+size),at);
+    putWord(out,at,first+rank);
+    putWord(out,at+16,GROTTO_FIRST_SPRITE+2*rank);
   }
-  return {models,stats:await editor.read("stats")};
-}
-
-function grottoFemaleChance(stats,species,fallback){
-  const ratio=stats[species][18];
-  if(ratio===254)return 100;
-  if(ratio===0 || ratio===255)return 0;
-  return fallback;
-}
-
-function grottoShowsPokemon(models,species,form,femaleChance){
-  if(form)return false;
-  const sexes=models.get(species)||0;
-  return (femaleChance===100 || (sexes&1)!==0) && (femaleChance===0 || (sexes&2)!==0);
+  await editor.relocate("actorModels",0x1d180000,[out],0x80000);
+  new DataView(arm.buffer,arm.byteOffset,arm.byteLength).setUint32(maxModel,last,true);
+  arm.set(code,helper);
+  // Pass the full archive offset to the native reader. The added models
+  // extend beyond the field loader's original 16-bit offset.
+  putWord(field,modelOffset,0x0002);
+  putWord(field,modelOffset+2,0x46c0);
+  return true;
 }
 
 async function randomizeGrottoSpecies(editor,pool,o,r){
-  const [entries,{models,stats}]=await Promise.all([grottoRows(editor),grottoPokemonData(editor)]);
-  const rng=generator(o.seed,"grutas-ocultas"),selections=new Map();
+  const [entries,stats]=await Promise.all([grottoRows(editor),editor.read("stats")]);
+  const pick=pickSpecies(pool,o.balance,generator(o.seed,"grutas-ocultas"));
   entries.forEach((row,index)=>{
     // The second set of three 26-byte records contains the Black 2 Pokémon.
     // The visible and hidden item records start at byte 156.
     for(let slot=0;slot<3;slot++)for(let group=0;group<4;group++){
-      const p=78+26*slot,id=word(row,p+2*group),female=row[p+16+group];
+      const p=78+26*slot,id=word(row,p+2*group);
       if(!id)continue;
       insist(mon(id) && row[p+8+group]>=row[p+12+group],"Entrada no válida en una gruta oculta.");
-      if(!selections.has(female)){
-        const visible=pool.filter(species=>grottoShowsPokemon(models,species,0,grottoFemaleChance(stats,species,female)));
-        selections.set(female,pickSpecies(visible,o.balance,rng));
-      }
-      const next=selections.get(female)(id);
+      const next=pick(id),ratio=stats[next][18];
       putWord(row,p+2*group,next);
-      row[p+16+group]=grottoFemaleChance(stats,next,female);
       row[p+20+group]=0;
+      if(ratio===254)row[p+16+group]=100;
+      if(ratio===0 || ratio===255)row[p+16+group]=0;
       r.lines.push(["Gruta oculta",index+1,"Hueco "+(slot+1)+" · grupo "+(group+1),
         label(id),label(next),"Nv. "+row[p+12+group]+"–"+row[p+8+group]]);
     }
   });
+  await installGrottoFollowerSprites(editor);
 }
 
 function editWild(slots,pool,o,report){
