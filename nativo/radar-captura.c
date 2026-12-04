@@ -49,7 +49,7 @@ static const u16 palette[16] = {
     RGB(17,23,26), RGB(31,23,9), RGB(31,14,16), RGB(6,12,16), RGB(13,31,17)
 };
 static const u16 placeField[] = { 0xf000, 0x0101, 1, 0, 0xffff };
-static const u16 noPlace[] = LABEL("Ubicación actual");
+static const u16 noPlace[] = LABEL("Current location");
 static void *gameData;
 static void *window;
 static u16 savedPalette[16];
@@ -88,30 +88,30 @@ void captureRadarInit(void *list, const void *select, u16 heap) {
     const u16 *status;
     const u16 *detail;
     int accent;
-    u16 rescueText[] = u"Quedan 0 capturas extra\xffff";
+    u16 rescueText[] = u"Extra: 0 catches\xffff";
     if (TutorialDone(gameData) <= 0) {
-        status = LABEL("RADAR EN ESPERA");
-        detail = LABEL("Se activa tras el tutorial de Bel");
+        status = LABEL("RADAR OFFLINE");
+        detail = LABEL("Unlocks after Bianca's tutorial");
         accent = MUTED;
     } else if (place >= 1024 || GetEncounterID(zone) == 0x1fff) {
-        status = LABEL("SIN ENCUENTROS");
-        detail = LABEL("Aquí no hay Pokémon salvajes");
+        status = LABEL("NO ENCOUNTERS");
+        detail = LABEL("No wild encounters here");
         accent = MUTED;
     } else {
         const u8 *wipe = captureRadarWipeRecord(gameData);
         const u8 *bits = GetCaptureBits(gameData);
         if (wipe && wipe[4] > 0 && wipe[4] <= 5) {
             rescueText[7] = '0' + wipe[4];
-            status = LABEL("RESCATE ACTIVO");
+            status = LABEL("RECOVERY MODE");
             detail = rescueText;
             accent = GOLD;
         } else if (bits[(place >> 3) + 4] & (1u << (place & 7))) {
-            status = LABEL("CAPTURA GASTADA");
-            detail = LABEL("Excepción para Pokémon shiny");
+            status = LABEL("CATCH USED");
+            detail = LABEL("Shinies can still be caught");
             accent = CORAL;
         } else {
-            status = LABEL("CAPTURA DISPONIBLE");
-            detail = LABEL("Primer encuentro válido");
+            status = LABEL("CATCH AVAILABLE");
+            detail = LABEL("First eligible catch");
             accent = GREEN;
         }
     }
@@ -140,7 +140,7 @@ void captureRadarInit(void *list, const void *select, u16 heap) {
 
     void *str = CreateString(96, heap);
     void *format = CreateString(8, heap);
-    drawLine(bitmap, str, font, LABEL("RADAR NUZLOCKE"), 7, AQUA);
+    drawLine(bitmap, str, font, LABEL("NUZLOCKE RADAR"), 7, AQUA);
     void *wordSet = CreateWordSet(1, 64, heap);
     if (place < 1024) LoadPlaceName(wordSet, 0, place);
     LoadString(format, placeField);

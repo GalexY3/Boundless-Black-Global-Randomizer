@@ -1,8 +1,16 @@
 # Historial de cambios
 
-Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.6.9).
+Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.0).
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
+
+## 1.7.0
+
+- Added English and Spanish interfaces with clearer option descriptions, including when a result is fixed by the seed, which rewards are eligible, and when Nuzlocke opportunities are spent.
+- Localized the randomizer’s in-game additions to English. The party command reads **POKEDEX**. Existing randomized ROMs receive the text update through the updater.
+
+- La interfaz en inglés y español aclara cuándo se fija cada resultado, qué recompensas entran en el sorteo y cuándo se gasta una oportunidad Nuzlocke.
+- Los textos añadidos dentro de la ROM están en inglés. La entrada del equipo dice **POKEDEX**. El actualizador aplica los textos a partidas existentes.
 
 ## 1.6.9
 
