@@ -1,8 +1,13 @@
 # Historial de cambios
 
-Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.4).
+Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.5).
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
+
+## 1.7.5
+
+- **Combate.** Se traducen al inglés las etiquetas del panel de ataques y los nombres de tipos junto a las barras de PS. El actualizador lo aplica a ROMs ya randomizadas.
+- **Battle.** The move details panel and HP-bar type labels now use English on both new and updated ROMs.
 
 ## 1.7.4
 

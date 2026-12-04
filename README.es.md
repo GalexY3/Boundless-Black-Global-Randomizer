@@ -4,8 +4,8 @@
 
 Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El generador y el actualizador funcionan en el navegador con archivos locales.
 
-- **Último ZIP publicado.** [Descargar el randomizador 1.7.4](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.4/randomizador-1.7.4.zip).
-- **Cambios de la 1.7.4.** Y vuelve a las habilidades de la forma normal tras la última Mega. En Lucha, SELECT muestra la descripción del ataque y Y activa la megaevolución.
+- **Último ZIP publicado.** [Descargar el randomizador 1.7.5](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.5/randomizador-1.7.5.zip).
+- **Cambios de la 1.7.5.** Las etiquetas del panel de ataques y los nombres de tipos en combate se muestran en inglés.
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
