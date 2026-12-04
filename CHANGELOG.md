@@ -6,6 +6,7 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## 1.7.9
 
+- **Pokédex.** Mantén Y para consultar la ficha Mega en INFO. Con Y pulsado, SELECT cambia de Mega. Al soltar Y vuelves a la forma normal.
 - **Transición de combate sin giro.** Los encuentros normales contra salvajes y entrenadores usan la onda que mantiene recta la imagen del mapa. Los combates especiales conservan sus entradas propias. [Tarea #70](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/70).
 
 ## 1.7.8

@@ -59,7 +59,7 @@ The static roll also covers the PWT’s eight prizes, the Pokémon sold on Marve
 ## In-game controls
 
 - **POKEDEX** opens the selected party Pokémon's entry when the party shortcut is enabled. Press **B** to return to the same Pokémon. If the main party menu is full, find it under **POKEMON INFO**.
-- In Pokédex **INFO**, press **L**, **R**, or **L+R** for the first, second, or Hidden Ability. **Y** cycles through a caught species' Mega entries and returns to the base-form abilities after the last Mega. The ability slots align in columns, with the Hidden Ability and Mega variant marked in gold. **SELECT** shows the species description.
+- In Pokédex **INFO**, press **L**, **R**, or **L+R** for the first, second, or Hidden Ability. Hold **Y** to preview a caught species' Mega entry. Press **SELECT** while holding **Y** to cycle through its Mega forms. Release **Y** to return to the base-form abilities. The ability slots align in columns, with the Hidden Ability and Mega variant marked in gold. **SELECT** shows the species description.
 - In the **Fight** menu, hold **SELECT** on a move to see its effect and stats. **Y** activates Mega Evolution when available. Hold **R** to see current Pokémon types beside their HP bars. Both panels use English labels and type names.
 - Tick the **PokéVial** checkbox in **Bag → Key Items** to register it to **Y** alongside your other shortcuts. The Bag and Y both ask you to confirm before spending one charge. An empty vial shows a message, and a healthy party costs no charge. You get one charge on your first Pokémon Center visit after choosing a starter. Heal at a Center to refill it.
 - Ordinary wild and trainer encounters use an upright ripple transition. Special battle intros keep their original effects.
