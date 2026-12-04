@@ -12,7 +12,7 @@ const ARCHIVES = {
   parties:[0xe2cb800,0xe2ddf48,1325], stats:[0xe2ed000,0xe30d400,1547],
   moves:[0xa8b2800,0xa8cb5d4,1547]
 };
-const NAMED={zones:[12,1],entities:[126,null],evolutions:[19,1547],items:[24,1179],scripts:[56,1819],trades:[163,35],story:[3,941],shops:[282,103],shopCounts:[283,1],text:[2,496],starterGraphics:[202,42]};
+const NAMED={zones:[12,1],entities:[126,null],evolutions:[19,1547],items:[24,1179],scripts:[56,1819],trades:[163,35],story:[3,941],shops:[282,103],shopCounts:[283,1],text:[2,496],starterGraphics:[202,42],walking:[208,null]};
 const METHODS = ["Hierba","Hierba oscura","Hierba agitada","Surf","Sombras en el agua","Pesca","Pesca en sombras"];
 const SLOTS = [12,12,12,5,5,5,5];
 const BASE_IDS = Object.keys(DEX).map(Number).filter(id=>id<2048);
@@ -128,22 +128,56 @@ function pickSpecies(pool,balance,rng){
   };
 }
 
-async function randomizeGrottoSpecies(editor,pool,o,r){
-  const archive=await editor.bytes(0x0a78ba00,0x0a78cc04);
+const GROTTO_ARCHIVE_START=0x0a78ba00,GROTTO_ARCHIVE_END=0x0a78cc04;
+async function grottoRows(editor){
+  const archive=await editor.bytes(GROTTO_ARCHIVE_START,GROTTO_ARCHIVE_END);
   const {entries}=narc(archive,"grutas ocultas");
   insist(entries.length===20 && entries.every(row=>row.length===220),"No se reconoce la tabla de grutas ocultas.");
-  const stats=await editor.read("stats"),pick=pickSpecies(pool,o.balance,generator(o.seed,"grutas-ocultas"));
+  return entries;
+}
+
+async function grottoPokemonData(editor){
+  const [walking]=await editor.read("walking");
+  insist(walking.length>0 && walking.length%8===0,"No se reconoce la tabla de modelos de campo.");
+  const models=new Map();
+  for(let p=0;p<walking.length;p+=8){
+    const species=word(walking,p),sex=word(walking,p+2),form=word(walking,p+4),model=word(walking,p+6);
+    if(!form && sex<=2 && model>=4096)models.set(species,(models.get(species)||0)|(sex===2?3:1<<sex));
+  }
+  return {models,stats:await editor.read("stats")};
+}
+
+function grottoFemaleChance(stats,species,fallback){
+  const ratio=stats[species][18];
+  if(ratio===254)return 100;
+  if(ratio===0 || ratio===255)return 0;
+  return fallback;
+}
+
+function grottoShowsPokemon(models,species,form,femaleChance){
+  if(form)return false;
+  const sexes=models.get(species)||0;
+  return (femaleChance===100 || (sexes&1)!==0) && (femaleChance===0 || (sexes&2)!==0);
+}
+
+async function randomizeGrottoSpecies(editor,pool,o,r){
+  const [entries,{models,stats}]=await Promise.all([grottoRows(editor),grottoPokemonData(editor)]);
+  const rng=generator(o.seed,"grutas-ocultas"),selections=new Map();
   entries.forEach((row,index)=>{
-    // The game resolves its saved Pokémon slot and group when making the encounter.
+    // The second set of three 26-byte records contains the Black 2 Pokémon.
+    // The visible and hidden item records start at byte 156.
     for(let slot=0;slot<3;slot++)for(let group=0;group<4;group++){
-      const p=78+26*slot,id=word(row,p+2*group);
+      const p=78+26*slot,id=word(row,p+2*group),female=row[p+16+group];
       if(!id)continue;
       insist(mon(id) && row[p+8+group]>=row[p+12+group],"Entrada no válida en una gruta oculta.");
-      const next=pick(id),ratio=stats[next][18];
+      if(!selections.has(female)){
+        const visible=pool.filter(species=>grottoShowsPokemon(models,species,0,grottoFemaleChance(stats,species,female)));
+        selections.set(female,pickSpecies(visible,o.balance,rng));
+      }
+      const next=selections.get(female)(id);
       putWord(row,p+2*group,next);
+      row[p+16+group]=grottoFemaleChance(stats,next,female);
       row[p+20+group]=0;
-      if(ratio===254)row[p+16+group]=100;
-      if(ratio===0 || ratio===255)row[p+16+group]=0;
       r.lines.push(["Gruta oculta",index+1,"Hueco "+(slot+1)+" · grupo "+(group+1),
         label(id),label(next),"Nv. "+row[p+12+group]+"–"+row[p+8+group]]);
     }
@@ -1747,11 +1781,63 @@ async function applyBaseCompatibility(editor){
   return shiny||infrared||party||startup||save;
 }
 
+async function repairGrottoModels(editor){
+  const entries=await grottoRows(editor);
+  // In both base ROMs, the species lists of the early grottoes are identical
+  // across game versions. Our old generator changed every Black 2 entry.
+  const markers=[0,1,2];
+  const randomized=markers.every(i=>[0,26,52].every(p=>[0,2,4,6].every(g=>{
+    const row=entries[i];
+    return word(row,p+g)!==word(row,78+p+g);
+  })));
+  if(!randomized)return false;
+
+  const {models,stats}=await grottoPokemonData(editor);
+  let changed=false;
+  entries.forEach((row,index)=>{
+    for(let slot=0;slot<3;slot++)for(let group=0;group<4;group++){
+      const p=78+26*slot,at=p+2*group,id=word(row,at),female=row[p+16+group];
+      if(!id || row[p+20+group] || grottoShowsPokemon(models,id,0,female))continue;
+      insist(mon(id),"Especie desconocida en una gruta oculta ya sorteada.");
+      const baseFemale=row[p+16+group-78];
+      const pool=BASE_IDS.filter(species=>!mon(species)[4] &&
+        grottoShowsPokemon(models,species,0,grottoFemaleChance(stats,species,baseFemale)));
+      const rng=generator(String(id),"modelo-gruta-"+index+"-"+slot+"-"+group);
+      const next=pickSpecies(pool,"type",rng)(id);
+      putWord(row,at,next);
+      row[p+16+group]=grottoFemaleChance(stats,next,baseFemale);
+      changed=true;
+    }
+  });
+  return changed;
+}
+
+async function repairStaticCaptureConstructor(ed){
+  const arm=await ed.code("arm9");
+  const region=extensionRegions(arm).find(r=>dword(arm,r.start+r.size-4)===STATIC_CAPTURE_MARK);
+  if(!region)return false;
+  const entry=region.address+STATIC_CAPTURE_OFF.stamp;
+  const dispatch=0x9abc0+0x221836c-0x21fd080,constructor=0x021a18d5,createBattle=0x021686b9;
+  const target=region.start+0x88,pc=0x21a19ec,at=pc-0x217f600;
+  const field=await ed.code("ov36"),jump=new Uint8Array(4);
+  bbDexBranch(jump,0,pc,entry);
+  if(dword(arm,dispatch)===constructor && dword(arm,target)===createBattle && dword(field,at)===dword(jump,0))return false;
+  insist(dword(arm,dispatch)===(entry|1) && dword(arm,target)===constructor && dword(field,at)===0xfe64f7c6,
+    "No se reconoce el parche anterior del registro de capturas.");
+  const view=new DataView(arm.buffer,arm.byteOffset,arm.byteLength);
+  view.setUint32(dispatch,constructor,true);
+  view.setUint32(target,createBattle,true);
+  field.set(jump,at);
+  return true;
+}
+
 async function baseCompatibilityEdition(file){
   const ed=romEditor(file);
   const base=await applyBaseCompatibility(ed);
   const shiny=await installWildShinyRerolls(ed);
-  return base||shiny?ed.result():null;
+  const statics=await repairStaticCaptureConstructor(ed);
+  const grottos=await repairGrottoModels(ed);
+  return base||shiny||statics||grottos?ed.result():null;
 }
 
 function addCaptureClauses(arm,overlay,progress){
