@@ -2,7 +2,8 @@
 
 Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El generador y el actualizador funcionan en el navegador con archivos locales.
 
-- **Último ZIP publicado.** [Descargar el randomizador 1.6.6](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.6.6/randomizador-1.6.6.zip).
+- **Último ZIP publicado.** [Descargar el randomizador 1.6.7](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.6.7/randomizador-1.6.7.zip).
+- **Cambios de la 1.6.7.** Las papeleras guardan los premios recogidos, Aura Wheel queda reservado a Morpeko, y Schooling vuelve a la forma individual según los PS y al salir del combate. Incluye las correcciones de los combates de grutas.
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
