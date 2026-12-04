@@ -64,7 +64,7 @@ const ENGINE = "1.7.10";
 const ARCHIVES = {
   wild:[0xed7ae00,0xed8ca5c,219], info:[0x6806600,0x680f150,1272],
   parties:[0xe2cb800,0xe2ddf48,1325], stats:[0xe2ed000,0xe30d400,1547],
-  moves:[0xa8b2800,0xa8cb5d4,1547]
+  moves:[0xa8b2800,0xa8cb5d4,1547], battleGraphics:[0x5f06c00,0x6515854,593]
 };
 const NAMED={zones:[12,1],entities:[126,null],evolutions:[19,1547],items:[24,1179],scripts:[56,1819],trades:[163,35],story:[3,941],shops:[282,103],shopCounts:[283,1],text:[2,496],starterGraphics:[202,42],actorModels:[47,1]};
 const METHODS = ["Hierba","Hierba oscura","Hierba agitada","Surf","Sombras en el agua","Pesca","Pesca en sombras"];
@@ -4185,7 +4185,7 @@ async function localizeGame(editor){
     if(next!==entry.value){entry.write(next);changed=true;}
   }
   for(const bank of text.slice(496,503))changed=localizeGeneratedBank(bank)||changed;
-  return upgradeMovePanelStyle(arm)||changed;
+  return await upgradeMovePanelStyle(editor,arm)||changed;
 }
 
 const VIAL_SHORTCUT_ID=35, VIAL_COMMAND=0x2f0;
@@ -5958,7 +5958,7 @@ function localizeBattlePanels(arm){
     for(let i=0;i<english.length;i++)arm[at+i]=english.charCodeAt(i);
     changed=true;
   }
-  if(dword(arm,moves+0x4e0)!==MOVE_PANEL_STYLE_MARK){
+  if(![MOVE_PANEL_STYLE_V1,MOVE_PANEL_STYLE_MARK].includes(dword(arm,moves+0x4e0))){
     for(const [offset,original,english] of [
       [0x350,"Tipo ","Type "],[0x358,"Potencia ","Power "],[0x364,"ninguna","none"],
       [0x36c,"según efecto","by effect"],[0x388,"   Precisión ","   Accuracy "],
@@ -5982,10 +5982,10 @@ function localizeBattlePanels(arm){
   return changed;
 }
 
-const MOVE_PANEL_STYLE_MARK=0x3156504d; // MPV1
+const MOVE_PANEL_STYLE_V1=0x3156504d, MOVE_PANEL_STYLE_MARK=0x3256504d; // MPV1 / MPV2
 // Assembled from nativo/panel-ataques.s. The gap retains the original print
 // helpers and the effect-power list. Neither patch grows the Battle region.
-const MOVE_PANEL_FRAME_CODE="10b50468144a03218902200004c00139fcd1124a002100f011f8102100f00ef8232100f00bf8572100f008f8201d06210b4a026020300139fbd110bdc808800207230b409b00c0180019202302602030013bfbd17047c046aaaaaaaa4444444433333333f0b581b0270004005f49795a502000f049f9060000d1b2e02000002100f046f9112800d9122074a1085c401800f021f82000022100f03af902285bd8000154a1401800f016f855e0";
+const MOVE_PANEL_FRAME_CODE="10b504680321c9012000124a124b0cc008c008c00cc008c008c00139f7d10f4a002100f00af8102100f007f8232100f004f8572100f001f810bdc808800207230b409b00c0180019202302602030013bfbd17047ccccccccbcbbbcbbdddddddd00000000f0b581b0270004005f49795a502000f049f9060000d1b2e02000002100f046f9112800d9122074a1085c401800f021f82000022100f03af902285bd8000154a1401800f016f855e0";
 const MOVE_PANEL_STATS_CODE="042100f044f8300000f0d3f82fa0fff7b6ff2000032100f0cff8002801d12da00ce001280dd11c490888002803d0a04203d00231f8e729a000e02ba0fff79fff01e0fff7a7ff6c2100f021f8300000f0b0f828a0fff793ff200000f0aef8002803d026a0fff78bff09e02000042100f0a3f8fff78fff3000252100f09cf8bf2100f005f8300000f095f801b0f0bd132268e7c04601c0dec002c0dec0202f2053746174757300000000000000202f20506879736963616c0000000000202f205370656369616c0000000000005077722e2000c0466e6f6e6500c046007661726961626c6500c0460062792065666665637400c0464163632e2000c0466e6f20726f6c6c00";
 const MOVE_PANEL_STYLE_CALLS=[
   [0x26a,0x02048530], [0x278,0x02021280], [0x290,0x02021280],
@@ -5993,15 +5993,55 @@ const MOVE_PANEL_STYLE_CALLS=[
   [0x3aa,0x0202174c], [0x3be,0x02021280], [0x3ca,0x02048734], [0x3d6,0x02048564]
 ];
 
-function upgradeMovePanelStyle(arm){
+async function applyMovePanelPalette(editor){
+  const graphics=await editor.read("battleGraphics");
+  const checkPalette=row=>insist(row?.length===0x228 && dword(row,0)===0x4e434c52,
+    "No se reconoce la paleta del menú Lucha.");
+  const emptyMove=graphics[0x1cf];
+  checkPalette(emptyMove);
+  const shades=[13,9,8].map(index=>word(emptyMove,0x28+2*index));
+  let changed=false;
+  // The text bank has unused magenta entries 11–13 in both ordinary
+  // palettes and both Pokéstar equivalents. Keep the existing UI colors.
+  for(const id of [0x167,0x168,0x1ed,0x1ee]){
+    const palette=graphics[id],at=0x1c8;
+    checkPalette(palette);
+    insist(word(palette,at+20)===0x2584,"No se reconoce el banco de texto del menú Lucha.");
+    for(const [index,color] of shades.entries()){
+      const target=at+2*(11+index),current=word(palette,target);
+      if(current===color)continue;
+      insist(current===0x7c1f,"El banco de texto del menú Lucha ya usa esos colores.");
+      putWord(palette,target,color);
+      changed=true;
+    }
+  }
+  return changed;
+}
+
+async function upgradeMovePanelStyle(editor,arm){
   const battle=extensionRegions(arm).find(({start,size})=>dword(arm,start+size-4)===BATTLE157_TAG);
   if(!battle)return false;
   const moveAt=(TYPES157_SIZE+3)&~3;
   const start=battle.start+moveAt,pc=battle.address+moveAt;
-  if(dword(arm,start+0x4e0)===MOVE_PANEL_STYLE_MARK)return false;
-  insist(moveAt+0x4e4===battle.size-4 && dword(arm,start+0x4e0)===0,
+  const revision=dword(arm,start+0x4e0);
+  insist(moveAt+0x4e4===battle.size-4 && [0,MOVE_PANEL_STYLE_V1,MOVE_PANEL_STYLE_MARK].includes(revision),
     "No se reconoce el espacio del panel de ataques.");
+  const paletteChanged=await applyMovePanelPalette(editor);
+  if(revision===MOVE_PANEL_STYLE_MARK)return paletteChanged;
 
+  const frame=bbDexHex(MOVE_PANEL_FRAME_CODE);
+  if(revision===MOVE_PANEL_STYLE_V1)arm.set(frame.subarray(0,0x64),start+0x1f8);
+  else installMovePanelLayout(arm,start,pc,frame);
+  for(const offset of [0x1f0,0x1f4,0x324]){
+    const ink=word(arm,start+offset);
+    insist((ink&31)===10,"No se reconoce el fondo del texto del panel de ataques.");
+    putWord(arm,start+offset,(ink&~31)|11);
+  }
+  new DataView(arm.buffer,arm.byteOffset).setUint32(start+0x4e0,MOVE_PANEL_STYLE_MARK,true);
+  return true;
+}
+
+function installMovePanelLayout(arm,start,pc,frame){
   const hooks=[[0xcc,0x0204713c,0x1f8],[0x102,pc+0x1f8,0x25c]];
   const branch=new Uint8Array(4);
   for(const [offset,target] of hooks){
@@ -6009,7 +6049,7 @@ function upgradeMovePanelStyle(arm){
     insist(dword(arm,start+offset)===dword(branch,0),"No se reconoce el dibujo del panel de ataques.");
   }
 
-  const frame=bbDexHex(MOVE_PANEL_FRAME_CODE),stats=new Uint8Array(0x190);
+  const stats=new Uint8Array(0x190);
   stats.set(bbDexHex(MOVE_PANEL_STATS_CODE));
   const types=[...BB2_TYPE_NAMES,"?"],names=0x454-0x350;
   let cursor=names+types.length;
@@ -6029,8 +6069,6 @@ function upgradeMovePanelStyle(arm){
   arm.set(frame,start+0x1f8);
   arm.set(stats,start+0x350);
   for(const [offset,,entry] of hooks)bbDexBranch(arm,start+offset,pc+offset,pc+entry);
-  new DataView(arm.buffer,arm.byteOffset).setUint32(start+0x4e0,MOVE_PANEL_STYLE_MARK,true);
-  return true;
 }
 
 function upgradeMoveInfoKey(arm,region){

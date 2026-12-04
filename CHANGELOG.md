@@ -6,7 +6,7 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## Próxima versión
 
-- **Ficha de ataques en combate.** Al mantener SELECT en Lucha, el nombre aparece en una cabecera dorada. La ficha separa el tipo y la categoría, la potencia y la precisión del texto del efecto. [Tarea #76](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/76).
+- **Ficha de ataques en combate.** Al mantener SELECT en Lucha, la ficha usa los tonos oscuros del menú y destaca el nombre del ataque en dorado. El tipo y la categoría, la potencia y la precisión aparecen encima del texto del efecto. [Tarea #76](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/76).
 
 ## 1.7.10
 

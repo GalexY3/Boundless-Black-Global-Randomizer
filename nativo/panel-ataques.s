@@ -10,16 +10,21 @@
 move_panel_frame:
     push {r4, lr}
     ldr r4, [r0]                   /* Tile pixels, 32 bytes per 8x8 tile. */
-    ldr r2, .Lgreen
     movs r1, #3
-    lsls r1, r1, #10               /* 256 x 96 / 8 pixels per word. */
+    lsls r1, r1, #7                /* 32 x 12 tiles. */
     movs r0, r4
+    ldr r2, .Lgrid_horizontal
+    ldr r3, .Lgrid_vertical
 .Lfill:
-    stmia r0!, {r2}
+    .rept 2
+    stmia r0!, {r2, r3}
+    stmia r0!, {r3}
+    stmia r0!, {r3}
+    .endr
     subs r1, #1
     bne .Lfill
 
-    ldr r2, .Lbronze
+    ldr r2, .Ledge
     movs r1, #0
     bl .Lrule
     movs r1, #16
@@ -28,15 +33,6 @@ move_panel_frame:
     bl .Lrule
     movs r1, #87
     bl .Lrule
-
-    adds r0, r4, #4                /* Six tiles of gold under the top edge. */
-    movs r1, #6
-    ldr r2, .Lgold
-.Laccent:
-    str r2, [r0]
-    adds r0, #32
-    subs r1, #1
-    bne .Laccent
 
     pop {r4, pc}
 
@@ -58,10 +54,11 @@ move_panel_frame:
     bx lr
 
 .p2align 2
-.Lgreen: .word 0xaaaaaaaa
-.Lbronze: .word 0x44444444
-.Lgold: .word 0x33333333
+.Lgrid_horizontal: .word 0xcccccccc
+.Lgrid_vertical: .word 0xbbbcbbbc
+.Ledge: .word 0xdddddddd
 
+.org 0x25c
 move_panel_stats:
     push {r4, r5, r6, r7, lr}
     sub sp, #4
