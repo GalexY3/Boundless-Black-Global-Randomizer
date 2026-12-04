@@ -1,8 +1,13 @@
 # Historial de cambios
 
-Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.5).
+Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.6).
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
+
+## 1.7.6
+
+- **Iniciales.** El modo dinámico sortea tres especies al abrir el maletín de Bel. El trío fijo sigue disponible en el generador. El actualizador permite convertir una ROM fija.
+- **Starters.** The in-game mode rolls three starters when Bianca’s case opens. The generator also offers a fixed trio, and the updater can enable the in-game roll on existing ROMs.
 
 ## 1.7.5
 

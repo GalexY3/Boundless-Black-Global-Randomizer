@@ -4,8 +4,8 @@
 
 Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El generador y el actualizador funcionan en el navegador con archivos locales.
 
-- **Último ZIP publicado.** [Descargar el randomizador 1.7.5](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.5/randomizador-1.7.5.zip).
-- **Cambios de la 1.7.5.** Las etiquetas del panel de ataques y los nombres de tipos en combate se muestran en inglés.
+- **Último ZIP publicado.** [Descargar el randomizador 1.7.6](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.6/randomizador-1.7.6.zip).
+- **Cambios de la 1.7.6.** El trío de iniciales puede sortearse al abrir el maletín de Bel dentro del juego.
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
@@ -26,6 +26,12 @@ Para compartir una partida, exporta los ajustes con la semilla. Usad el mismo ar
 4. Abre la ROM actualizada y elige **Continuar** desde el título. Comprueba el equipo y el PC antes de guardar. Usa el guardado normal del juego.
 
 Las opciones de generación, como el NPC, las grutas, el reparto de habilidades, los movimientos por ejemplar y los premios de combate, se conservan cuando ya están activadas en la ROM. Si ya activaste el NPC de cambio de forma, el actualizador amplía su catálogo en tu partida. Para activar una opción de generación desde cero, usa una copia limpia. La adaptación a Boundless Black 2 **v1.0.8** se sigue por separado. [Tarea #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14).
+
+### Sortear otro trío con la misma ROM
+
+Activa **Sortear iniciales de familias de tres etapas** y **Volver a sortear los iniciales dentro del juego**. Abre el maletín de Bel en una partida nueva o carga un guardado normal anterior a la elección y vuelve a abrirlo. Un estado de emulador tomado con el maletín abierto recupera el trío que ya estaba en pantalla.
+
+Para pasar una ROM con iniciales fijos al modo dinámico, marca **Sortear los iniciales dentro del juego** en el actualizador. Esa conversión usa el repertorio general de familias de tres etapas, sin legendarios ni singulares. Si ya elegiste inicial, conservas tu ejemplar.
 
 ## Pokémon
 
