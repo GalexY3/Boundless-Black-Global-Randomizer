@@ -1,10 +1,16 @@
 # Historial de cambios
 
-Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.6.6).
+Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.6.7).
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
 
-## En desarrollo
+## 1.6.7
+
+- **Papeleras.** Cada premio de papelera se registra al recogerlo. Si la mochila está llena, el mismo premio queda disponible para otro intento. El actualizador mantiene el reparto de la semilla. [Tarea #43](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/43).
+
+- **Aura Wheel.** Morpeko conserva el ataque al nivel 55 en ambas formas. Se excluye del sorteo por especie y por ejemplar para los demás Pokémon, incluidos los rivales que conservan ataques del equipo original. [Tarea #47](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/47).
+
+- **Schooling.** El juego comprueba los PS de cada Wishiwashi activo al final del turno. Al terminar el combate, la forma banco de Wishiwashi se guarda como forma individual. [Tarea #50](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/50).
 
 - **Combates de grutas.** El motor ya acepta la instrucción que permite shinies. Se repara ese mismo comando en los encuentros de Reshiram y Zekrom al generar o actualizar una ROM.
 
