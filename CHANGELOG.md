@@ -4,6 +4,10 @@ Cambios del randomizador para Boundless Black 2. La última versión pública se
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
 
+## En desarrollo
+
+- **Capturas estáticas y grutas.** El registro Nuzlocke se escribe cuando el combate ya tiene su estructura preparada. El sorteo de grutas usa Pokémon con modelo de campo. Al actualizar, se corrigen las especies sorteadas que no tienen modelo y se mantienen las entradas de objetos. [Tarea #42](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/42).
+
 ## 1.6.6
 
 - **Selector de formas en Ciudad Engobe.** Elige un Pokémon del equipo y su forma entre las de 88 especies, con variantes regionales y cosméticas. El actualizador amplía el NPC de las ROM que ya lo tenían activado. [Tarea #6](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/6).

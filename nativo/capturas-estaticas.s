@@ -34,7 +34,9 @@ tagged_level:
     bx lr
 
 /* Stamp the encounter key into the unused high half of capturedSlot/
- * commonVersion word, after the BattleSetup has been initialized. */
+ * commonVersion word, after the BattleSetup has been initialized.
+ * The standard hook is at the constructor’s final call, where r2 is the
+ * setup pointer. At the constructor entry itself r2 is the level. */
 .align 2
 stamp_standard:
     push {r0, r1, r3}
@@ -93,7 +95,7 @@ independent:
 
 .align 2
 original_read:    .word 0x02154911
-standard_event:   .word 0x021a18d5
+standard_event:   .word 0x021686b9
 alternate_event:  .word 0x021686b9
 original_place:   .word 0x02018c81
 original_rescue:  .word 0xdec0de01

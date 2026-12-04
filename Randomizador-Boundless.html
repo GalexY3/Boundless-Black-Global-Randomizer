@@ -32,7 +32,7 @@ const ARCHIVES = {
   parties:[0xe2cb800,0xe2ddf48,1325], stats:[0xe2ed000,0xe30d400,1547],
   moves:[0xa8b2800,0xa8cb5d4,1547]
 };
-const NAMED={zones:[12,1],entities:[126,null],evolutions:[19,1547],items:[24,1179],scripts:[56,1819],trades:[163,35],story:[3,941],shops:[282,103],shopCounts:[283,1],text:[2,496],starterGraphics:[202,42]};
+const NAMED={zones:[12,1],entities:[126,null],evolutions:[19,1547],items:[24,1179],scripts:[56,1819],trades:[163,35],story:[3,941],shops:[282,103],shopCounts:[283,1],text:[2,496],starterGraphics:[202,42],walking:[208,null]};
 const METHODS = ["Hierba","Hierba oscura","Hierba agitada","Surf","Sombras en el agua","Pesca","Pesca en sombras"];
 const SLOTS = [12,12,12,5,5,5,5];
 const BASE_IDS = Object.keys(DEX).map(Number).filter(id=>id<2048);
@@ -148,22 +148,56 @@ function pickSpecies(pool,balance,rng){
   };
 }
 
-async function randomizeGrottoSpecies(editor,pool,o,r){
-  const archive=await editor.bytes(0x0a78ba00,0x0a78cc04);
+const GROTTO_ARCHIVE_START=0x0a78ba00,GROTTO_ARCHIVE_END=0x0a78cc04;
+async function grottoRows(editor){
+  const archive=await editor.bytes(GROTTO_ARCHIVE_START,GROTTO_ARCHIVE_END);
   const {entries}=narc(archive,"grutas ocultas");
   insist(entries.length===20 && entries.every(row=>row.length===220),"No se reconoce la tabla de grutas ocultas.");
-  const stats=await editor.read("stats"),pick=pickSpecies(pool,o.balance,generator(o.seed,"grutas-ocultas"));
+  return entries;
+}
+
+async function grottoPokemonData(editor){
+  const [walking]=await editor.read("walking");
+  insist(walking.length>0 && walking.length%8===0,"No se reconoce la tabla de modelos de campo.");
+  const models=new Map();
+  for(let p=0;p<walking.length;p+=8){
+    const species=word(walking,p),sex=word(walking,p+2),form=word(walking,p+4),model=word(walking,p+6);
+    if(!form && sex<=2 && model>=4096)models.set(species,(models.get(species)||0)|(sex===2?3:1<<sex));
+  }
+  return {models,stats:await editor.read("stats")};
+}
+
+function grottoFemaleChance(stats,species,fallback){
+  const ratio=stats[species][18];
+  if(ratio===254)return 100;
+  if(ratio===0 || ratio===255)return 0;
+  return fallback;
+}
+
+function grottoShowsPokemon(models,species,form,femaleChance){
+  if(form)return false;
+  const sexes=models.get(species)||0;
+  return (femaleChance===100 || (sexes&1)!==0) && (femaleChance===0 || (sexes&2)!==0);
+}
+
+async function randomizeGrottoSpecies(editor,pool,o,r){
+  const [entries,{models,stats}]=await Promise.all([grottoRows(editor),grottoPokemonData(editor)]);
+  const rng=generator(o.seed,"grutas-ocultas"),selections=new Map();
   entries.forEach((row,index)=>{
-    // The game resolves its saved Pokémon slot and group when making the encounter.
+    // The second set of three 26-byte records contains the Black 2 Pokémon.
+    // The visible and hidden item records start at byte 156.
     for(let slot=0;slot<3;slot++)for(let group=0;group<4;group++){
-      const p=78+26*slot,id=word(row,p+2*group);
+      const p=78+26*slot,id=word(row,p+2*group),female=row[p+16+group];
       if(!id)continue;
       insist(mon(id) && row[p+8+group]>=row[p+12+group],"Entrada no válida en una gruta oculta.");
-      const next=pick(id),ratio=stats[next][18];
+      if(!selections.has(female)){
+        const visible=pool.filter(species=>grottoShowsPokemon(models,species,0,grottoFemaleChance(stats,species,female)));
+        selections.set(female,pickSpecies(visible,o.balance,rng));
+      }
+      const next=selections.get(female)(id);
       putWord(row,p+2*group,next);
+      row[p+16+group]=grottoFemaleChance(stats,next,female);
       row[p+20+group]=0;
-      if(ratio===254)row[p+16+group]=100;
-      if(ratio===0 || ratio===255)row[p+16+group]=0;
       r.lines.push(["Gruta oculta",index+1,"Hueco "+(slot+1)+" · grupo "+(group+1),
         label(id),label(next),"Nv. "+row[p+12+group]+"–"+row[p+8+group]]);
     }
@@ -1269,7 +1303,7 @@ function staticCaptureEvents(scripts){
   }));
 }
 
-const STATIC_CAPTURE_CODE="026a5378a02b04d2002224a31a601d4b184710b41478023202626006400ea03b5b00e4091b191c4c1b191ca2136010bc704700bf0bb4144903e000bf0bb41349ffe78c4615a0016800230360002901d0ae23d1520bbc60470f4aae23e35a9b1abf2b02d8120998187047094b184700bfb3090d2b01d2074b18470022ea600430f108704711491502d5181a02b9861602818c010201dec0de0034000000000000";
+const STATIC_CAPTURE_CODE="026a5378a02b04d2002224a31a601d4b184710b41478023202626006400ea03b5b00e4091b191c4c1b191ca2136010bc704700bf0bb4144903e000bf0bb41349ffe78c4615a0016800230360002901d0ae23d1520bbc60470f4aae23e35a9b1abf2b02d8120998187047094b184700bfb3090d2b01d2074b18470022ea600430f108704711491502b9861602b9861602818c010201dec0de0034000000000000";
 const GROTTO_CAPTURE_CODE="38b50d00026a1488224b9847244b9c4215d104002800234b98470500224b9847224b9847224b984208d1280000f02af8142803d21f4a8018174b1860200038bd1e4e1b4b98420cd108b5200000f01af8142802d2184bc01808bd380008bc02bc8e463047124b9f4201d1002070473800903630470c9a104b9a4201d300207047064b184708b50e4b98470e4b98470e4b984708bd0110feca0210feca0310feca2080000075511502f57101024575010206020000ac340000ec030000818c010235790102f5f60002e5f800020f98114b984201d100207047903630470f9a0d4b9a4201d1002070470b4b18470f9b094a93420cd113b50a480068fff7c3ff074b1b18142800d30d9b13bc194000bd099b19407047060200000410fecaec030000a8111a02";
 async function staticCaptureEdition(file,report,staticEvents=true,grottos=false){
   const ed=romEditor(file),arm=await ed.code("arm9"),zones=(await ed.read("zones"))[0];
@@ -1294,11 +1328,14 @@ async function staticCaptureEdition(file,report,staticEvents=true,grottos=false)
   for(const [pc,signature] of [[0x21ae3b2,0xfaadf7a6],[0x21ae40e,0xfa7ff7a6]]){
     branch(ov,pc-0x217f600,pc,signature,addr+(grottos?code.length:off.read));
   }
-  for(const [pc,expected,entry] of [[0x221836c,0x021a18d5,off.stamp],[0x22183b0,0x021686b9,off.alternate]]){
-    const at=0x9abc0+pc-0x21fd080;
-    insist(dword(out,at)===expected,"El constructor de encuentros estáticos tiene otro formato.");
-    view.setUint32(at,(addr+entry)|1,true);
-  }
+  const legacyDispatch=0x9abc0+0x221836c-0x21fd080;
+  insist(dword(out,legacyDispatch)===0x021a18d5,"No se reconoce la entrada del combate estático.");
+  // The standard constructor initially receives the level in r2. Hook its
+  // final call, after r2 has become the initialized BattleSetup pointer.
+  branch(ov,0x21a19ec-0x217f600,0x21a19ec,0xfe64f7c6,addr+off.stamp);
+  const alternateDispatch=0x9abc0+0x22183b0-0x21fd080;
+  insist(dword(out,alternateDispatch)===0x021686b9,"No se reconoce la creación alternativa del combate estático.");
+  view.setUint32(alternateDispatch,(addr+off.alternate)|1,true);
   branch(out,0xc367c+0x3e,0x22320be,0xfddff5e6,addr+off.key);
   const wipe=regions.find(r=>r.size===WIPE_SIZE && dword(arm,r.start+r.size-4)===WIPE_TAG);
   insist(wipe,"Falta la regla Nuzlocke de rescate.");
