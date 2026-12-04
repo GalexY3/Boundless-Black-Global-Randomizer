@@ -4173,6 +4173,32 @@ async function localizeGame(editor){
   return changed;
 }
 
+// Run the recharge with the healing script's own GameData. The original
+// GetParty and RecoverAll calls still run after the refill attempt.
+async function installVialCenterRecharge(editor){
+  const arm=await editor.code("arm9");
+  const vial=extensionRegions(arm).find(({start,size})=>dword(arm,start+size-4)===VIAL_TAG);
+  if(!vial)return false;
+  const field=await editor.code("ov12"),base=0x21503c0;
+  const getData=0x2156274,recover=0x215627c,entry=vial.address+VIAL_OFF.refill;
+  const branch=(pc,target)=>{const bytes=new Uint8Array(4);bbDexBranch(bytes,0,pc,target);return dword(bytes,0);};
+  const dataCall=branch(getData,0x2155174),healCall=branch(recover,0x2020f0c);
+  const wrapped=branch(getData,entry),oldHook=branch(recover,entry),start=vial.start+VIAL_OFF.refill;
+  if(dword(field,getData-base)===wrapped && dword(field,recover-base)===healCall)return false;
+  insist(dword(field,getData-base)===dataCall && dword(field,recover-base)===oldHook &&
+    dword(arm,start+2)===branch(entry+2,0x2020f0c) &&
+    dword(arm,start+6)===0x68044850 && dword(arm,start+88)===0xbf00bd70,
+    "No se reconoce la recarga anterior del PokéVial.");
+  bbDexBranch(arm,start+2,entry+2,0x2155174);
+  putWord(arm,start+6,0x0004); // movs r4, r0
+  putWord(arm,start+8,0x0006); // movs r6, r0
+  putWord(arm,start+88,0x0030); // movs r0, r6
+  putWord(arm,start+90,0xbd70);
+  bbDexBranch(field,getData-base,getData,entry);
+  bbDexBranch(field,recover-base,recover,0x2020f0c);
+  return true;
+}
+
 const VIAL_SHORTCUT_ID=35, VIAL_COMMAND=0x2f0;
 
 const VIAL_MESSAGES_EN=[
@@ -6117,6 +6143,7 @@ async function generate(file,o){
   await fixAuraWheelTables(battleRules);
   await installBattleRules(battleRules);
   await installVialShortcut(battleRules);
+  await installVialCenterRecharge(battleRules);
   await localizeGame(battleRules);
   await repairRegisteredVialText(battleRules,uiLanguage);
   delete r.dynamicFieldLog;
