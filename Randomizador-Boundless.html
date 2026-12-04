@@ -4175,6 +4175,50 @@ async function localizeGame(editor){
 
 const VIAL_SHORTCUT_ID=35, VIAL_COMMAND=0x2f0;
 
+const VIAL_MESSAGES_EN=[
+  "Use one PokéVial charge?","The PokéVial has no charges left.",
+  "Your Pokémon don't need healing.","Your Pokémon were healed."
+];
+const VIAL_MESSAGES_ES=[
+  "¿Usar una carga?","No quedan cargas del PokéVial.",
+  "Tu equipo no necesita curarse.","Has curado a tu equipo."
+];
+
+// The game derives the cipher from the final table index, even for an
+// appended entry. A decoder which starts from the terminator can mask this bug.
+function writeVialMessage(bank,index,value){
+  const section=dword(bank,12),entry=section+4+8*index;
+  const start=section+dword(bank,entry),count=word(bank,entry+4);
+  insist(value.length<count && start+2*count<=bank.length,"El texto del PokéVial no cabe.");
+  let changed=false,key=(index+3)*0x2983&65535;
+  for(let i=0;i<count;i++){
+    const c=i>=value.length?0xffff:value[i]==="\n"?0xfffe:value.charCodeAt(i);
+    const encrypted=c^key;
+    if(word(bank,start+2*i)!==encrypted){putWord(bank,start+2*i,encrypted);changed=true;}
+    key=(key<<3|key>>>13)&65535;
+  }
+  return changed;
+}
+
+async function repairRegisteredVialText(editor,language){
+  const arm=await editor.code("arm9");
+  if(!extensionRegions(arm).some(({start,size})=>dword(arm,start+size-4)===VIAL_REGISTER_MARK))return false;
+  const [story,text]=await Promise.all([editor.read("story"),editor.read("text")]);
+  const bank=story[407],names=text[365],first=word(bank,2)-VIAL_MESSAGES_EN.length;
+  const localized=language==="es"?VIAL_MESSAGES_ES:VIAL_MESSAGES_EN;
+  insist(first>=0 && word(names,2)===VIAL_SHORTCUT_ID+1 &&
+    tradeMessage(names,VIAL_SHORTCUT_ID).value==="PokéVial",
+    "No se reconoce el texto del atajo del PokéVial.");
+  let changed=writeVialMessage(names,VIAL_SHORTCUT_ID,"PokéVial");
+  for(let i=0;i<localized.length;i++){
+    const value=tradeMessage(bank,first+i).value;
+    insist(value===VIAL_MESSAGES_EN[i] || value===VIAL_MESSAGES_ES[i],
+      "No se reconoce el diálogo del PokéVial.");
+    changed=writeVialMessage(bank,first+i,localized[i])||changed;
+  }
+  return changed;
+}
+
 function appendVialMessages(bank,lines){
   const count=word(bank,2),section=dword(bank,12),table=section+4;
   insist(word(bank,0)===1 && section===16,"No se reconoce el banco de textos del Pokévial.");
@@ -4193,6 +4237,7 @@ function appendVialMessages(bank,lines){
     const at=table+8*(count+i),entry=20+8*i;
     view.setUint32(at,bank.length+extra+dword(newBank,entry)-data,true);
     putWord(out,at+4,word(newBank,entry+4));
+    writeVialMessage(out,count+i,lines[i]);
     insist(tradeMessage(out,count+i).value===lines[i].replaceAll("\n","\ufffe"),"No se pudo añadir el texto del Pokévial.");
   }
   return out;
@@ -4279,8 +4324,7 @@ async function installVialShortcut(editor){
   const script=appendLocalEvent(scripts[1285],vialUseScript(word(story[407],2)));
   insist(script.number===3,"La entrada del guion del Pokévial ya está ocupada.");
   scripts[1285]=script.out;
-  story[407]=appendVialMessages(story[407],["Use one PokéVial charge?","The PokéVial has no charges left.",
-    "Your Pokémon don't need healing.","Your Pokémon were healed."]);
+  story[407]=appendVialMessages(story[407],VIAL_MESSAGES_EN);
   text[365]=appendVialMessages(text[365],["PokéVial"]);
   await relocateExpandedScripts(editor,scripts);
   const storyFat=0x3648d0+(3-127)*8,storyEntry=await editor.bytes(storyFat,storyFat+8);
@@ -6074,6 +6118,7 @@ async function generate(file,o){
   await installBattleRules(battleRules);
   await installVialShortcut(battleRules);
   await localizeGame(battleRules);
+  await repairRegisteredVialText(battleRules,uiLanguage);
   delete r.dynamicFieldLog;
   return {rom:battleRules.result(),r};
 }
