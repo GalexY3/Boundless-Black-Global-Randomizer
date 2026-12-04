@@ -1,8 +1,14 @@
 # Historial de cambios
 
-Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.3).
+Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.4).
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
+
+## 1.7.4
+
+- **Pokédex.** Y vuelve al panel de habilidades de la forma normal después de la última ficha Mega.
+- **Combate.** Mantén SELECT sobre un ataque en Lucha para ver su descripción. Y activa la megaevolución.
+- **Controls.** Y cycles back to the base Pokédex entry. Hold SELECT to inspect a move in Fight. Press Y to Mega Evolve.
 
 ## 1.7.3
 
