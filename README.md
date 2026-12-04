@@ -1,6 +1,6 @@
 # Boundless Black Global Randomizer
 
-[Download v1.7.8](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.8) · [Guía en español](README.es.md) · [Changelog](CHANGELOG.md)
+[Download v1.7.9](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.9) · [Guía en español](README.es.md) · [Changelog](CHANGELOG.md)
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
 
@@ -62,6 +62,7 @@ The static roll also covers the PWT’s eight prizes, the Pokémon sold on Marve
 - In Pokédex **INFO**, press **L**, **R**, or **L+R** for the first, second, or Hidden Ability. **Y** cycles through a caught species' Mega entries and returns to the base-form abilities after the last Mega. The ability slots align in columns, with the Hidden Ability and Mega variant marked in gold. **SELECT** shows the species description.
 - In the **Fight** menu, hold **SELECT** on a move to see its effect and stats. **Y** activates Mega Evolution when available. Hold **R** to see current Pokémon types beside their HP bars. Both panels use English labels and type names.
 - Tick the **PokéVial** checkbox in **Bag → Key Items** to register it to **Y** alongside your other shortcuts. The Bag and Y both ask you to confirm before spending one charge. An empty vial shows a message, and a healthy party costs no charge. You get one charge on your first Pokémon Center visit after choosing a starter. Heal at a Center to refill it.
+- Ordinary wild and trainer encounters use an upright ripple transition. Special battle intros keep their original effects.
 - In a Nuzlocke run, use the **Xtransceiver** from Key Items to see the location's catch status.
 
 Boundless Black 2 is by [magickappy](https://magickappy.github.io/boundless-black-2/). Randomizer issues can be reported in the [GitHub tracker](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues).

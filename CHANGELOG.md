@@ -1,8 +1,12 @@
 # Historial de cambios
 
-Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.8).
+Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.9).
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
+
+## 1.7.9
+
+- **Transición de combate sin giro.** Los encuentros normales contra salvajes y entrenadores usan la onda que mantiene recta la imagen del mapa. Los combates especiales conservan sus entradas propias. [Tarea #70](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/70).
 
 ## 1.7.8
 
