@@ -1,8 +1,18 @@
 # Historial de cambios
 
-Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.6.7).
+Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.6.8).
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
+
+## 1.6.8
+
+- **Regalos y casino.** Los regalos de Flash, Frustration, Return, Rest, Snarl y Charcoal entran en el sorteo de campo. Las MT del Casino del Callejón usan el ajuste de MT en venta. El canje mantiene su precio en fichas y muestra el premio comprado. La Scizorite del evento y la megapiedra del casino cambian de sitio si el sorteo admite megapiedras. [Tarea #48](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/48).
+
+- **Habilidades en la Pokédex.** INFO usa tres líneas para las Megas con dos habilidades normales y una oculta. La ficha de la especie mantiene los controles L, R y L+R. [Tarea #44](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/44).
+
+- **Pokéstar Studios.** El ajuste de encuentros fijos cambia el regalo de nivel 25. El evento sigue enviando el Pokémon al PC si el equipo está lleno. [Tarea #45](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/45).
+
+- **Premios de combates míticos.** Si la mochila está llena, vuelve a hablar con el entrenador para cobrar el objeto. El actualizador retira el NPC auxiliar de Ciudad Engobe y conserva los premios pendientes y los ya cobrados. [Tarea #49](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/49).
 
 ## 1.6.7
 

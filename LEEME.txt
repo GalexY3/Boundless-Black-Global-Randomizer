@@ -1,10 +1,16 @@
-Boundless Black 2 · Randomizador 1.6.7
+Boundless Black 2 · Randomizador 1.6.8
 
 PARA EMPEZAR
 
 Abre Randomizador-Boundless.html en tu navegador y selecciona una copia limpia de Boundless Black 2 v1.0.1. Elige la semilla y tus opciones, genera la ROM y ábrela en melonDS. Para jugar con los mismos ajustes que otra persona, compartid también el archivo de ajustes exportado.
 
 Para continuar una partida, abre actualizar.html con la ROM randomizada que ya juegas. Haz una copia de tu .sav con el mismo nombre que la ROM actualizada y elige Continuar en el juego. Las opciones de generación ya activadas se conservan.
+
+NOVEDADES 1.6.8
+
+- El casino y los regalos de eventos entran en el sorteo según tus opciones.
+- INFO muestra las tres habilidades de las Megas. Pokéstar Studios sortea el regalo de nivel 25 si activas los encuentros fijos.
+- Si queda pendiente un premio de combate mítico, vuelve a hablar con el entrenador.
 
 NOVEDADES 1.6.7
 
