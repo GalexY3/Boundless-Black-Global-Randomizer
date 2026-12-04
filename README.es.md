@@ -4,8 +4,8 @@
 
 Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El generador y el actualizador funcionan en el navegador con archivos locales.
 
-- **Último ZIP publicado.** [Descargar el randomizador 1.7.0](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.0/randomizador-1.7.0.zip).
-- **Cambios de la 1.7.0.** Puedes elegir English o Español. Las ayudas de las opciones explican el alcance de cada cambio en ambos idiomas. Los textos añadidos dentro del juego están en inglés.
+- **Último ZIP publicado.** [Descargar el randomizador 1.7.1](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.1/randomizador-1.7.1.zip).
+- **Cambios de la 1.7.1.** El sorteo de encuentros fijos incluye ahora los regalos de N y del laboratorio de la Ruta 6. El actualizador lo aplica a entregas pendientes si el sorteo ya estaba activo.
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
@@ -57,15 +57,15 @@ Las opciones de generación, como el NPC, las grutas, el reparto de habilidades,
 
 | Regalo | Comportamiento |
 | --- | --- |
-| Zorua de N en Ciudad Fayenza | Conserva la especie y los datos de N. El diálogo y la escena usan su identidad. |
-| Deerling del laboratorio de la Ruta 6 | Conserva la especie y sus cuatro formas estacionales. |
+| Regalo de N en Ciudad Fayenza | Con el sorteo de encuentros fijos, Rood entrega un Pokémon de nivel 25 elegido por la semilla. Su Entrenador Original sigue siendo N. |
+| Regalo del laboratorio de la Ruta 6 | Con el sorteo de encuentros fijos, el laboratorio entrega un Pokémon de nivel 30 elegido por la semilla. Los cuatro Deerling estacionales siguen en exposición. |
 | Regalo de Pokéstar Studios | Con el sorteo de encuentros fijos activado, recibes un Pokémon sorteado al nivel 25. Si el equipo está lleno, va al PC. Con la opción desactivada, recibes el Pikachu Coqueta original. Los préstamos para las películas y los Pikachu con gorra del PWT mantienen sus reglas. |
 | Premios de los líderes de Teselia | Las ocho MT se sortean al activar los objetos del mapa. El juego muestra el objeto que realmente se entrega. |
 | Premios de los líderes de Johto | Las cinco MT también se sortean. Los otros tres premios y entregas de progreso como la Poción Secreta y la Regadera se conservan. |
 | Premio de Kate en la Ruta 34 | Entra en el sorteo general de regalos de personajes. El premio sigue siendo de una unidad y la comprobación de espacio usa el objeto sorteado. |
 | Regalos con instrucciones sobre un objeto concreto | Se conservan en los guiones revisados, como la Piedra Hoja de la Torre Bellsprout, las dos Lure Balls de la Ruta 32 y el premio por intercambiar la Escama Roja. |
 
-Si ya tienes la MT sorteada de un líder, se aplica la misma sustitución que en el resto del mapa y recibes un objeto común. Al actualizar, el sorteo afecta a las entregas pendientes. Los indicadores de entrega y el contenido del guardado se conservan.
+Si ya tienes la MT sorteada de un líder, se aplica la misma sustitución que en el resto del mapa y recibes un objeto común. Al actualizar, el sorteo afecta a las entregas pendientes. Los indicadores de entrega y el contenido del guardado se conservan. Si llevas el equipo lleno, haz hueco antes de reclamar el regalo de N o el del laboratorio.
 
 Los Pokémon prestados para las películas de **Pokéstar Studios** conservan sus habilidades y EV de guion. Los regalos compatibles del público se sortean al recibirlos, con los filtros de objetos del suelo y la cantidad original.
 

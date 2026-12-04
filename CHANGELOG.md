@@ -1,8 +1,13 @@
 # Historial de cambios
 
-Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.0).
+Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.1).
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
+
+## 1.7.1
+
+- **Regalos Pokémon.** Con el sorteo de encuentros fijos se incluyen el Pokémon de N (nivel 25) y el regalo del laboratorio de la Ruta 6 (nivel 30). Se conservan el Entrenador Original de N y la exposición de Deerling.
+- **Pokémon gifts.** The static encounter option includes N’s gift (level 25) and the Route 6 lab gift (level 30). The updater covers unclaimed gifts in runs that already use the option.
 
 ## 1.7.0
 
