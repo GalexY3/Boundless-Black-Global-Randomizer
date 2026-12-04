@@ -4,6 +4,10 @@ Cambios del randomizador para Boundless Black 2. La última versión pública se
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
 
+## Próxima versión
+
+- **Ficha de ataques en combate.** Al mantener SELECT en Lucha, la ficha usa los tonos oscuros del menú y destaca el nombre del ataque en dorado. El tipo y la categoría, la potencia y la precisión aparecen encima del texto del efecto. [Tarea #76](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/76).
+
 ## 1.7.10
 
 - **Cámara original de combate.** La tabla de accesos del PokéVial se guarda aparte. El actualizador restaura el eje de la cámara que sobrescribió la 1.7.7, conserva los accesos registrados y recupera las transiciones originales de los combates. [Tarea #73](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/73).
