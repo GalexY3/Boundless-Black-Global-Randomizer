@@ -1,0 +1,122 @@
+# Boundless Black Global Randomizer
+
+[English guide](README.md)
+
+Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El generador y el actualizador funcionan en el navegador con archivos locales.
+
+- **Último ZIP publicado.** [Descargar el randomizador 1.7.0](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.0/randomizador-1.7.0.zip).
+- **Cambios de la 1.7.0.** Puedes elegir English o Español. Las ayudas de las opciones explican el alcance de cada cambio en ambos idiomas. Los textos añadidos dentro del juego están en inglés.
+- **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
+- [Historial de cambios y versiones](CHANGELOG.md).
+
+## Empezar una partida
+
+1. Descomprime el ZIP y abre [Randomizador-Boundless.html](Randomizador-Boundless.html) en tu navegador.
+2. Selecciona tu copia limpia de **Boundless Black 2 v1.0.1**. El generador también reconoce una copia limpia de la 1.0. Las pruebas recientes se hicieron sobre la 1.0.1.
+3. Elige un perfil como punto de partida y ajusta las casillas de **Pokémon**, **Combate**, **Objetos y MT** y **Reglas**.
+4. Genera la ROM y abre el archivo `.nds` resultante en **melonDS**.
+
+Para compartir una partida, exporta los ajustes con la semilla. Usad el mismo archivo de ajustes, la misma versión del randomizador y la misma ROM de partida.
+
+## Actualizar sin perder tu partida
+
+1. Guarda desde el menú del juego, cierra melonDS y guarda una copia de tu ROM (`.nds`) y del guardado normal (`.sav`).
+2. Abre [actualizar.html](actualizar.html) de la versión que quieras usar. Selecciona la ROM randomizada que ya juegas y descarga la copia actualizada.
+3. Copia el `.sav` con el mismo nombre que la ROM actualizada. Por ejemplo, `MiPartida-actualizada.nds` y `MiPartida-actualizada.sav`. Colócalos juntos o usa la carpeta de guardados configurada en melonDS.
+4. Abre la ROM actualizada y elige **Continuar** desde el título. Comprueba el equipo y el PC antes de guardar. Usa el guardado normal del juego.
+
+Las opciones de generación, como el NPC, las grutas, el reparto de habilidades, los movimientos por ejemplar y los premios de combate, se conservan cuando ya están activadas en la ROM. Si ya activaste el NPC de cambio de forma, el actualizador amplía su catálogo en tu partida. Para activar una opción de generación desde cero, usa una copia limpia. La adaptación a Boundless Black 2 **v1.0.8** se sigue por separado. [Tarea #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14).
+
+## Pokémon
+
+- **Salvajes.** Puedes conservar las especies, fijar un sustituto por zona o para todo el mapa, sortear cada hueco por separado o activar el sorteo al iniciar el encuentro según tus medallas. El nivel, el uso de formas alternativas y los filtros de especies tienen sus propios ajustes.
+- **Iniciales, estáticos e intercambios.** Puedes sortear tres iniciales de familias con dos evoluciones por delante, los encuentros fijos y los Pokémon que recibes de personajes. La opción de etapa final desde nivel 50 se aplica a encuentros, rivales, regalos e intercambios. También puedes habilitar métodos de evolución en solitario.
+- **Grutas ocultas.** La semilla fija los Pokémon de los huecos y grupos de las 20 grutas. El sorteo admite toda la Pokédex que permitan tus filtros y usa los sprites de seguidores en las grutas. Foongus y Amoonguss conservan su disfraz de Poké Ball. Poltchageist usa el sprite de Sinistcha en el mapa porque no figura en la tabla de seguidores de la base 1.0.1. El combate sigue siendo contra Poltchageist. Entrar de nuevo o reintentar el mismo encuentro conserva la especie. Se mantienen los niveles, los objetos y las reapariciones del juego.
+- **Huevos de medalla.** La Criapokémon entrega un Huevo por medalla en los Centros Pokémon, uno por conversación. Los premios pendientes esperan hasta que haya espacio en el equipo. La eclosión rápida es una casilla independiente que permite eclosionar en un ciclo de pasos.
+- **Pokéstar Studios.** El ajuste de encuentros fijos sortea el regalo de nivel 25. Se conservan las condiciones originales y el envío al PC si el equipo está lleno.
+- **NPC de cambio de forma.** Activa la casilla en **Pokémon** y habla con el NPC de la planta baja del Centro Pokémon de Ciudad Engobe. Responde Sí para elegir un ejemplar y su forma. Puedes salir con No o B. El catálogo incluye 88 especies, con formas de Alola, Galar, Hisui y Paldea y variantes como las letras de Unown. Rotom conserva su desbloqueo en Ciudad Caolín y la selección de movimientos de electrodoméstico. Deoxys se desbloquea en Ciudad Esmalte. Las fusiones, las Megas y las formas que dependen de un objeto, movimiento o efecto de combate siguen usando sus reglas originales.
+
+## Combate
+
+- **Entrenadores.** Puedes conservar sus equipos, fijar un sustituto, sortear cada miembro o sortear al iniciar el combate según tus medallas. Hay ajustes para objetos equipados, ataques elegidos por el juego y equipos con formas alternativas. Los puestos con Mega admiten un sustituto compatible con su megapiedra y con las reglas del encuentro.
+- **Habilidades.** El sorteo general y los filtros de habilidades se pueden ajustar por separado. **Dos habilidades normales y una oculta por forma** completa las tres ranuras de cada forma con ficha propia y asigna repertorios propios, con las habilidades de guion reservadas. En una Mega, cada ranura de origen activa su pareja en la misma ranura de la ficha Mega. El informe de la semilla muestra las parejas.
+- **Movimientos por nivel.** Puedes conservarlos, reordenarlos, sustituirlos con preferencia por el tipo o sortearlos de cualquier tipo. **Sortear por ejemplar** usa la semilla y la identidad guardada del Pokémon para fijar su reparto. Los ataques iniciales, la subida de nivel y el Recordador consultan el mismo reparto. Al evolucionar se aplican los niveles de aprendizaje de la nueva forma y se conservan los movimientos ya aprendidos. El veto de movimientos fulminantes es independiente.
+- **Pokédex.** El panel opcional muestra las habilidades de las especies capturadas. Pulsa **Y** en **INFO** para recorrer sus fichas Mega. Con la opción de tres ranuras, cada ficha Mega muestra sus tres habilidades. **Abrir la Pokédex desde el menú del equipo** añade **POKEDEX**, que abre la ficha de la forma elegida y vuelve al mismo Pokémon con **B**. Si los movimientos de campo llenan el menú, la entrada está dentro de **POKEMON INFO**.
+- **Información durante el combate.** Mantén **Y** sobre un ataque para consultar su descripción, tipo, potencia y precisión. Mantén **R** para ver los tipos actuales junto a las barras de PS.
+
+## Objetos y MT
+
+- **Premios aleatorios por vencer a personajes míticos.** Activa la casilla al generar la ROM. La semilla fija un objeto adicional por reto, con los filtros de objetos de tus ajustes. Lo recibes tras la primera victoria. Si la mochila está llena, vuelve a hablar con el mismo entrenador para cobrarlo, también si estaba pendiente al actualizar.
+- **Retos con premio.** Valerie, Wattson, Korrina, Brycen, Leon, Clemont, Diantha, Crasher Wake, Misty, Lt. Surge, Nessa, Dawn, Red, AZ y Cynthia en sus encuentros especiales de campo.
+- **Sorteo fijo o al recoger.** Activa el sorteo de objetos del mapa para cambiar recogidas, regalos compatibles y MT de los gimnasios. La casilla **Sortear los objetos del mapa al recogerlos** calcula el premio de las recogidas ordinarias compatibles al interactuar. La misma semilla y ubicación dan el mismo resultado al recargar o con la bolsa llena. Se conservan las cantidades y se aplican los filtros elegidos.
+- **MT.** Puedes sortear las MT de las tiendas y su compatibilidad por especie o forma. **Sustituir las MT repetidas por objetos normales** entrega un objeto compatible si ya tienes la MT de una fuente admitida y conserva su cantidad. El sorteo de las MT de gimnasio también funciona por separado.
+- **Filtros y reutilizables.** Puedes excluir curativos, cartas, megapiedras, Repartir Exp. y objetos X por separado. Los objetos reutilizables, como Restos, Banda Focus y Globo Helio, cambian de ubicación en las recogidas compatibles sin generar copias adicionales. Las gemas, las bayas y los objetos consumidos al evolucionar siguen en el sorteo ordinario.
+- **Tiendas y Caramelos Raros.** Puedes fijar el precio de las Poké Balls en **1 ₽** y activar las tandas de Caramelos Raros. La bolsa y el límite de nivel acotan la cantidad. El juego aplica cada nivel con su aprendizaje y evolución. Pulsa **B** entre caramelos para conservar los que queden.
+
+### Regalos ligados al guion
+
+| Regalo | Comportamiento |
+| --- | --- |
+| Zorua de N en Ciudad Fayenza | Conserva la especie y los datos de N. El diálogo y la escena usan su identidad. |
+| Deerling del laboratorio de la Ruta 6 | Conserva la especie y sus cuatro formas estacionales. |
+| Regalo de Pokéstar Studios | Con el sorteo de encuentros fijos activado, recibes un Pokémon sorteado al nivel 25. Si el equipo está lleno, va al PC. Con la opción desactivada, recibes el Pikachu Coqueta original. Los préstamos para las películas y los Pikachu con gorra del PWT mantienen sus reglas. |
+| Premios de los líderes de Teselia | Las ocho MT se sortean al activar los objetos del mapa. El juego muestra el objeto que realmente se entrega. |
+| Premios de los líderes de Johto | Las cinco MT también se sortean. Los otros tres premios y entregas de progreso como la Poción Secreta y la Regadera se conservan. |
+| Premio de Kate en la Ruta 34 | Entra en el sorteo general de regalos de personajes. El premio sigue siendo de una unidad y la comprobación de espacio usa el objeto sorteado. |
+| Regalos con instrucciones sobre un objeto concreto | Se conservan en los guiones revisados, como la Piedra Hoja de la Torre Bellsprout, las dos Lure Balls de la Ruta 32 y el premio por intercambiar la Escama Roja. |
+
+Si ya tienes la MT sorteada de un líder, se aplica la misma sustitución que en el resto del mapa y recibes un objeto común. Al actualizar, el sorteo afecta a las entregas pendientes. Los indicadores de entrega y el contenido del guardado se conservan.
+
+Los Pokémon prestados para las películas de **Pokéstar Studios** conservan sus habilidades y EV de guion. Los regalos compatibles del público se sortean al recibirlos, con los filtros de objetos del suelo y la cantidad original.
+
+## Reglas y Nuzlocke
+
+- **Pokévial.** Está en Objetos clave. Empieza con una carga, gana otra por medalla hasta llegar a nueve y se rellena en los Centros Pokémon. Cada uso recupera PS, PP y estado de los integrantes del equipo que siguen en pie.
+- **EV.** La casilla correspondiente desactiva los puntos de esfuerzo para tu equipo y los rivales y retira fuentes de entrenamiento compatibles.
+- **Shiny.** **Personalizar la probabilidad shiny** admite denominadores pares entre 2 y 65.536. La interfaz muestra la probabilidad efectiva por tirada. Por ejemplo, elegir 100 da una probabilidad de aproximadamente 1 entre 100,05. Puedes conservar la probabilidad original de la ROM.
+- **Nuzlocke.** Puedes activarlo al acabar el tutorial de captura de Bel y añadir registros independientes para 129 encuentros estáticos y para las 20 grutas. El primer encuentro elegible de un estático consume su oportunidad al iniciar el combate, incluso si huyes o lo debilitas. Las variantes del mismo evento comparten una oportunidad. En Montaña Reversia, el exterior y la cueva comparten el registro de zona. [Auditoría de Montaña Reversia](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/8).
+- **Indicadores de captura.** En combate, la Poké Ball verde señala un encuentro elegible, la dorada un shiny que puedes capturar y la roja una especie que consta como capturada. La pantalla inferior y el radar del **Holomisor** muestran el estado de captura de la zona o de la gruta cuando se activa su registro propio. El radar también muestra las capturas extra de rescate que quedan tras un wipe.
+
+## Correcciones aplicadas a la base 1.0.1
+
+`main` integra correcciones de revisiones oficiales posteriores para el arranque en hardware, la experiencia en combate, la salida de la pantalla del equipo y la recuperación de guardados interrumpidos. También incorpora correcciones de shiny para Reshiram y Zekrom, las grutas ocultas y el cálculo de las tiradas en encuentros compatibles. Los detalles de cada cambio están en el [historial](CHANGELOG.md).
+
+## Parcheador de Windows
+
+El proyecto `windows/` empaqueta el generador y el actualizador en un ejecutable. Funciona con archivos locales y usa el runtime de Microsoft Edge WebView2.
+
+- **Generar una partida.** Selecciona tu copia de Boundless Black 2 v1.0.1, o pega la ruta completa, elige la semilla y exporta la ROM.
+- **Actualizar una partida.** Cierra melonDS y selecciona la ROM randomizada que ya juegas. El parcheador detecta un `.sav` con el mismo nombre junto a ella. También puedes buscarlo si usas otra carpeta o desactivar la copia. Al exportar, elige un nombre nuevo. El ejecutable crea el nuevo par `.nds` y `.sav` sin sobrescribir los originales.
+- **Instalar una versión nueva del parcheador.** Abre el nuevo ejecutable y vuelve a seleccionar la ROM que estás jugando. El actualizador integrado aplica las migraciones que incluye esa versión. En melonDS puedes abrir la ROM nueva y elegir **Continuar**.
+
+Para compilar el ejecutable de Windows x64, instala el SDK de .NET 8 y ejecuta desde la raíz:
+
+```powershell
+dotnet publish windows/BoundlessRandomizer.csproj -c Release -o dist/windows-x64
+```
+
+El resultado es `dist/windows-x64/BoundlessRandomizer.exe`.
+
+## Colaborar
+
+1. Clona el repositorio y abre `Boundless-Black-Global-Randomizer` como proyecto.
+
+   ```sh
+   git clone https://github.com/GalexY3/Boundless-Black-Global-Randomizer.git
+   ```
+
+2. Consulta el [tablón de tareas](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/1), asigna la issue y prepara el cambio desde una rama.
+3. Prueba con copias locales de la ROM y del guardado. Usa `local/` para los archivos de prueba. Git ignora esa carpeta.
+4. Abre el pull request hacia la rama indicada en la issue. Para cambios dirigidos a `main`, usa `Closes #N` si la integración completa la tarea.
+
+| Archivo | Para qué sirve |
+| --- | --- |
+| [Randomizador-Boundless.html](Randomizador-Boundless.html) | Generar una ROM con semilla y ajustes |
+| [actualizar.html](actualizar.html) | Aplicar cambios a una ROM ya randomizada |
+| [arranque.html](arranque.html), [reparar.html](reparar.html) y [diagnostico.html](diagnostico.html) | Herramientas de arranque, reparación y diagnóstico |
+| [nativo/](nativo/) | Fuentes ARM para las funciones integradas en los HTML |
+| [AGENTS.md](AGENTS.md) | Indicaciones de trabajo y pruebas en el repositorio |
+
+Las auditorías previas siguen disponibles para consultar [el sorteo de objetos](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/blob/32df8a8f0a8ff3501fe7bd64efbdf614392486d6/README.md#evaluaci%C3%B3n-del-sorteo-din%C3%A1mico-de-objetos), [el registro de Montaña Reversia](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/blob/32df8a8f0a8ff3501fe7bd64efbdf614392486d6/README.md#registro-de-captura-de-monta%C3%B1a-reversia) y [las demás formas Pokémon](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/6).
+
+Para editar el radar del Holomisor, ejecuta `python nativo/compilar-radar.py` con las herramientas de LLVM accesibles desde la terminal.

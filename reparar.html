@@ -1,8 +1,62 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reparar el arranque · Boundless Black 2</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Repair startup · Boundless Black 2</title>
 <style>
 :root{color-scheme:dark;font:17px/1.5 "Source Sans 3",system-ui,sans-serif;color:#eaf1ee;background:#101516}*{box-sizing:border-box}main{max-width:780px;margin:3rem auto;padding:0 1rem}h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.14;margin:0}h2{font-size:1.22rem}p{margin:.8rem 0}label{display:block;font-weight:650}small{display:block;color:#bac9c4}fieldset{border:1px solid #455651;border-radius:.7rem;background:#192020;margin:1rem 0;padding:1rem}input{display:block;margin:.6rem 0 0;max-width:100%;font-size:.94rem}button,a.action{display:inline-block;font:inherit;font-weight:650;color:#0c2116;background:#91dfb4;border:0;padding:.65rem 1rem;border-radius:.45rem;cursor:pointer;text-decoration:none;margin:.2rem .4rem .2rem 0}button:disabled{opacity:.45;cursor:default}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #f6c472;outline-offset:3px}#status{color:#ffc975}li{margin:.4rem 0}details{margin:1rem 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}[hidden]{display:none!important}
-</style><main><h1>Reparar el arranque de Boundless</h1><p>Si melonDS se queda en blanco antes del título, selecciona la ROM randomizada que falla. La herramienta comprueba la memoria de arranque y el límite de lectura del cartucho y crea una copia con la misma semilla, los mismos Pokémon y las mismas reglas.</p>
-<fieldset><label for="input">ROM que se queda en blanco (.nds)</label><input id="input" type="file" accept=".nds"></fieldset><p id="status" role="status"></p><a class="action" id="download" hidden>Descargar la ROM corregida</a><p id="how" hidden>Abre el archivo que termina en <strong>-corregida.nds</strong> con «Abrir ROM» en melonDS. Si tenías partida, coloca la copia en otra carpeta junto con tu .sav y dales el mismo nombre antes de la extensión. Elige «Continuar» desde el título. Cargar el .ml1 guardado en blanco te devuelve al bloqueo.</p></main><script>const BASE_HEADER='44dcfe0739f75460e6aeeb6c545a6517f793ccdf329cbd8b19d7bb9f4a210dc1', BASE_Y9='684ead77f8283794976897820a0b10a0734ca08076622fd4f0a2c9dca34718e6';
+</style><main><label style="display:block;margin:.5rem 0;text-align:right">Language <select id="uiLanguage"><option value="en">English</option><option value="es">Español</option></select></label><h1>Repair Boundless startup</h1><p>If melonDS goes blank before the title screen, choose the affected ROM. The tool checks boot memory and the cartridge read limit, then creates a copy with your existing seed and settings.</p>
+<fieldset><label for="input">ROM that goes blank (.nds)</label><input id="input" type="file" accept=".nds"></fieldset><p id="status" role="status"></p><a class="action" id="download" hidden>Download repaired ROM</a><p id="how" hidden>Open the file ending in <strong>-corregida.nds</strong> using Open ROM in melonDS. Place a copy of your .sav next to the repaired .nds with the same base filename, then choose Continue. A quick save made on the blank screen restores the freeze.</p></main><script>
+const UI_SPANISH={"Repair startup · Boundless Black 2":"Reparar el arranque · Boundless Black 2","Repair Boundless startup":"Reparar el arranque de Boundless","If melonDS goes blank before the title screen, choose the affected ROM. The tool checks boot memory and the cartridge read limit, then creates a copy with your existing seed and settings.":"Si melonDS se queda en blanco antes del título, selecciona la ROM randomizada que falla. La herramienta comprueba la memoria de arranque y el límite de lectura del cartucho y crea una copia con la misma semilla, los mismos Pokémon y las mismas reglas.","ROM that goes blank (.nds)":"ROM que se queda en blanco (.nds)","Download repaired ROM":"Descargar la ROM corregida","Open the file ending in":"Abre el archivo que termina en","using Open ROM in melonDS. Place a copy of your .sav next to the repaired .nds with the same base filename, then choose Continue. A quick save made on the blank screen restores the freeze.":"con «Abrir ROM» en melonDS. Si tenías partida, coloca la copia en otra carpeta junto con tu .sav y dales el mismo nombre antes de la extensión. Elige «Continuar» desde el título. Cargar el .ml1 guardado en blanco te devuelve al bloqueo.","Language":"Idioma"};
+let uiLanguage=typeof document!=="undefined" && new URLSearchParams(location.search).get("lang")==="es"?"es":"en";
+function ui(english,spanish){return uiLanguage==="es"?(spanish??UI_SPANISH[english]??english):english;}
+function setupLanguage(){
+  if(typeof document==="undefined")return;
+  const control=document.getElementById("uiLanguage"),labels=[],attributes=[];
+  const walker=document.createTreeWalker(document.documentElement,NodeFilter.SHOW_TEXT);
+  for(let n=walker.nextNode();n;n=walker.nextNode()){
+    if(n.parentElement.closest("script,style,#uiLanguage"))continue;
+    const source=n.data.trim();
+    if(Object.hasOwn(UI_SPANISH,source))labels.push([n,n.data,source]);
+  }
+  for(const node of document.querySelectorAll("[aria-label],[data-help],[placeholder],[title]")){
+    for(const attr of ["aria-label","data-help","placeholder","title"]){
+      const source=node.getAttribute(attr);
+      if(Object.hasOwn(UI_SPANISH,source))attributes.push([node,attr,source]);
+    }
+  }
+  const links=[...document.querySelectorAll('a[href^="./"][href$=".html"]')].map(link=>[link,link.href]);
+  function apply(){
+    document.documentElement.lang=uiLanguage;
+    control.value=uiLanguage;
+    labels.forEach(([node,original,source])=>{node.data=original.replace(source,ui(source));});
+    attributes.forEach(([node,attr,source])=>node.setAttribute(attr,ui(source)));
+    links.forEach(([link,source])=>{
+      const url=new URL(source);
+      if(uiLanguage==="es")url.searchParams.set("lang","es");
+      link.href=url.href;
+    });
+  }
+  control.addEventListener("change",()=>{
+    uiLanguage=control.value;
+    apply();
+    const url=new URL(location.href);
+    if(uiLanguage==="es")url.searchParams.set("lang","es");else url.searchParams.delete("lang");
+    try{history.replaceState(null,"",url);}catch{}
+    if(typeof refreshOptionHelp==="function")refreshOptionHelp();
+  });
+  apply();
+}
+setupLanguage();
+const OUTPUT_ENGLISH={"La semilla debe tener entre 1 y 100 caracteres.":"The seed must be 1–100 characters long.","Ajuste no válido: ":"Invalid setting: ","El archivo JSON excede el tamaño admitido.":"The JSON file is too large.","Se usa la probabilidad original de la ROM base.":"Uses the original base game’s shiny odds.","Ajustes guardados.":"Settings exported.","Archivo de ajustes desconocido.":"Unrecognized settings file.","Ajustes 1.0 importados. La versión 1.3 usa su propio sorteo y conserva las estadísticas base.":"Imported v1.0 settings. Results can differ between engine versions.","Ajustes 1.1 importados con los nuevos filtros y la probabilidad shiny de 1/1.024.":"Imported v1.1 settings with the new filters and 1-in-1,024 shiny odds.","Ajustes cargados.":"Settings imported.","Pendiente de seleccionar archivo.":"No file selected.","Verificando los bloques de la ROM…":"Verifying the ROM…","Selección sustituida.":"The selected file changed.","Generando la copia…":"Generating a copy…","Copia lista para descargar.":"The ROM is ready to download.","Reglas aplicadas.":"Rules applied.","Semilla «":"Seed: “","Iniciales de Bel: ":"Bianca’s starters: ","Poké Balls a 1 ₽ en tiendas con dinero. Reventa de Balls desactivada. ":"Poké Balls cost ₽1 in cash shops and cannot be resold. ","Equipos con formato especial conservados: ":"Teams with special formats kept: ","Equipos con formas protegidas: ":"Teams with protected forms: ","El Nuzlocke empieza al terminar el tutorial de captura de Bell en la Ruta 19. Los shiny son capturas adicionales y puedes huir de las familias ya capturadas.":"Nuzlocke rules start after Bianca’s Route 19 catching tutorial. Shinies are bonus catches; you can flee from families you have already caught.","Semilla del cuaderno: ":"Log seed: ","Liga superada · Sin tope de nivel.":"League cleared. No level cap.","Tope actual: nivel ":"Current level cap: ","Primera Poké Ball":"First Poké Ball","Segunda Poké Ball":"Second Poké Ball","Tercera Poké Ball":"Third Poké Ball","Vivo":"Active","Debilitado":"Retired","Perdido":"Lost","Marcar baja":"Mark as retired","Corregir entrada":"Correct entry","¿Registrar la baja de ":"Retire ","¿Retirar esta entrada del cuaderno para corregirla?":"Remove this entry so you can correct it?","Sin cuadernos válidos.":"No valid logs.","Identificador de cuaderno no válido.":"Invalid log ID.","Cuaderno no válido.":"Invalid log.","Entrada no válida.":"Invalid entry.","Marca shiny no válida.":"Invalid shiny flag.","El cuaderno contiene dos encuentros en la misma zona.":"The log has two encounters in the same area.","El almacenamiento local no está disponible. Exporta el cuaderno para conservarlo.":"Browser storage is unavailable. Export the log to keep it.","No se ha podido recuperar el guardado del navegador. Puedes importar una copia JSON.":"Could not recover browser storage. You can import a JSON backup.","Partida 1":"Run 1","Partida ":"Run ","Nombre del nuevo cuaderno (semilla ":"Name the new log (seed ","Escribe la zona y la especie.":"Enter the area and species.","Para pasar un duplicado, elige un encuentro normal con la regla de familias activa.":"To skip a duplicate, select a regular encounter with the family clause enabled.","Puedes seguir buscando. Ya tienes registrada esa familia y este encuentro no gasta la ruta.":"You can keep looking. This family is already registered and your regular catch is still available.","Encuentro omitido. Si ya capturaste esa familia en el juego, puedes seguir buscando.":"Encounter skipped. If you have caught this family in-game, you can keep looking.","Ya gastaste el encuentro normal de esta zona. Aún puedes registrar un shiny.":"The regular catch for this area is spent. You can still log a shiny.","Encuentro registrado.":"Encounter recorded.","Selecciona un cuaderno exportado por esta herramienta.":"Select a log exported by this tool.","Cuaderno importado como partida independiente.":"Log imported as a separate run.","Randomizador":"Randomizer","ROM de origen":"Base ROM","Ajustes":"Settings","Zona":"Area","Número interno de la tabla de encuentros":"Internal encounter table ID","Tipo":"Category","Detalle":"Details","Anterior":"Original","Nuevo":"Replacement","Nivel u orden":"Level or slot","huecos de encuentro":"encounter slots","equipos":"trainer teams","iniciales":"starters","encuentros fijos":"static encounters","intercambios":"trades","repertorios de ataques":"learnsets","fichas de habilidades":"ability entries","habilidades de transformación":"transformation abilities","fichas de MT":"TM compatibility entries","ofertas de MT":"TM shop slots","objetos de campo o regalos":"field items or gifts","recogidas al interactuar":"pickups rolled on interaction","ofertas de curativos retiradas":"healing shop slots removed","fichas con EV por derrota eliminados":"EV yields removed","objetos con ganancia de EV desactivada":"EV training items disabled","Entrenador":"Trainer","Ataque":"Move","Habilidad":"Ability","Normal":"Normal","Oculta":"Hidden","Entrenador por puesto":"Trainer slot","Estático":"Static encounter","Inicial":"Starter","Objeto":"Item","Regalo de un personaje":"NPC gift","Pokémon de regalo":"Gift Pokémon","Guion":"Script","MT de gimnasio":"Gym TM","Premio de líder":"Gym Leader reward","Tienda PB":"BP shop","Tienda":"Shop","MT en venta":"TM in stock","Objeto visible":"Visible item","Objeto oculto":"Hidden item","Objeto dinámico":"Dynamic pickup","Megapiedra":"Mega Stone","Objeto reutilizable":"Reusable item","MT de campo":"Field TM","MT de papeleras":"Bin TMs","Premio de evento":"Event reward","Recompensa final":"Final reward","Retos míticos":"Guest trainer battles","Primera victoria":"First victory","Premio adicional":"Extra reward","Capturas estáticas":"Static catches","Capturas de grutas":"Hidden Grotto catches","Gruta oculta":"Hidden Grotto","Movimientos por ejemplar":"Moves per Pokémon","Aprendizaje por nivel":"Level-up moves","Semilla y PID":"Seed and PID","Ver en la Pokédex":"POKEDEX","Menú del equipo":"Party menu","B vuelve al mismo Pokémon":"B returns to the same Pokémon","Habilidad efectiva":"Active Ability","Pulsa Y en INFO tras capturar la especie":"Press Y on INFO after catching the species","Guillotina, Perforador, Fisura, Frío Polar":"Guillotine, Horn Drill, Fissure, Sheer Cold","Movimientos fulminantes":"One-hit KO moves","Veto global":"Global replacement","Nivel del guion":"Scripted level","Preparando la copia…":"Preparing a copy…","Esta ROM ya tiene los ajustes seleccionados.":"This ROM already has the selected settings.","ROM preparada para continuar la partida.":"The updated ROM is ready. Continue from your regular save.","Verificando la ROM…":"Verifying ROM…","Comprimiendo los datos…":"Compressing data…","Comprobando la ROM…":"Checking ROM…","La copia corregida está lista.":"The repaired copy is ready.","Comparación terminada.":"Comparison complete.","No se pudo completar la comparación. ":"The comparison could not be completed. ","Esta ROM ya supera las dos comprobaciones de arranque. Si sigue fallando, la causa es otra.":"This ROM already passes both startup checks. If it still fails, the cause is elsewhere.","Se necesita una ROM .nds de Boundless de 512 MiB.":"Choose a 512 MiB Boundless .nds file.","La cabecera no coincide con una copia válida de Boundless 1.0 o 1.0.1.":"The header does not match Boundless 1.0 or 1.0.1."};
+function outputText(text){
+  if(uiLanguage==="es" || typeof text!=="string")return text;
+  return OUTPUT_ENGLISH[text]??text.replace(/^MT(?=\d)/,"TM").replace(/^Nv\. /,"Lv. ");
+}
+function uiError(error){
+  const message=error.message,localized=outputText(message);
+  if(uiLanguage==="es" || localized!==message || !/[áíóúñ¿¡]|^(No |La |El |Los |Las |Se |Falt|Formato)/.test(message))return localized;
+  console.warn(message);
+  return "This file does not match the data expected by this tool. Check the base version and keep a copy of the original file.";
+}
+
+const BASE_HEADER='44dcfe0739f75460e6aeeb6c545a6517f793ccdf329cbd8b19d7bb9f4a210dc1', BASE_Y9='684ead77f8283794976897820a0b10a0734ca08076622fd4f0a2c9dca34718e6';
 // TWL-enhanced cartridge headers give both boundaries in units of 512 KiB.
 // melonDS enforces the start of the TWL region on ordinary DS card reads.
 function bbHeaderCRC(head){
@@ -211,12 +265,12 @@ let url=null;
 input.onchange=async()=>{
   const file=input.files[0];if(url){URL.revokeObjectURL(url);url=null;}
   download.hidden=true;document.getElementById('how').hidden=true;if(!file)return;
-  input.disabled=true;statusLine.textContent='Comprobando la ROM…';
+  input.disabled=true;statusLine.textContent=outputText('Comprobando la ROM…');
   try{
     const fixed=await fixStartup(file);
-    if(!fixed){statusLine.textContent='Esta ROM ya supera las dos comprobaciones de arranque. Si sigue fallando, la causa es otra.';return;}
+    if(!fixed){statusLine.textContent=outputText('Esta ROM ya supera las dos comprobaciones de arranque. Si sigue fallando, la causa es otra.');return;}
     url=URL.createObjectURL(fixed);download.href=url;download.download=file.name.replace(/\.nds$/i,'')+'-corregida.nds';
-    download.hidden=false;document.getElementById('how').hidden=false;statusLine.textContent='La copia corregida está lista.';
-  }catch(e){statusLine.textContent=e.message;}finally{input.disabled=false;}
+    download.hidden=false;document.getElementById('how').hidden=false;statusLine.textContent=outputText('La copia corregida está lista.');
+  }catch(e){statusLine.textContent=uiError(e);}finally{input.disabled=false;}
 };
 </script></html>

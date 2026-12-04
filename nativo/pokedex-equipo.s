@@ -273,10 +273,10 @@ shown_form:            .word 0x0200d3c9
 state:                 .word 0, 0, 0
 overflow_items:        .word 0, 6, 16
 label_text:
-    /* Ver en la Pokédex */
-    .short 86, 101, 114, 32, 101, 110, 32, 108, 97, 32
-    .short 80, 111, 107, 233, 100, 101, 120, 0xffff
+    /* POKEDEX */
+    .short 80, 79, 75, 69, 68, 69, 88, 0xffff
+    .fill 10, 2, 0xffff
 overflow_text:
-    /* Datos del Pokémon */
-    .short 68, 97, 116, 111, 115, 32, 100, 101, 108, 32
-    .short 80, 111, 107, 233, 109, 111, 110, 0xffff
+    /* POKEMON INFO */
+    .short 80, 79, 75, 69, 77, 79, 78, 32, 73, 78, 70, 79, 0xffff
+    .fill 5, 2, 0xffff
