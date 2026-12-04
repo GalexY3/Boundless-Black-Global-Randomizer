@@ -1,4 +1,4 @@
-Boundless Black 2 Randomizer 1.7.6
+Boundless Black 2 Randomizer 1.7.7
 
 En la Pokédex, Y recorre las Megas y vuelve a las habilidades de la forma normal. En Lucha, mantén SELECT para leer el ataque y pulsa Y para megaevolucionar.
 
@@ -19,7 +19,7 @@ Consulta README.md en inglés o README.es.md en español. A continuación figura
 
 NOVEDADES 1.6.9
 
-- Pulsa Y en el mapa para usar el Pokévial cuando no tengas accesos registrados. Si Y ya tiene algún acceso, abre el Pokévial desde la mochila.
+- Marca la casilla del PokéVial en Mochila > Objetos clave para que aparezca entre los accesos de Y. Con Y o desde la mochila, confirma para gastar una carga. Si está vacío o no hay nadie que curar, el juego te avisa.
 - El NPC de cambio de forma muestra una pregunta. Elige Sí para abrir el selector o No o B para salir.
 
 NOVEDADES 1.6.8
