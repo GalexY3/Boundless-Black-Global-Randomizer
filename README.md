@@ -2,8 +2,8 @@
 
 Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El generador y el actualizador funcionan en el navegador con archivos locales.
 
-- **Último ZIP publicado.** [Descargar el randomizador 1.6.8](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.6.8/randomizador-1.6.8.zip).
-- **Cambios de la 1.6.8.** Los regalos de eventos y canjes del casino entran en el sorteo, INFO muestra los tres huecos de habilidades de las Megas y los entrenadores míticos entregan los premios pendientes.
+- **Último ZIP publicado.** [Descargar el randomizador 1.6.9](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.6.9/randomizador-1.6.9.zip).
+- **Cambios de la 1.6.9.** Y usa el Pokévial en el mapa cuando está libre. El NPC de cambio de forma pide confirmación antes de abrir el selector.
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
@@ -32,7 +32,7 @@ Las opciones de generación, como el NPC, las grutas, el reparto de habilidades,
 - **Grutas ocultas.** La semilla fija los Pokémon de los huecos y grupos de las 20 grutas. El sorteo admite toda la Pokédex que permitan tus filtros y usa los sprites de seguidores en las grutas. Foongus y Amoonguss conservan su disfraz de Poké Ball. Poltchageist usa el sprite de Sinistcha en el mapa porque no figura en la tabla de seguidores de la base 1.0.1. El combate sigue siendo contra Poltchageist. Entrar de nuevo o reintentar el mismo encuentro conserva la especie. Se mantienen los niveles, los objetos y las reapariciones del juego.
 - **Huevos de medalla.** La Criapokémon entrega un Huevo por medalla en los Centros Pokémon, uno por conversación. Los premios pendientes esperan hasta que haya espacio en el equipo. La eclosión rápida es una casilla independiente que permite eclosionar en un ciclo de pasos.
 - **Pokéstar Studios.** El ajuste de encuentros fijos sortea el regalo de nivel 25. Se conservan las condiciones originales y el envío al PC si el equipo está lleno.
-- **NPC de cambio de forma.** Activa la casilla en **Pokémon** y habla con el NPC de la planta baja del Centro Pokémon de Ciudad Engobe. Elige un ejemplar de tu equipo y la forma que quieras usar entre las disponibles. El catálogo incluye 88 especies, con formas de Alola, Galar, Hisui y Paldea y variantes como las letras de Unown. Rotom conserva su desbloqueo en Ciudad Caolín y la selección de movimientos de electrodoméstico. Deoxys se desbloquea en Ciudad Esmalte. Las fusiones, las Megas y las formas que dependen de un objeto, movimiento o efecto de combate siguen usando sus reglas originales.
+- **NPC de cambio de forma.** Activa la casilla en **Pokémon** y habla con el NPC de la planta baja del Centro Pokémon de Ciudad Engobe. Responde Sí para elegir un ejemplar y su forma. Puedes salir con No o B. El catálogo incluye 88 especies, con formas de Alola, Galar, Hisui y Paldea y variantes como las letras de Unown. Rotom conserva su desbloqueo en Ciudad Caolín y la selección de movimientos de electrodoméstico. Deoxys se desbloquea en Ciudad Esmalte. Las fusiones, las Megas y las formas que dependen de un objeto, movimiento o efecto de combate siguen usando sus reglas originales.
 
 ## Combate
 
