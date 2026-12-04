@@ -2,8 +2,8 @@
 
 Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El generador y el actualizador funcionan en el navegador con archivos locales.
 
-- **Último ZIP publicado.** [Descargar el randomizador 1.6.7](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.6.7/randomizador-1.6.7.zip).
-- **Cambios de la 1.6.7.** Las papeleras guardan los premios recogidos, Aura Wheel queda reservado a Morpeko, y Schooling vuelve a la forma individual según los PS y al salir del combate. Incluye las correcciones de los combates de grutas.
+- **Último ZIP publicado.** [Descargar el randomizador 1.6.8](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.6.8/randomizador-1.6.8.zip).
+- **Cambios de la 1.6.8.** Los regalos de eventos y canjes del casino entran en el sorteo, INFO muestra los tres huecos de habilidades de las Megas y los entrenadores míticos entregan los premios pendientes.
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
@@ -31,6 +31,7 @@ Las opciones de generación, como el NPC, las grutas, el reparto de habilidades,
 - **Iniciales, estáticos e intercambios.** Puedes sortear tres iniciales de familias con dos evoluciones por delante, los encuentros fijos y los Pokémon que recibes de personajes. La opción de etapa final desde nivel 50 se aplica a encuentros, rivales, regalos e intercambios. También puedes habilitar métodos de evolución en solitario.
 - **Grutas ocultas.** La semilla fija los Pokémon de los huecos y grupos de las 20 grutas. El sorteo admite toda la Pokédex que permitan tus filtros y usa los sprites de seguidores en las grutas. Foongus y Amoonguss conservan su disfraz de Poké Ball. Poltchageist usa el sprite de Sinistcha en el mapa porque no figura en la tabla de seguidores de la base 1.0.1. El combate sigue siendo contra Poltchageist. Entrar de nuevo o reintentar el mismo encuentro conserva la especie. Se mantienen los niveles, los objetos y las reapariciones del juego.
 - **Huevos de medalla.** La Criapokémon entrega un Huevo por medalla en los Centros Pokémon, uno por conversación. Los premios pendientes esperan hasta que haya espacio en el equipo. La eclosión rápida es una casilla independiente que permite eclosionar en un ciclo de pasos.
+- **Pokéstar Studios.** El ajuste de encuentros fijos sortea el regalo de nivel 25. Se conservan las condiciones originales y el envío al PC si el equipo está lleno.
 - **NPC de cambio de forma.** Activa la casilla en **Pokémon** y habla con el NPC de la planta baja del Centro Pokémon de Ciudad Engobe. Elige un ejemplar de tu equipo y la forma que quieras usar entre las disponibles. El catálogo incluye 88 especies, con formas de Alola, Galar, Hisui y Paldea y variantes como las letras de Unown. Rotom conserva su desbloqueo en Ciudad Caolín y la selección de movimientos de electrodoméstico. Deoxys se desbloquea en Ciudad Esmalte. Las fusiones, las Megas y las formas que dependen de un objeto, movimiento o efecto de combate siguen usando sus reglas originales.
 
 ## Combate
@@ -43,7 +44,7 @@ Las opciones de generación, como el NPC, las grutas, el reparto de habilidades,
 
 ## Objetos y MT
 
-- **Premios aleatorios por vencer a personajes míticos.** Activa la casilla al generar la ROM. La semilla fija un objeto adicional por reto, con los filtros de objetos de tus ajustes. Lo recibes tras la primera victoria. Si la mochila está llena, puedes recogerlo en la planta baja del Centro Pokémon de Ciudad Engobe.
+- **Premios aleatorios por vencer a personajes míticos.** Activa la casilla al generar la ROM. La semilla fija un objeto adicional por reto, con los filtros de objetos de tus ajustes. Lo recibes tras la primera victoria. Si la mochila está llena, vuelve a hablar con el mismo entrenador para cobrarlo, también si estaba pendiente al actualizar.
 - **Retos con premio.** Valerie, Wattson, Korrina, Brycen, Leon, Clemont, Diantha, Crasher Wake, Misty, Lt. Surge, Nessa, Dawn, Red, AZ y Cynthia en sus encuentros especiales de campo.
 - **Sorteo fijo o al recoger.** Activa el sorteo de objetos del mapa para cambiar recogidas, regalos compatibles y MT de los gimnasios. La casilla **Sortear los objetos del mapa al recogerlos** calcula el premio de las recogidas ordinarias compatibles al interactuar. La misma semilla y ubicación dan el mismo resultado al recargar o con la bolsa llena. Se conservan las cantidades y se aplican los filtros elegidos.
 - **MT.** Puedes sortear las MT de las tiendas y su compatibilidad por especie o forma. **Sustituir las MT repetidas por objetos normales** entrega un objeto compatible si ya tienes la MT de una fuente admitida y conserva su cantidad. El sorteo de las MT de gimnasio también funciona por separado.
