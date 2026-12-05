@@ -2,12 +2,13 @@ import argparse
 import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 
 SOURCE = Path(__file__).resolve().parent
-HTML_FILES = ("Randomizador-Boundless.html", "actualizar.html")
+MODULE = SOURCE.parent / "fuente" / "comun" / "17-combate.js"
 HOOKS = {
     "219acd6": "captureRadarRememberGame",
     "219d5a2": "captureRadarInit",
@@ -23,7 +24,7 @@ def run(llvm_bin, tool, *args):
 def replace_once(data, pattern, replacement):
     result, count = re.subn(pattern, replacement, data)
     if count != 1:
-        raise ValueError(f"Expected one HTML marker for {pattern.decode()}, found {count}")
+        raise ValueError(f"Expected one marker for {pattern.decode()} in {MODULE.name}, found {count}")
     return result
 
 
@@ -40,7 +41,7 @@ def embed(data, payload, symbols):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Build the ARM9 capture radar and embed it in both HTML tools.")
+    parser = argparse.ArgumentParser(description="Build the ARM9 capture radar and embed it in both HTML tools through fuente/.")
     parser.add_argument("--llvm-bin", type=Path, help="LLVM bin directory when LLVM is not on PATH")
     args = parser.parse_args()
     with TemporaryDirectory() as tmp:
@@ -55,10 +56,8 @@ def main():
 
     if symbols["captureRadarRememberGame"] != 0x021a0ac0 or len(payload) > 0x1060:
         raise ValueError("Radar payload exceeds its overlay allocation")
-    files = [SOURCE.parent / name for name in HTML_FILES]
-    outputs = [embed(p.read_bytes(), payload, symbols) for p in files]
-    for path, output in zip(files, outputs):
-        path.write_bytes(output)
+    MODULE.write_bytes(embed(MODULE.read_bytes(), payload, symbols))
+    subprocess.run([sys.executable, SOURCE.parent / "construir.py"], check=True)
 
 
 if __name__ == "__main__":

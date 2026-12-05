@@ -3,6 +3,7 @@ import os
 import re
 import struct
 import subprocess
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -74,16 +75,13 @@ def main():
     code = b'const CANDY_BATCH_CODE="' + payload.hex().encode() + b'";'
     functions = ",".join(f"{name}:{offsets[name]}" for name in EXPORTS)
     table = ('const CANDY_BATCH_FUNCTIONS={' + functions + '};').encode()
-    outputs = {}
-    for name in ("Randomizador-Boundless.html", "actualizar.html"):
-        path = directory.parent / name
-        data, matches = re.subn(rb'const CANDY_BATCH_CODE="[0-9a-f]*";', code, path.read_bytes())
-        data, entries = re.subn(rb'const CANDY_BATCH_FUNCTIONS=\{[^}]*\};', table, data)
-        if matches != 1 or entries != 1:
-            raise ValueError(f"Faltan los marcadores de código en {name}")
-        outputs[path] = data
-    for path, data in outputs.items():
-        path.write_bytes(data)
+    path = directory.parent / "fuente" / "comun" / "16-caramelos-y-megas.js"
+    data, matches = re.subn(rb'const CANDY_BATCH_CODE="[0-9a-f]*";', code, path.read_bytes())
+    data, entries = re.subn(rb'const CANDY_BATCH_FUNCTIONS=\{[^}]*\};', table, data)
+    if matches != 1 or entries != 1:
+        raise ValueError(f"Faltan los marcadores de código en {path.name}")
+    path.write_bytes(data)
+    subprocess.run([sys.executable, directory.parent / "construir.py"], check=True)
 
 
 if __name__ == "__main__":

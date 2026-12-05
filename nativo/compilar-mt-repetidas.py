@@ -2,6 +2,7 @@ import argparse
 import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -26,16 +27,13 @@ def main():
 
     if not payload or payload.count(bytes.fromhex("decafade")) != 1:
         raise ValueError("No se reconoce la referencia a la tabla de objetos")
-    outputs = {}
-    for name in ("Randomizador-Boundless.html", "actualizar.html"):
-        path = directory.parent / name
-        data, matches = re.subn(rb'const TM_DUPLICATE_CODE="[0-9a-f]*";',
-                               b'const TM_DUPLICATE_CODE="' + payload.hex().encode() + b'";', path.read_bytes())
-        if matches != 1:
-            raise ValueError(f"No se reconoce el marcador de código en {name}")
-        outputs[path] = data
-    for path, data in outputs.items():
-        path.write_bytes(data)
+    path = directory.parent / "fuente" / "comun" / "15-mt-de-campo.js"
+    data, matches = re.subn(rb'const TM_DUPLICATE_CODE="[0-9a-f]*";',
+                           b'const TM_DUPLICATE_CODE="' + payload.hex().encode() + b'";', path.read_bytes())
+    if matches != 1:
+        raise ValueError(f"No se reconoce el marcador de código en {path.name}")
+    path.write_bytes(data)
+    subprocess.run([sys.executable, directory.parent / "construir.py"], check=True)
 
 
 if __name__ == "__main__":
