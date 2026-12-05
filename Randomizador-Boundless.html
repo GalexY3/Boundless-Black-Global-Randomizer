@@ -6057,7 +6057,7 @@ function localizeBattlePanels(arm){
     for(let i=0;i<english.length;i++)arm[at+i]=english.charCodeAt(i);
     changed=true;
   }
-  if(![MOVE_PANEL_STYLE_V1,MOVE_PANEL_STYLE_MARK].includes(dword(arm,moves+0x4e0))){
+  if(![MOVE_PANEL_STYLE_V1,MOVE_PANEL_STYLE_V2,MOVE_PANEL_STYLE_MARK].includes(dword(arm,moves+0x4e0))){
     for(const [offset,original,english] of [
       [0x350,"Tipo ","Type "],[0x358,"Potencia ","Power "],[0x364,"ninguna","none"],
       [0x36c,"según efecto","by effect"],[0x388,"   Precisión ","   Accuracy "],
@@ -6081,7 +6081,7 @@ function localizeBattlePanels(arm){
   return changed;
 }
 
-const MOVE_PANEL_STYLE_V1=0x3156504d, MOVE_PANEL_STYLE_MARK=0x3256504d; // MPV1 / MPV2
+const MOVE_PANEL_STYLE_V1=0x3156504d, MOVE_PANEL_STYLE_V2=0x3256504d, MOVE_PANEL_STYLE_MARK=0x3356504d;
 // Assembled from nativo/panel-ataques.s. The gap retains the original print
 // helpers and the effect-power list. Neither patch grows the Battle region.
 const MOVE_PANEL_FRAME_CODE="10b504680321c9012000124a124b0cc008c008c00cc008c008c00139f7d10f4a002100f00af8102100f007f8232100f004f8572100f001f810bdc808800207230b409b00c0180019202302602030013bfbd17047ccccccccbcbbbcbbdddddddd00000000f0b581b0270004005f49795a502000f049f9060000d1b2e02000002100f046f9112800d9122074a1085c401800f021f82000022100f03af902285bd8000154a1401800f016f855e0";
@@ -6123,20 +6123,29 @@ async function upgradeMovePanelStyle(editor,arm){
   const moveAt=(TYPES157_SIZE+3)&~3;
   const start=battle.start+moveAt,pc=battle.address+moveAt;
   const revision=dword(arm,start+0x4e0);
-  insist(moveAt+0x4e4===battle.size-4 && [0,MOVE_PANEL_STYLE_V1,MOVE_PANEL_STYLE_MARK].includes(revision),
+  insist(moveAt+0x4e4===battle.size-4 && [0,MOVE_PANEL_STYLE_V1,MOVE_PANEL_STYLE_V2,MOVE_PANEL_STYLE_MARK].includes(revision),
     "No se reconoce el espacio del panel de ataques.");
   const paletteChanged=await applyMovePanelPalette(editor);
   if(revision===MOVE_PANEL_STYLE_MARK)return paletteChanged;
 
-  const frame=bbDexHex(MOVE_PANEL_FRAME_CODE);
-  if(revision===MOVE_PANEL_STYLE_V1)arm.set(frame.subarray(0,0x64),start+0x1f8);
-  else installMovePanelLayout(arm,start,pc,frame);
-  for(const offset of [0x1f0,0x1f4,0x324]){
-    const ink=word(arm,start+offset);
-    insist((ink&31)===10,"No se reconoce el fondo del texto del panel de ataques.");
-    putWord(arm,start+offset,(ink&~31)|11);
+  if(revision!==MOVE_PANEL_STYLE_V2){
+    const frame=bbDexHex(MOVE_PANEL_FRAME_CODE);
+    if(revision===MOVE_PANEL_STYLE_V1)arm.set(frame.subarray(0,0x64),start+0x1f8);
+    else installMovePanelLayout(arm,start,pc,frame);
+    for(const offset of [0x1f0,0x1f4,0x324]){
+      const ink=word(arm,start+offset);
+      insist((ink&31)===10,"No se reconoce el fondo del texto del panel de ataques.");
+      putWord(arm,start+offset,(ink&~31)|11);
+    }
   }
-  new DataView(arm.buffer,arm.byteOffset).setUint32(start+0x4e0,MOVE_PANEL_STYLE_MARK,true);
+  // The original name/description renderer reads the Fight heap at 0x2c4.
+  // The adjacent 0x2a8 field is a pointer, not a heap ID.
+  const heapField=dword(arm,start+0x320);
+  insist(heapField===0x2c4 && heapField===dword(arm,start+0x1ec),
+    "No se reconoce el campo de memoria del menú Lucha.");
+  const view=new DataView(arm.buffer,arm.byteOffset);
+  view.setUint32(start+0x3e4,heapField,true);
+  view.setUint32(start+0x4e0,MOVE_PANEL_STYLE_MARK,true);
   return true;
 }
 
@@ -6159,7 +6168,6 @@ function installMovePanelLayout(arm,start,pc,frame){
     cursor++; // NUL terminator
   }
   const view=new DataView(stats.buffer);
-  view.setUint32(0x3e4-0x350,dword(arm,start+0x31c),true); // Fight context heap field
   view.setUint32(0x3e8-0x350,pc+0x328,true); // Moves whose power is set by the effect
   for(const [offset,target] of MOVE_PANEL_STYLE_CALLS){
     const [code,origin]=offset<0x350?[frame,0x1f8]:[stats,0x350];
