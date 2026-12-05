@@ -1,5 +1,6 @@
 /* Overlay 12, 0x021571ea through 0x02157251 in Boundless Black 2.
  * Link .text at 0x021571ea and supply the absolute Thumb symbols below.
+ * direccion-enlace: 0x021571ea (la lee compilar-todo.py)
  * The HTML files each embed the resulting 104 bytes.
  */
 .syntax unified

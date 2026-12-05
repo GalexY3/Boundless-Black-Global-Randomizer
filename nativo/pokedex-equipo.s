@@ -89,7 +89,7 @@ add_entry:
 menu_done:
     pop {r3, r4, r5, r6, r7, pc}
 
-.balign 4
+.balignw 4, 0xbf00
 menu_action:
     ldr r3, [r0, #0x40]
     cmp r3, #27
@@ -144,7 +144,7 @@ open_overflow:
     str r0, [r5, #8]
     pop {r4, r5, r6, pc}
 
-.balign 4
+.balignw 4, 0xbf00
 party_result:
     ldr r3, [r1, #0x50]
     cmp r3, #0x7d
@@ -167,7 +167,7 @@ native_party_result:
     ldr r3, original_party_result
     bx r3
 
-.balign 4
+.balignw 4, 0xbf00
 dex_param:
     push {r4, lr}
     movs r4, r0
@@ -182,7 +182,7 @@ dex_param:
 dex_param_done:
     pop {r4, pc}
 
-.balign 4
+.balignw 4, 0xbf00
 dex_result:
     push {r4, lr}
     movs r4, r0
@@ -199,7 +199,7 @@ dex_result:
 dex_result_done:
     pop {r4, pc}
 
-.balign 4
+.balignw 4, 0xbf00
 detail_queue:
     push {r4, r5, r6, lr}
     adr r4, state
@@ -215,7 +215,7 @@ queue_ready:
     blx r5
     pop {r4, r5, r6, pc}
 
-.balign 4
+.balignw 4, 0xbf00
 detail_leave:
     adr r3, state
     ldr r3, [r3, #4]
@@ -228,7 +228,7 @@ native_last_species:
     ldr r3, last_species
     bx r3
 
-.balign 4
+.balignw 4, 0xbf00
 detail_form:
     push {r4, r5, r6, r7, lr}
     sub sp, #12
@@ -252,7 +252,7 @@ form_done:
     add sp, #12
     pop {r4, r5, r6, r7, pc}
 
-.balign 4
+.balignw 4, 0xbf00
 work_param:             .word 0x28c
 menu_pointer:           .word 0x158
 original_items:        .word 0x02211931

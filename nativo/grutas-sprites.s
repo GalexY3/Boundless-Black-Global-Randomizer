@@ -17,7 +17,7 @@ grotto_mimic:
     lsrs r0, r0, #31
 mimic_done:
     pop {r4, pc}
-.balign 4
+.balignw 4, 0xbf00
 native_mimic:   .word 0x021c918d
 
 sprite_rank:
@@ -50,5 +50,5 @@ found:
     ldr r1, first_model
     adds r0, r0, r1
     pop {r4, pc}
-.balign 4
+.balignw 4, 0xbf00
 first_model:    .word 0x228e

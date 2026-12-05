@@ -37,12 +37,12 @@ tagged_level:
  * commonVersion word, after the BattleSetup has been initialized.
  * The standard hook is at the constructor’s final call, where r2 is the
  * setup pointer. At the constructor entry itself r2 is the level. */
-.align 2
+.balignw 4, 0xbf00
 stamp_standard:
     push {r0, r1, r3}
     ldr r1, standard_event
     b stamp
-.align 2
+.balignw 4, 0xbf00
 stamp_alternate:
     push {r0, r1, r3}
     ldr r1, alternate_event
@@ -62,7 +62,7 @@ forward:
     bx r12
 
 /* The Nuzlocke battle initialization keeps BattleSetup in r4. */
-.align 2
+.balignw 4, 0xbf00
 capture_key:
     ldr r2, bit_tag
     movs r3, #174
@@ -79,7 +79,7 @@ normal_place:
 
 /* Independent events use their bit even during rescue. The original handler
  * still deals with rescue opportunities in untagged battles. */
-.align 2
+.balignw 4, 0xbf00
 capture_rescue:
     lsrs r3, r6, #6
     cmp r3, #13
@@ -93,7 +93,7 @@ independent:
     lsrs r1, r6, #3
     bx lr
 
-.align 2
+.balignw 4, 0xbf00
 original_read:    .word 0x02154911
 standard_event:   .word 0x021686b9
 alternate_event:  .word 0x021686b9
