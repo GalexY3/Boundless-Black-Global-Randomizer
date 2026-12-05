@@ -4114,7 +4114,7 @@ function dexEffectPages(texts,stats){
   }
   for(const id of BASE_IDS)fill(id<=649?id:id+23,id);
   BB_DEX_FORM_ROWS.forEach((row,i)=>fill(i<82?651+i:1109+i-82,row));
-  return [dexAbilitySummary(texts,stats),...lines.map(bbMessageBank)];
+  return [dexAbilitySummary(texts,stats),...lines.map(page=>bbMessageBank(page))];
 }
 const VIAL_TAG=0x314c4956, VIAL_SIZE=(VIAL_CODE.length/2+4+31)&~31;
 const VIAL_Y_MARK=0x31594c56; // VLY1
@@ -4159,6 +4159,35 @@ function localizeGeneratedBank(row,first=0){
   }
   return true;
 }
+function repairDexMessageKeys(text){
+  let changed=false;
+  for(const [bankId,legacyOffset] of [[498,1],[499,2],[501,1],[502,2]]){
+    const bank=text[bankId];
+    if(!bank)continue;
+    const count=word(bank,2),section=dword(bank,12),table=section+4;
+    const fail="No se reconoce el banco de descripciones de la Pokédex ("+bankId+").";
+    insist(word(bank,0)===1 && count===1271 && table+8*count<=bank.length,fail);
+    for(let id=0;id<count;id++){
+      const entry=table+8*id,start=section+dword(bank,entry),length=word(bank,entry+4);
+      const end=start+2*(length-1),rotation=3*(length-1)%16;
+      insist(length>0 && start>=table+8*count && end+2<=bank.length,fail);
+      const lastKey=first=>((first<<rotation)|(first>>>(16-rotation)))&0xffff;
+      let correct=lastKey(((id+3)*0x2983)&0xffff),old=word(bank,end)^0xffff;
+      if(old===correct)continue;
+      // Earlier builds passed Array.map's index as the encoder's first ID.
+      // Preserve the message offsets, control codes and Mega bank tags.
+      insist(old===lastKey(((id+legacyOffset+3)*0x2983)&0xffff),fail);
+      for(let pos=end;pos>=start;pos-=2){
+        putWord(bank,pos,word(bank,pos)^old^correct);
+        old=((old>>>3)|(old<<13))&0xffff;
+        correct=((correct>>>3)|(correct<<13))&0xffff;
+      }
+      changed=true;
+    }
+  }
+  return changed;
+}
+
 async function localizeGame(editor){
   const [arm,story,text]=await Promise.all([editor.code("arm9"),editor.read("story"),editor.read("text")]);
   let changed=localizeBattlePanels(arm);
@@ -4184,6 +4213,7 @@ async function localizeGame(editor){
     const next=englishGameLine(entry.value).replaceAll("\n","\ufffe");
     if(next!==entry.value){entry.write(next);changed=true;}
   }
+  changed=repairDexMessageKeys(text)||changed;
   for(const bank of text.slice(496,503))changed=localizeGeneratedBank(bank)||changed;
   return await upgradeMovePanelStyle(editor,arm)||changed;
 }
@@ -5062,7 +5092,7 @@ function megaDexCards(stats,transforms,entries,paired=false){
   }
   for(const species of BASE_IDS)fill(species,species<=649?species:species+23);
   BB_DEX_FORM_ROWS.forEach((row,i)=>fill(speciesByRecord.get(row),i<82?651+i:1109+i-82));
-  return {banks:tagMegaDexBanks(pages.map(bbMessageBank)),counts};
+  return {banks:tagMegaDexBanks(pages.map(page=>bbMessageBank(page))),counts};
 }
 function megaDexRoutine(address,originalInput){
   const code=bbDexHex(MEGA_DEX_CODE),literals=new DataView(code.buffer);
