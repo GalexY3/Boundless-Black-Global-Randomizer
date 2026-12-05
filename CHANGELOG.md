@@ -6,6 +6,7 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## Próxima versión
 
+- **Código compartido.** El generador y el actualizador se construyen a partir del mismo código fuente (`fuente/` y `construir.py`). El actualizador usa el mismo diccionario de mensajes en inglés que el generador.
 - **Descripciones de la Pokédex.** Se corrige el cifrado de las descripciones de habilidades y de las fichas Mega que mostraban signos de interrogación. El actualizador repara los textos de las ROM existentes. [Tarea #80](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/80).
 - **Ficha de ataques en combate.** Al mantener SELECT en Lucha, la ficha usa los tonos oscuros del menú y destaca el nombre del ataque en dorado. El tipo y la categoría, la potencia y la precisión aparecen encima del texto del efecto. [Tarea #76](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/76).
 - **Bloqueo del visor de ataques.** El panel usa la memoria asignada al menú de combate al preparar el texto de las estadísticas. El actualizador repara las ROM que ya tienen el panel. [Tarea #78](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/78).

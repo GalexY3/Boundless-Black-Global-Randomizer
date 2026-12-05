@@ -122,6 +122,7 @@ El resultado es `dist/windows-x64/BoundlessRandomizer.exe`.
 | [Randomizador-Boundless.html](Randomizador-Boundless.html) | Generar una ROM con semilla y ajustes |
 | [actualizar.html](actualizar.html) | Aplicar cambios a una ROM ya randomizada |
 | [arranque.html](arranque.html), [reparar.html](reparar.html) y [diagnostico.html](diagnostico.html) | Herramientas de arranque, reparación y diagnóstico |
+| [fuente/](fuente/) y [construir.py](construir.py) | Código fuente de los dos HTML anteriores. Edita `fuente/` y ejecuta `python construir.py` |
 | [nativo/](nativo/) | Fuentes ARM para las funciones integradas en los HTML |
 | [AGENTS.md](AGENTS.md) | Indicaciones de trabajo y pruebas en el repositorio |
 
