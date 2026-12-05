@@ -1,0 +1,4 @@
+# construir.py compara bytes: mantén LF en las fuentes y en los HTML generados.
+fuente/** text eol=lf
+Randomizador-Boundless.html text eol=lf
+actualizar.html text eol=lf
