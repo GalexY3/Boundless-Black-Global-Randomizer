@@ -48,7 +48,7 @@ paired_form_ability:
     ldrh r1, [r5, #6]
     pop {r6, pc}
 
-.balign 4
+.balignw 4, 0xbf00
 .Lrules_delta: .word 0xc0dec17f  /* Installer sets distance from pairs back to rules. */
 .Lrule_size:   .word 135 * 18
 .Lpairs:

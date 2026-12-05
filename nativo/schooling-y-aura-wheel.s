@@ -38,7 +38,7 @@ schooling_done:
 
 /* BattleMon_WriteToSrc can commit the current combat form to the player's
  * party. The form passed to the save routine must be Solo for Wishiwashi. */
-.balign 4
+.balignw 4, 0xbf00
 schooling_write_back:
     cmp r2, #1
     bne write_form
@@ -58,7 +58,7 @@ write_form:
 
 /* Dynamic teams can keep the original moves of the slot while changing its
  * species. Filter those moves after the final species has been picked. */
-.balign 4
+.balignw 4, 0xbf00
 aura_trainer:
     push {r4, r7, lr}
     ldrb r0, [r4]
@@ -105,13 +105,13 @@ trainer_next:
 
 /* Redirect the legacy per-Pokémon learnset to its expanded list of protected
  * moves, replaying the instruction that reads the present move. */
-.balign 4
+.balignw 4, 0xbf00
 aura_individual:
     ldrh r0, [r5]
     ldr r1, protected_list
     bx lr
 
-.balign 4
+.balignw 4, 0xbf00
 event_var:          .word 0x021bcf71
 get_battle_mon:     .word 0x021ab835
 schooling_continue: .word 0x01ffcf97
