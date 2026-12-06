@@ -2967,7 +2967,7 @@ async function addCenterExtras(editor,basePool,o,r){
     ["scripts","story","entities","zones"].map(name=>editor.read(name)));
   const tables={scripts,story,entities,zones};
   // Keep the egg bank and the last event entry in the layout used by older ROMs.
-  if(o.fossilNpc)addFossilNpc(tables,r);
+  if(o.fossilNpc && addFossilNpc(tables,r))await installFossilNpcSprite(editor);
   if(o.formNpc)addFormNpc(tables,await editor.read("stats"),r);
   const rewardBank=o.mythicRewards?await addMythicRewards(editor,tables,
     story.length+Number(!!o.badgeEggs)+Number(!!o.formNpc),o,r):null;
@@ -3001,7 +3001,68 @@ function addCenterNpc(a,script,model,tiles){
 // Nimbasa Center is the Mystery Gift courier: when that actor is hidden the
 // walk is skipped and only the pause remains.
 const FOSSIL_NPC_ZONE=65,FOSSIL_NPC_MUSEUM=17,FOSSIL_NPC_SCRIPT=10280;
-const FOSSIL_NPC_MODEL=73; // Male scientist, the overworld model of the Scientist trainers.
+// The reviver wears a brown coat. Model 190 is a 32x32 actor that no map
+// places; it takes the male scientist's settings (model 73) and its texture
+// slot, which has the same size, receives the scientist with a recoloured coat.
+// The other scientists keep texture 79.
+const FOSSIL_NPC_MODEL=190,FOSSIL_NPC_SOURCE=73,FOSSIL_NPC_TEXTURE_SIZE=3948,FOSSIL_NPC_PALETTE=3916;
+// The glasses share the coat's white (slot 13). Slot 1 is merged into the
+// almost identical slot 8 (0x3dab), so it can keep the glasses white.
+// Palette slot, original colour, new colour (BGR555).
+const FOSSIL_NPC_COAT=[[1,0x3dac,0x7fff],[13,0x7fff,0x3699],[3,0x735a,0x29f5],[14,0x6af5,0x1d71],[2,0x5e53,0x150d]];
+const FOSSIL_NPC_PIXELS=332,FOSSIL_NPC_GLASSES_ROWS=17;
+function brownScientist(scientist){
+  const out=Uint8Array.from(scientist);
+  for(let frame=0;frame<7;frame++)for(let j=0;j<512;j++){
+    const at=FOSSIL_NPC_PIXELS+512*frame+j;let value=0;
+    for(const nibble of [0,1]){
+      let index=(out[at]>>(4*nibble))&15;
+      if(index===1)index=8;
+      else if(index===13 && (2*j+nibble)>>5<FOSSIL_NPC_GLASSES_ROWS)index=1;
+      value|=index<<(4*nibble);
+    }
+    out[at]=value;
+  }
+  for(const [slot,,colour] of FOSSIL_NPC_COAT)putWord(out,FOSSIL_NPC_PALETTE+2*slot,colour);
+  return out;
+}
+function fossilNpcActors(entities){
+  return entities.some(a=>a.length>=8 && range(a[5]).some(i=>{
+    const p=8+20*a[4]+36*i;return p+4<=a.length && word(a,p+2)===FOSSIL_NPC_MODEL;
+  }));
+}
+async function installFossilNpcSprite(editor){
+  const [models]=await editor.read("actorModels"),size=28,count=dword(models,0);
+  const record=code=>range(count).map(i=>4+i*size).find(p=>word(models,p)===code);
+  const source=record(FOSSIL_NPC_SOURCE),target=record(FOSSIL_NPC_MODEL);
+  insist(source!==undefined && target!==undefined,"No se encuentran los modelos de campo del científico.");
+  const fatPos=0x3648d0+(48-127)*8,at=dword(await editor.bytes(fatPos,fatPos+8),0);
+  // Same span as the grotto follower check, so both edits can share it.
+  const head=await editor.bytes(at,at+32),btaf=dword(head,20),files=word(head,24);
+  insist(dword(head,0)===0x4352414e && dword(head,16)===0x46415442,"No se reconoce el archivo de gráficos de campo.");
+  const names=await editor.bytes(at+16+btaf,at+24+btaf),image=at+16+btaf+dword(names,4)+8;
+  const texture=async id=>{
+    insist(id<files,"Textura de campo fuera de rango.");
+    const span=await editor.bytes(at+28+8*id,at+36+8*id);
+    return editor.bytes(image+dword(span,0),image+dword(span,4));
+  };
+  const sourceTexture=word(models,source+16),targetTexture=word(models,target+16);
+  const scientist=await texture(sourceTexture),brown=await texture(targetTexture);
+  const expected=Uint8Array.from(models.subarray(source,source+size));
+  putWord(expected,0,FOSSIL_NPC_MODEL);putWord(expected,16,targetTexture);
+  const recoloured=brownScientist(scientist);
+  const same=(a,b)=>a.length===b.length && a.every((v,i)=>v===b[i]);
+  if(same(models.subarray(target,target+size),expected) && same(brown,recoloured))return false;
+  insist(scientist.length===FOSSIL_NPC_TEXTURE_SIZE && brown.length===FOSSIL_NPC_TEXTURE_SIZE &&
+    dword(scientist,0)===0x30585442 && dword(brown,0)===0x30585442 &&
+    FOSSIL_NPC_COAT.every(([slot,colour])=>word(scientist,FOSSIL_NPC_PALETTE+2*slot)===colour) &&
+    word(scientist,FOSSIL_NPC_PALETTE+16)===0x3dab && dword(scientist,16)===20 &&
+    word(models,target+2)===word(models,source+2) && word(models,target+8)===word(models,source+8),
+    "No se reconoce el modelo libre para el científico de fósiles.");
+  models.set(expected,target);
+  brown.set(recoloured);
+  return true;
+}
 const FOSSIL_NPC_TILES=[[9,15],[4,15],[3,16],[2,15]];
 function centerActorScripts(actors){
   const start=8+20*actors[4];
@@ -3015,7 +3076,16 @@ function addFossilNpc({zones,entities},r){
     insist(other===pos || word(zones,other+22)!==ev,"Ciudad Mayólica comparte personajes con otro mapa.");
   }
   insist(centerActorScripts(entities[museum]).includes(FOSSIL_NPC_SCRIPT),"No se reconoce el científico de fósiles del Museo de Ciudad Esmalte.");
-  if(centerActorScripts(entities[ev]).includes(FOSSIL_NPC_SCRIPT))return false;
+  const actors=entities[ev],start=8+20*actors[4];
+  const existing=range(actors[5]).map(i=>start+36*i).find(p=>word(actors,p+10)===FOSSIL_NPC_SCRIPT);
+  if(existing!==undefined){
+    // The first release of this option used the white scientist (model 73).
+    if(word(actors,existing+2)===FOSSIL_NPC_MODEL)return false;
+    insist(word(actors,existing+2)===FOSSIL_NPC_SOURCE && !fossilNpcActors(entities),"No se reconoce el científico de fósiles de Ciudad Mayólica.");
+    putWord(actors,existing+2,FOSSIL_NPC_MODEL);
+    return true;
+  }
+  insist(!fossilNpcActors(entities),"El modelo libre del científico de fósiles ya está en uso.");
   entities[ev]=addCenterNpc(entities[ev],FOSSIL_NPC_SCRIPT,FOSSIL_NPC_MODEL,FOSSIL_NPC_TILES);
   r?.lines.push(["Revivir fósiles","","Centro Pokémon de Ciudad Mayólica","","Científico","Mismo servicio que el Museo de Ciudad Esmalte"]);
   return true;
@@ -6392,8 +6462,10 @@ async function upgradeFormNpc(file){
 
 async function fossilNpcEdition(file){
   const ed=romEditor(file),[[zones],entities]=await Promise.all([ed.read("zones"),ed.read("entities")]);
-  if(!addFossilNpc({zones,entities},null))return null;
-  await ed.relocate("entities",0x1d200000,entities,0x80000);
+  // ROMs from the first release of this option have the scientist in white.
+  const added=addFossilNpc({zones,entities},null),recoloured=await installFossilNpcSprite(ed);
+  if(!added && !recoloured)return null;
+  if(added)await ed.relocate("entities",0x1d200000,entities,0x80000);
   return ed.result();
 }
 async function englishGameEdition(file){
