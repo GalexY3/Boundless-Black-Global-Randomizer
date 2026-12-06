@@ -6,7 +6,7 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## Próxima versión
 
-- **Revivir fósiles en Ciudad Mayólica.** Nueva opción en el generador y en el actualizador: un científico del Centro Pokémon de Ciudad Mayólica revive fósiles con el mismo servicio del Museo de Ciudad Esmalte. Comparte su progreso y las especies que haya sorteado el randomizador. Si guardaste dentro de ese Centro, sal y vuelve a entrar para verlo.
+- **Revivir fósiles en Ciudad Mayólica.** Nueva opción en el generador y en el actualizador: un científico del Centro Pokémon de Ciudad Mayólica revive fósiles con el mismo servicio del Museo de Ciudad Esmalte. Comparte su progreso y las especies que haya sorteado el randomizador. El actualizador la trae activada por defecto para añadirlo a partidas en curso. Si guardaste dentro de ese Centro, sal y vuelve a entrar para verlo.
 - **Descripciones de la Pokédex.** Se corrige el cifrado de las descripciones de habilidades y de las fichas Mega que mostraban signos de interrogación. El actualizador repara los textos de las ROM existentes. [Tarea #80](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/80).
 - **Ficha de ataques en combate.** Al mantener SELECT en Lucha, la ficha usa los tonos oscuros del menú y destaca el nombre del ataque en dorado. El tipo y la categoría, la potencia y la precisión aparecen encima del texto del efecto. [Tarea #76](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/76).
 - **Bloqueo del visor de ataques.** El panel usa la memoria asignada al menú de combate al preparar el texto de las estadísticas. El actualizador repara las ROM que ya tienen el panel. [Tarea #78](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/78).
