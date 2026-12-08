@@ -18,6 +18,12 @@ Enable **Randomize starters** and **Reroll starters in-game**. Open Bianca’s c
 
 For an existing ROM with fixed starters, use the updater’s **Roll starters in-game** checkbox. It uses the standard pool of non-Legendary and non-Mythical three-stage lines for that conversion. A starter you already received stays in your save.
 
+### Changing the moves taught by TMs
+
+In the development version on `main`, open **Items & TMs** and select **Randomize the move taught by each TM**. This option is off in every preset. When enabled, the existing 119 TMs can teach moves from Boundless, including Generation IX moves. For example, TM35 can teach Ivy Cudgel. HMs keep their moves. The one-hit KO ban still applies if enabled.
+
+The updater has its own unchecked box with the same name. Select it to randomize an existing ROM with its original TM assignments. Updating again preserves assignments that are already randomized.
+
 ## What each option changes
 
 | Setting | What happens |
@@ -35,7 +41,7 @@ For an existing ROM with fixed starters, use the updater’s **Roll starters in-
 | Abilities and Mega pairs | Randomize abilities and apply removal lists independently. The three-slot option assigns two standard Abilities and one Hidden Ability per supported form. Mega Evolution links matching slots across forms, with separate ability pools. |
 | Level-up moves | Keep, reorder within level bands, roll per species, favor matching types, or roll per individual Pokémon. The individual mode uses a seeded list across initial moves, level-ups, Move Reminder and Day Care. Aura Wheel stays exclusive to Morpeko. |
 | Field items and gifts | Includes supported ground items, NPC gifts, Gym TMs and bins. The optional roll-on-pickup mode covers eligible visible and hidden pickups. A location's reward is stable on reload and when retrying with a full Bag. Each bin pays out once. |
-| TMs and Game Corner | TM compatibility keeps the number of compatible TMs per species or form. Shops and exchanges can stock different TMs. Duplicate rewards can become a regular item if you already own the TM and that option is enabled. |
+| TMs and Game Corner | The move each TM teaches, TM compatibility, and which TMs are available as rewards or in shops are separate settings. TM compatibility keeps the number of compatible TMs per species or form. Shops and exchanges can stock different TMs. Duplicate rewards can become a regular item if you already own the TM and that option is enabled. |
 | Optional trainer rewards | Each of 15 supported guest trainer battles can give an extra seeded reward on the first win. If the Bag is full, talk to the same trainer again. |
 | Item filters | Exclude healing items, Mail, Mega Stones, Exp. Share and X items separately from supported pools. Reusable equipment can change pickup locations. The ₽1 Poké Ball setting applies to cash shops and disables resale for those balls. |
 | Shiny odds | Enter an even denominator from 2 to 65,536. The UI shows the actual per-roll odds, which may round slightly. Some encounter types receive extra rolls. |
