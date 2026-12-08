@@ -5905,6 +5905,8 @@ function npcAwardMatches157(row,at,qty,global,itemOpcode=null){
 function npcGiftOffset157(row,bank,originalAt,qty,global){
   // The Virbank storyline fix in v1.0.1 moves the three-Pecha-Berry gift by 48 bytes.
   const offsets=bank===892&&originalAt===1069?[1069,1073,1021,1025]:[originalAt,originalAt+4];
+  // The earlier Aspertia scene patch adds eight bytes before Bianca's gift.
+  if(bank===870 && originalAt===518)offsets.push(originalAt+8);
   return offsets.find(p=>npcAwardMatches157(row,p,qty,global));
 }
 const EVENT_TM_GIFTS=[ // Script, item operand, original TM, common award.
