@@ -1589,11 +1589,11 @@ async function editExtraPokemonGifts(editor,scripts,picker,report){
   }
   for(const [bank,register,assignments,domain] of [
     [1487,32806,[[408,179],[462,194],[516,218]],"Primo’s Egg"],
-    [1253,32803,[[1500,408],[1531,410],[1562,138],[1593,140],[1624,142],[1655,347],[1686,345],[1717,564],[1748,566]],"Fossil restoration"]
+    [FOSSIL_BANK,FOSSIL_WORK,FOSSIL_ASSIGNMENTS,"Fossil restoration"]
   ]){
     const row=scripts[bank];
     for(const [at,original] of assignments){
-      if(bank===FOSSIL_BANK && word(row,at)===4)continue; // Dynamic Fossils draw in-game.
+      if(bank===FOSSIL_BANK && hasFossilRewardTable(row,at))continue;
       insist(word(row,at)===40 && word(row,at+2)===register,"No se reconoce el guion de "+domain+".");
       if(word(row,at+4)!==original)continue;
       const next=picker(domain+"/"+original,original)(original);
@@ -2370,6 +2370,7 @@ async function repairStaticCaptureConstructor(ed){
 async function baseCompatibilityEdition(file,starterReroll=false){
   const ed=romEditor(file);
   const base=await applyBaseCompatibility(ed);
+  const gymPadding=await repairJohtoGymTmPadding(ed);
   const shiny=await installWildShinyRerolls(ed);
   const statics=await repairStaticCaptureConstructor(ed);
   const grottos=await upgradeGrottoSprites(ed);
@@ -2384,7 +2385,7 @@ async function baseCompatibilityEdition(file,starterReroll=false){
   const arm=await ed.code("arm9");
   const moveKey=upgradeMoveInfoKey(arm,extensionRegions(arm).find(({start,size})=>dword(arm,start+size-4)===BATTLE157_TAG));
   const starters=starterReroll&&await dynamicStarters(ed,BASE_IDS.filter(id=>!mon(id)[4]),null,true);
-  return starters||moveKey||base||shiny||statics||grottos||bins||gifts||mythic||prizes||aura||battle||vialY||vialFirstCenter?ed.result():null;
+  return starters||moveKey||base||gymPadding||shiny||statics||grottos||bins||gifts||mythic||prizes||aura||battle||vialY||vialFirstCenter?ed.result():null;
 }
 
 function addCaptureClauses(arm,overlay,progress){
@@ -3099,6 +3100,26 @@ function addFossilNpc({zones,entities},r){
 // of that Fossil's pool, so the same Fossil can give a different Pokémon.
 const FOSSIL_BANK=1253,FOSSIL_WORK=32803,DYNAMIC_FOSSIL_LIMIT=64;
 const FOSSIL_ASSIGNMENTS=[[1500,408],[1531,410],[1562,138],[1593,140],[1624,142],[1655,347],[1686,345],[1717,564],[1748,566]];
+function hasFossilRewardTable(row,at){
+  if(word(row,at)!==4)return false;
+  const start=at+6+(dword(row,at+2)|0);
+  if(start<=FOSSIL_ASSIGNMENTS.at(-1)[0]+6 || start+6>row.length ||
+    word(row,start)!==203 || word(row,start+2)!==FOSSIL_WORK)return false;
+  const count=word(row,start+4), table=start+6+(count-1)*13;
+  if(count<2 || count>DYNAMIC_FOSSIL_LIMIT || table+count*8>row.length)return false;
+  for(let i=0;i<count-1;i++){
+    const p=start+6+i*13;
+    if(word(row,p)!==25 || word(row,p+2)!==FOSSIL_WORK || word(row,p+4)!==i ||
+      word(row,p+6)!==31 || row[p+8]!==1 ||
+      p+13+(dword(row,p+9)|0)!==table+8*(i+1))return false;
+  }
+  for(let i=0;i<count;i++){
+    const p=table+i*8;
+    if(word(row,p)!==40 || word(row,p+2)!==FOSSIL_WORK ||
+      !BASE_IDS.includes(word(row,p+4)) || word(row,p+6)!==5)return false;
+  }
+  return true;
+}
 // Same candidates as a fixed gift: the balance rule around the original Fossil
 // species. The original Fossil species are left out, so Fossils with the same
 // base stat total (and types, if the rule uses them) share one routine. Large
@@ -3115,7 +3136,7 @@ function dynamicFossilPool(pool,balance,salt,original){
 }
 function installDynamicFossils(scripts,pool,balance,salt,report){
   const row=scripts[FOSSIL_BANK];
-  if(FOSSIL_ASSIGNMENTS.every(([at])=>word(row,at)===4))return false;
+  if(FOSSIL_ASSIGNMENTS.every(([at])=>hasFossilRewardTable(row,at)))return false;
   for(const [at] of FOSSIL_ASSIGNMENTS)insist(word(row,at)===40 && word(row,at+2)===FOSSIL_WORK,"No se reconoce el guion de los fósiles.");
   const bytes=[],routines=new Map();
   const w=(...v)=>{for(const n of v)bytes.push(n&255,n>>>8&255);};
@@ -4961,11 +4982,31 @@ function gymTmJohto(row,at,retry,original,item,reroll){
   next.set(row);
   putWord(next,check,4);
   new DataView(next.buffer).setUint32(check+2,row.length-check-6,true);
-  putWord(next,check+6,351);
+  putWord(next,check+6,0); // VMNop preserves the original 8-byte footprint.
   [TM_REWARD_COMMAND,0x8022,item,183,0x8022,1,0x8012,5].forEach((value,i)=>putWord(next,row.length+i*2,value));
   putWord(next,at-4,42);
   putWord(next,at,0x8022);
   return next;
+}
+async function repairJohtoGymTmPadding(ed){
+  const scripts=await ed.read("scripts");
+  let changed=false;
+  for(const [member,at,,,,retry] of GYM_TM_REWARDS){
+    if(!retry)continue;
+    const row=scripts[member],check=at-33;
+    if(word(row,check)!==4 || word(row,check+6)!==351)continue;
+    const helper=check+6+(dword(row,check+2)|0);
+    insist(helper>retry && helper+16<=row.length &&
+      word(row,retry)===31 && retry+7+(dword(row,retry+3)|0)===check &&
+      word(row,at)===0x8022 && npcAwardMatches157(row,at,1,2805,42) &&
+      word(row,helper)===TM_REWARD_COMMAND && word(row,helper+2)===0x8022 &&
+      BB_TM_INDEX.has(word(row,helper+4)) &&
+      [183,0x8022,1,0x8012,5].every((value,i)=>word(row,helper+6+i*2)===value),
+      "No se reconoce la rutina de la MT de gimnasio de Johto "+member+".");
+    putWord(row,check+6,0);
+    changed=true;
+  }
+  return changed;
 }
 async function gymTmEdition(file,seed=null,report=null,reroll=true){
   const ed=romEditor(file),scripts=await ed.read("scripts");
