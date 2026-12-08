@@ -27,6 +27,12 @@ Para compartir una partida, exporta los ajustes con la semilla. Usad el mismo ar
 
 Las opciones de generación, como el NPC, las grutas, el reparto de habilidades, los movimientos por ejemplar y los premios de combate, se conservan cuando ya están activadas en la ROM. Si ya activaste el NPC de cambio de forma, el actualizador amplía su catálogo en tu partida. Para activar una opción de generación desde cero, usa una copia limpia. La adaptación a Boundless Black 2 **v1.0.8** se sigue por separado. [Tarea #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14).
 
+### Cambiar los ataques que enseñan las MT
+
+En la versión de desarrollo de `main`, abre **Objetos y MT** y marca **Sortear qué ataque enseña cada MT**. La casilla está desactivada en todos los perfiles. Si la activas, las 119 MT existentes pueden enseñar ataques del catálogo de Boundless, incluidos los de novena generación. Por ejemplo, la MT35 puede enseñar Ivy Cudgel. Las MO conservan sus ataques y se aplica el veto de movimientos fulminantes si lo tienes activado.
+
+El actualizador tiene la misma casilla y viene desmarcada. Márcala para sortear los ataques de una ROM que aún tenga sus asignaciones originales. Si ya están sorteados, se conservan al volver a actualizar.
+
 ### Sortear otro trío con la misma ROM
 
 Activa **Sortear iniciales de familias de tres etapas** y **Volver a sortear los iniciales dentro del juego**. Abre el maletín de Bel en una partida nueva o carga un guardado normal anterior a la elección y vuelve a abrirlo. Un estado de emulador tomado con el maletín abierto recupera el trío que ya estaba en pantalla.
@@ -55,7 +61,7 @@ Para pasar una ROM con iniciales fijos al modo dinámico, marca **Sortear los in
 - **Premios aleatorios por vencer a personajes míticos.** Activa la casilla al generar la ROM. La semilla fija un objeto adicional por reto, con los filtros de objetos de tus ajustes. Lo recibes tras la primera victoria. Si la mochila está llena, vuelve a hablar con el mismo entrenador para cobrarlo, también si estaba pendiente al actualizar.
 - **Retos con premio.** Valerie, Wattson, Korrina, Brycen, Leon, Clemont, Diantha, Crasher Wake, Misty, Lt. Surge, Nessa, Dawn, Red, AZ y Cynthia en sus encuentros especiales de campo.
 - **Sorteo fijo o al recoger.** Activa el sorteo de objetos del mapa para cambiar recogidas, regalos compatibles y MT de los gimnasios. La casilla **Sortear los objetos del mapa al recogerlos** calcula el premio de las recogidas ordinarias compatibles al interactuar. La misma semilla y ubicación dan el mismo resultado al recargar o con la bolsa llena. Se conservan las cantidades y se aplican los filtros elegidos.
-- **MT.** Puedes sortear las MT de las tiendas y su compatibilidad por especie o forma. **Sustituir las MT repetidas por objetos normales** entrega un objeto compatible si ya tienes la MT de una fuente admitida y conserva su cantidad. El sorteo de las MT de gimnasio también funciona por separado.
+- **MT.** Puedes cambiar por separado el ataque que enseña cada MT, las MT que aparecen en tiendas y premios, y su compatibilidad por especie o forma. **Sustituir las MT repetidas por objetos normales** entrega un objeto compatible si ya tienes la MT de una fuente admitida y conserva su cantidad. El sorteo de las MT de gimnasio también funciona por separado.
 - **Filtros y reutilizables.** Puedes excluir curativos, cartas, megapiedras, Repartir Exp. y objetos X por separado. Los objetos reutilizables, como Restos, Banda Focus y Globo Helio, cambian de ubicación en las recogidas compatibles sin generar copias adicionales. Las gemas, las bayas y los objetos consumidos al evolucionar siguen en el sorteo ordinario.
 - **Tiendas y Caramelos Raros.** Puedes fijar el precio de las Poké Balls en **1 ₽** y activar las tandas de Caramelos Raros. La bolsa y el límite de nivel acotan la cantidad. El juego aplica cada nivel con su aprendizaje y evolución. Pulsa **B** entre caramelos para conservar los que queden.
 
