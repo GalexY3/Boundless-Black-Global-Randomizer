@@ -5060,7 +5060,7 @@ function gymTmJohto(row,at,retry,original,item,reroll){
   next.set(row);
   putWord(next,check,4);
   new DataView(next.buffer).setUint32(check+2,row.length-check-6,true);
-  putWord(next,check+6,351);
+  putWord(next,check+6,0); // VMNop preserves the original 8-byte footprint.
   [TM_REWARD_COMMAND,0x8022,item,183,0x8022,1,0x8012,5].forEach((value,i)=>putWord(next,row.length+i*2,value));
   putWord(next,at-4,42);
   putWord(next,at,0x8022);
