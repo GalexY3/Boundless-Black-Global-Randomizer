@@ -1589,11 +1589,11 @@ async function editExtraPokemonGifts(editor,scripts,picker,report){
   }
   for(const [bank,register,assignments,domain] of [
     [1487,32806,[[408,179],[462,194],[516,218]],"Primo’s Egg"],
-    [1253,32803,[[1500,408],[1531,410],[1562,138],[1593,140],[1624,142],[1655,347],[1686,345],[1717,564],[1748,566]],"Fossil restoration"]
+    [FOSSIL_BANK,FOSSIL_WORK,FOSSIL_ASSIGNMENTS,"Fossil restoration"]
   ]){
     const row=scripts[bank];
     for(const [at,original] of assignments){
-      if(bank===FOSSIL_BANK && word(row,at)===4)continue; // Dynamic Fossils draw in-game.
+      if(bank===FOSSIL_BANK && hasFossilRewardTable(row,at))continue;
       insist(word(row,at)===40 && word(row,at+2)===register,"No se reconoce el guion de "+domain+".");
       if(word(row,at+4)!==original)continue;
       const next=picker(domain+"/"+original,original)(original);
@@ -3099,6 +3099,26 @@ function addFossilNpc({zones,entities},r){
 // of that Fossil's pool, so the same Fossil can give a different Pokémon.
 const FOSSIL_BANK=1253,FOSSIL_WORK=32803,DYNAMIC_FOSSIL_LIMIT=64;
 const FOSSIL_ASSIGNMENTS=[[1500,408],[1531,410],[1562,138],[1593,140],[1624,142],[1655,347],[1686,345],[1717,564],[1748,566]];
+function hasFossilRewardTable(row,at){
+  if(word(row,at)!==4)return false;
+  const start=at+6+(dword(row,at+2)|0);
+  if(start<=FOSSIL_ASSIGNMENTS.at(-1)[0]+6 || start+6>row.length ||
+    word(row,start)!==203 || word(row,start+2)!==FOSSIL_WORK)return false;
+  const count=word(row,start+4), table=start+6+(count-1)*13;
+  if(count<2 || count>DYNAMIC_FOSSIL_LIMIT || table+count*8>row.length)return false;
+  for(let i=0;i<count-1;i++){
+    const p=start+6+i*13;
+    if(word(row,p)!==25 || word(row,p+2)!==FOSSIL_WORK || word(row,p+4)!==i ||
+      word(row,p+6)!==31 || row[p+8]!==1 ||
+      p+13+(dword(row,p+9)|0)!==table+8*(i+1))return false;
+  }
+  for(let i=0;i<count;i++){
+    const p=table+i*8;
+    if(word(row,p)!==40 || word(row,p+2)!==FOSSIL_WORK ||
+      !BASE_IDS.includes(word(row,p+4)) || word(row,p+6)!==5)return false;
+  }
+  return true;
+}
 // Same candidates as a fixed gift: the balance rule around the original Fossil
 // species. The original Fossil species are left out, so Fossils with the same
 // base stat total (and types, if the rule uses them) share one routine. Large
@@ -3115,7 +3135,7 @@ function dynamicFossilPool(pool,balance,salt,original){
 }
 function installDynamicFossils(scripts,pool,balance,salt,report){
   const row=scripts[FOSSIL_BANK];
-  if(FOSSIL_ASSIGNMENTS.every(([at])=>word(row,at)===4))return false;
+  if(FOSSIL_ASSIGNMENTS.every(([at])=>hasFossilRewardTable(row,at)))return false;
   for(const [at] of FOSSIL_ASSIGNMENTS)insist(word(row,at)===40 && word(row,at+2)===FOSSIL_WORK,"No se reconoce el guion de los fósiles.");
   const bytes=[],routines=new Map();
   const w=(...v)=>{for(const n of v)bytes.push(n&255,n>>>8&255);};
