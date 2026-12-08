@@ -6,6 +6,7 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## Próxima versión
 
+- **Ataques de MT.** Las 119 MT existentes pueden enseñar ataques del catálogo de Boundless, incluidos los de novena generación. Las MO mantienen sus ataques. El actualizador ofrece el cambio como opción para partidas existentes. [Tarea #89](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/89).
 - **Habilidades.** Wimp Out pasa a ser Inner Focus (Foco Interno) en ROM nuevas y partidas existentes. Emergency Exit conserva su efecto. [Tarea #90](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/90).
 - **Pokémon de regalo y estáticos.** El sorteo de estáticos incluye los regalos de Alder y dos encuentros de nivel 1 de la Ruta 5. El requisito de amistad de Alder sigue aceptando un Kubfu recibido antes de actualizar la ROM. [Tarea #89](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/89).
 - **Recompensas por categoría.** Las entregas, recogidas, grutas y tiendas con sorteo conservan la categoría de cada megapiedra y MT. El sorteo incluye regalos de objetos reutilizables como Eviolite y Casco Dentado. Se conservan los objetos clave, las MO y las 10 Poké Balls que entrega Bel. [Tarea #89](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/89).
