@@ -6297,7 +6297,7 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
     counts[rewardCategory(id,info)]++;
     report?.lines.push(["Recompensa",where,"Por categoría",bbItemName(before),bbItemName(id),quantity+" ud."]);
   }
-  let rebuiltBins=false, changedOpcode=false;
+  let rebuiltBins=false, changedOpcode=false, restoredTutorialGift=false;
   if(field){
     for(const [index,list] of CATEGORY_SOURCES.fields.entries()){
       const bank=1240+index,row=scripts[bank],normal=index?42:40,variable=index?0x8000:0x800c;
@@ -6367,10 +6367,16 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
       if(checkDelta!==undefined&&(word(row,check-2)!==183||word(row,check+2)!==qty||
         word(row,check+4)!==checkVar||![original,previous].includes(word(row,check))))continue;
       if(duplicateDelta!==undefined&&!npcAwardMatches157(row,duplicate,qty,global))continue;
-      // These tutorials require a consumable from the original category to continue.
-      const tutorialBall=bank===870&&(originalAt===506||originalAt===518);
+      // Keep Bianca's ten Poké Balls, including in ROMs that randomized this gift.
+      if(bank===870 && originalAt===518){
+        if(previous!==original){
+          putWord(row,at,original);
+          restoredTutorialGift=true;
+        }
+        continue;
+      }
       const tutorialX=bank===872&&originalAt===102;
-      const allowed=id=>tutorialBall?id<=16:tutorialX?bbXItem(id):true;
+      const allowed=id=>!tutorialX||bbXItem(id);
       const next=previous!==original&&rewardCategory(previous,info)===category&&!EV_GEAR.has(previous)&&allowed(previous)
         ?previous:draw(original,bank+"/"+originalAt,allowed);
       if(!next)continue;
@@ -6470,7 +6476,7 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
   }
   if(rebuiltBins)await relocateExpandedScripts(editor,scripts);
   if(report)report.categoryRewards=counts;
-  return rebuiltBins||changedOpcode||counts.item+counts.mega+counts.gmax+counts.tm>0;
+  return rebuiltBins||changedOpcode||restoredTutorialGift||counts.item+counts.mega+counts.gmax+counts.tm>0;
 }
 
 async function randomizeNpcGifts157(editor,options=null,report=null,onlyFilters=false){
