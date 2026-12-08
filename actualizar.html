@@ -628,7 +628,7 @@ const ZX_NEGATIVE=new Set([129,112,54,103,100]);
 const ZX_BAD=new Set([58,57,107,108,119,118,188,222,223,132,131,140,180,217]);
 function abilityFiltersOn(o){return o.banAbilities || o.banBad || o.banNegative;}
 function excludedAbility(id,o){
-  return (o.banAbilities && PERSONAL_BROKEN.has(id)) || (o.banBad && ZX_BAD.has(id)) ||
+  return id===WIMP_OUT || (o.banAbilities && PERSONAL_BROKEN.has(id)) || (o.banBad && ZX_BAD.has(id)) ||
     (o.banNegative && ZX_NEGATIVE.has(id));
 }
 const PERSONAL_SIGNATURE = new Set([
@@ -842,6 +842,56 @@ async function hasBattleAbilityPairs(editor){
   if(dword(header,0)!==0x314e4353 || dword(header,4)!==end-16)return false;
   const tag=await editor.bytes(TRANSFORM_MODULE+end-4,TRANSFORM_MODULE+end);
   return dword(tag,0)===FORM_ABILITY_MARK;
+}
+
+
+const WIMP_OUT=193, WIMP_OUT_REPLACEMENT=39; // Inner Focus
+
+async function removeWimpOut(editor){
+  const [arm,stats,transforms]=await Promise.all([
+    editor.code("arm9"),editor.read("stats"),
+    editor.bytes(TRANSFORM_MODULE+TRANSFORM_RULES,TRANSFORM_MODULE+TRANSFORM_END)
+  ]);
+  const base=0x2004000,first=dword(arm,0xfb0)-base,end=dword(arm,0xfb4)-base;
+  const target=0x1ffa2c0;
+  let data=dword(arm,0xfb8)-base,at=-1;
+  for(let p=first;p<end;p+=16){
+    const address=dword(arm,p),size=dword(arm,p+4);
+    if(target>=address && target+40<=address+size)at=data+target-address;
+    data+=size;
+  }
+  insist(at>=0 && at+40<=first,"No se encuentra el lector de habilidades de Boundless.");
+  // Keep the 16-bit ability decoder and translate ID 193 after reading it.
+  // This includes Pokémon already in the party or PC, with no save rewrite.
+  const vanilla=bbDexHex("037f727b422b02d000201043f8bd437f322bf9d1837f412bf6d1c37f012bf3d1c07e0002f1e7c046");
+  const patch=bbDexHex("727bc36907498b4202d1c37e1b021a431000c12800d12720f8bdc046c046c046c046c04642324101");
+  const next=arm.subarray(at,at+patch.length);
+  let changed=!patch.every((v,i)=>next[i]===v);
+  if(changed){
+    insist(vanilla.every((v,i)=>next[i]===v),"El lector de habilidades de esta ROM no coincide con Boundless.");
+    next.set(patch);
+  }
+  for(const row of stats){
+    if(!personalRecord(row))continue;
+    personalAbilities(row).forEach((ability,slot)=>{
+      if(ability!==WIMP_OUT)return;
+      row[24+slot]=WIMP_OUT_REPLACEMENT;
+      changed=true;
+    });
+  }
+  const replace=(table,first,step)=>{
+    for(let p=first;p+2<=table.length;p+=step){
+      if(word(table,p)!==WIMP_OUT)continue;
+      putWord(table,p,WIMP_OUT_REPLACEMENT);
+      changed=true;
+    }
+  };
+  replace(transforms,6,18);
+  if(await hasBattleAbilityPairs(editor)){
+    const start=TRANSFORM_MODULE+16+TRANSFORM_CODE_SIZE+FORM_ABILITY_CODE.length/2;
+    replace(await editor.bytes(start,start+BATTLE_ABILITY_PAIR_SIZE),0,2);
+  }
+  return changed;
 }
 
 function editPersonal(entries,o,r,extraTM,transforms){
@@ -1667,17 +1717,72 @@ async function relocateExpandedScripts(editor,scripts){
   await editor.relocate("scripts",address,scripts,capacity,true);
 }
 
+
+function editRoute5Encounters(scripts,picker,report){
+  const row=scripts[658];
+  let changed=false;
+  for(const [at,original,checks] of [[515,438,[498,543]],[725,436,[]]]){
+    if(word(row,at)!==372 || word(row,at+2)!==original || word(row,at+4)!==1 ||
+      !checks.every(p=>word(row,p-2)===8 && word(row,p)===original && word(row,p+2)===17))continue;
+    const next=picker("Ruta 5 / "+at,original)(original);
+    putWord(row,at+2,next);
+    for(const p of checks)putWord(row,p,next);
+    if(report)report.lines.push(["Estático",658,"Ruta 5",label(original),label(next),"Nv. 1"]);
+    changed=true;
+  }
+  return changed;
+}
+
+function editAlderGifts(scripts,story,picker,report){
+  const bank=880,original=1069,first=3439,second=3988,check=3607,row=scripts[bank];
+  const gifts=[first,second];
+  if(!gifts.every(p=>word(row,p)===268 && word(row,p+2)===0x8010 &&
+    word(row,p+4)===original && word(row,p+6)===0) ||
+    word(row,check-6)!==254 || word(row,check+6)!==31 ||
+    word(row,4081)!==87 || word(row,4084)!==original)return false;
+  const [partner,prize]=gifts.map(p=>picker("Alder / "+p,original)(original));
+
+  // Accept the new partner and a legacy Kubfu in the friendship check.
+  // The actual friendship threshold and the two scrolls stay in the original script.
+  const body=bbDexHex("190022802d041f0001060000001900228000001e0000000000");
+  putWord(body,17,partner);
+  new DataView(body.buffer).setInt32(21,check+6-row.length-body.length,true);
+  const updated=giftScriptTail(row,check,"190022802d04",body);
+  putWord(updated,first+4,partner);
+  putWord(updated,second+4,prize);
+  putWord(updated,4084,prize);
+  scripts[bank]=updated;
+  writeGiftDialogue(story[653],[
+    [46,"Its name is Kubfu.","It's for you."],
+    [47,"Kubfu","it"],[48,"Kubfu","it"],
+    [49,"Kubfu may be small, but\ufffeits heart is mighty!","Your new partner has\ufffea mighty heart!"],
+    [50,"How is Kubfu doing?","How is it doing?"],
+    [51,"Look at that Kubfu!","Look at that bond!"],[51,"and Kubfu","both"],
+    [55,"Show Kubfu that scroll, and\ufffeit will master its style!","That scroll teaches Kubfu\ufffea battle style."],
+    [57,"a second Kubfu","another gift"],
+    [57,"Train this one in the other style,\ufffewith the other scroll!","Teach Kubfu the other style\ufffewith the other scroll!"],
+    [59,"the second\ufffeKubfu","the new\ufffePokémon"],
+    [60,"the second Kubfu","another gift"]
+  ]);
+  if(report)gifts.forEach((p,i)=>report.lines.push(["Pokémon de regalo",bank,"Alder",label(original),
+    label([partner,prize][i]),"Nv. "+word(row,p+8)]));
+  return true;
+}
+
 async function editPokemonGifts(editor,scripts,picker,report=null){
   const studio=await editStudioGift(editor,scripts,picker("Pokéstar Studios",25),report);
   const n=await editNGift(editor,scripts,picker("N gift",570),report);
   const route=await editRoute6Gift(editor,scripts,picker("Route 6 Lab",585),report);
   const extra=await editExtraPokemonGifts(editor,scripts,picker,report);
-  const nebby=editNebbyGift(scripts,await editor.read("story"),picker,report);
+  const story=await editor.read("story");
+  const nebby=editNebbyGift(scripts,story,picker,report);
+  const alder=editAlderGifts(scripts,story,picker,report);
+  const route5=editRoute5Encounters(scripts,picker,report);
   const wormholes=editWormholeEncounters(scripts,picker,report);
-  if(n||route||wormholes){
+  if(n||route||wormholes||alder){
     await relocateExpandedScripts(editor,scripts);
   }
-  return studio||n||route||extra||nebby||wormholes;
+  return studio||n||route||extra||nebby||wormholes||alder||route5;
 }
 
 const STUDIO_GIFT_BANK=1136, STUDIO_GIFT_OP=202;
@@ -2370,6 +2475,7 @@ async function repairStaticCaptureConstructor(ed){
 async function baseCompatibilityEdition(file,starterReroll=false){
   const ed=romEditor(file);
   const base=await applyBaseCompatibility(ed);
+  const abilities=await removeWimpOut(ed);
   const shiny=await installWildShinyRerolls(ed);
   const statics=await repairStaticCaptureConstructor(ed);
   const grottos=await upgradeGrottoSprites(ed);
@@ -2384,7 +2490,7 @@ async function baseCompatibilityEdition(file,starterReroll=false){
   const arm=await ed.code("arm9");
   const moveKey=upgradeMoveInfoKey(arm,extensionRegions(arm).find(({start,size})=>dword(arm,start+size-4)===BATTLE157_TAG));
   const starters=starterReroll&&await dynamicStarters(ed,BASE_IDS.filter(id=>!mon(id)[4]),null,true);
-  return starters||moveKey||base||shiny||statics||grottos||bins||gifts||mythic||prizes||aura||battle||vialY||vialFirstCenter?ed.result():null;
+  return starters||moveKey||base||abilities||shiny||statics||grottos||bins||gifts||mythic||prizes||aura||battle||vialY||vialFirstCenter?ed.result():null;
 }
 
 function addCaptureClauses(arm,overlay,progress){
@@ -5701,6 +5807,8 @@ function npcAwardMatches157(row,at,qty,global,itemOpcode=null){
 function npcGiftOffset157(row,bank,originalAt,qty,global){
   // The Virbank storyline fix in v1.0.1 moves the three-Pecha-Berry gift by 48 bytes.
   const offsets=bank===892&&originalAt===1069?[1069,1073,1021,1025]:[originalAt,originalAt+4];
+  // The earlier Aspertia scene patch adds eight bytes before Bianca's gift.
+  if(bank===870 && originalAt===518)offsets.push(originalAt+8);
   return offsets.find(p=>npcAwardMatches157(row,p,qty,global));
 }
 const EVENT_TM_GIFTS=[ // Script, item operand, original TM, common award.
@@ -6091,7 +6199,7 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
     counts[rewardCategory(id,info)]++;
     report?.lines.push(["Recompensa",where,"Por categoría",bbItemName(before),bbItemName(id),quantity+" ud."]);
   }
-  let rebuiltBins=false, changedOpcode=false;
+  let rebuiltBins=false, changedOpcode=false, restoredTutorialGift=false;
   if(field){
     for(const [index,list] of CATEGORY_SOURCES.fields.entries()){
       const bank=1240+index,row=scripts[bank],normal=index?42:40,variable=index?0x8000:0x800c;
@@ -6161,10 +6269,16 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
       if(checkDelta!==undefined&&(word(row,check-2)!==183||word(row,check+2)!==qty||
         word(row,check+4)!==checkVar||![original,previous].includes(word(row,check))))continue;
       if(duplicateDelta!==undefined&&!npcAwardMatches157(row,duplicate,qty,global))continue;
-      // These tutorials require a consumable from the original category to continue.
-      const tutorialBall=bank===870&&(originalAt===506||originalAt===518);
+      // Keep Bianca's ten Poké Balls, including in ROMs that randomized this gift.
+      if(bank===870 && originalAt===518){
+        if(previous!==original){
+          putWord(row,at,original);
+          restoredTutorialGift=true;
+        }
+        continue;
+      }
       const tutorialX=bank===872&&originalAt===102;
-      const allowed=id=>tutorialBall?id<=16:tutorialX?bbXItem(id):true;
+      const allowed=id=>!tutorialX||bbXItem(id);
       const next=previous!==original&&rewardCategory(previous,info)===category&&!EV_GEAR.has(previous)&&allowed(previous)
         ?previous:draw(original,bank+"/"+originalAt,allowed);
       if(!next)continue;
@@ -6264,7 +6378,7 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
   }
   if(rebuiltBins)await relocateExpandedScripts(editor,scripts);
   if(report)report.categoryRewards=counts;
-  return rebuiltBins||changedOpcode||counts.item+counts.mega+counts.gmax+counts.tm>0;
+  return rebuiltBins||changedOpcode||restoredTutorialGift||counts.item+counts.mega+counts.gmax+counts.tm>0;
 }
 
 async function randomizeNpcGifts157(editor,options=null,report=null,onlyFilters=false){
