@@ -2165,7 +2165,7 @@ function bbShopTmCycle(seed){
   for(let i=cycled.length-1;i>0;i--){const j=rng(i);[cycled[i],cycled[j]]=[cycled[j],cycled[i]];}
   return cycled;
 }
-const BB_SHOP_ESSENTIALS=[4,79,78]; // Poké Ball, Repel, Escape Rope
+const BB_SHOP_ESSENTIALS=[79,78]; // Repel, Escape Rope
 function bbWriteStock(row,counts,store,stock,priced){
   const pricesAt=(stock.length*2+5)&~3;
   insist(stock.length*2<=row.length && (!priced || pricesAt+4*stock.length<=row.length),"El inventario no cabe en la tienda.");
@@ -3999,7 +3999,7 @@ async function applyCityShops(editor,cheapBalls=true){
   for(const id of stores){
     const row=rows[id],n=counts[id];insist(n>0 && 2*n<=row.length,"Inventario especial desconocido.");
     const old=Array.from({length:n},(_,i)=>word(row,2*i));
-    const kept=old.filter(item=>item!==4 && !goods.includes(item));
+    const kept=old.filter(item=>!goods.includes(item));
     // The shop chooses its UI using only the *first* item's TM status.
     // Lead mixed TM inventories with a non-TM so every item uses its own name.
     const next=BB_TM_INDEX.has(kept[0])?[50,...kept,770,771]:[...kept,...goods];
@@ -6434,7 +6434,86 @@ function rewardCategory(id,info){
   return bbOrdinary(id,info[id]) || (BB_ITEM_LABELS[id] && [0,1,3].includes(info[id].pocket)) ? "item" : null;
 }
 
-async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,seed,options={},cheapBalls=false}={},report=null){
+// Legacy category rolls treated Balls as ordinary stock and could overwrite
+// specialist price overrides. These are the nonzero overrides for that stock
+// in the clean Boundless shop table, keyed by shop and original position.
+const SHOP_SPECIAL_PRICES={
+  80:[30000,100000,50000,300000,...Array(21).fill(20000)],
+  83:[...Array(17).fill(0),...Array(25).fill(4000),1000,1000],
+  86:[...Array(11).fill(3000),...Array(17).fill(2000),2200,2200,2200,1600,1600,500,...Array(8).fill(3000)],
+  88:Array(10).fill(50000),96:Array(3).fill(50000),98:Array(17).fill(1000),100:Array(19).fill(50000),
+  101:[...Array(6).fill(1000),...Array(6).fill(200),5000],
+  102:[...Array(9).fill(0),...Array(25).fill(4000),1000,1000]
+};
+function matchLegacyShop(baseline,stock,info){
+  const sources=baseline.map((id,slot)=>({id,slot,filters:
+    (info[id]?.healing?1:0)|(bbMail(id)?2:0)|(optionalRewardFilter(id,{noXItems:true,noExpShare:true})?4:0)|(EV_GEAR.has(id)?8:0)}));
+  const originals=new Set(baseline);
+  for(let mask=0;mask<16;mask++){
+    const kept=sources.filter(({filters})=>!(filters&mask));
+    if(kept.length===stock.length&&kept.every(({id},j)=>{
+      const actual=stock[j].id, category=rewardCategory(id,info);
+      return actual===id || category && (!originals.has(actual)||category==="gmax") && category===rewardCategory(actual,info);
+    }))return kept;
+  }
+  return null;
+}
+async function restoreShopBalls(editor){
+  const [rows,[counts],items,arm,overlay]=await Promise.all([
+    editor.read("shops"),editor.read("shopCounts"),editor.read("items"),editor.code("arm9"),editor.code("ov36")
+  ]);
+  const info=items.map((_,id)=>bbItemInfo(items,id));
+  const cheap=word(items[4],0)===0;
+  const city=new Set(CITY_CLERKS.map(([, , ,shop])=>shop+6)),goods=new Set([50,770,771]);
+  let changed=false;
+  for(const [i,baseline] of CATEGORY_SOURCES.stock.entries()){
+    const n=counts[i],row=rows[i];
+    if(!row||!n||2*n>row.length)continue;
+    const prices=(2*n+5)&~3,priced=prices+4*n<=row.length&&word(row,2*n)===65535;
+    const stock=range(n).map(j=>({id:word(row,2*j),price:priced?dword(row,prices+4*j):0}));
+    const originalBalls=baseline.filter(bbIsBall),currentBalls=stock.map(item=>item.id).filter(bbIsBall);
+    if(originalBalls.length===currentBalls.length&&originalBalls.every((id,j)=>id===currentBalls[j]))continue;
+    const cityStock=city.has(i)&&stock.some(({id})=>id===770)&&stock.some(({id})=>id===771);
+    const categoryStock=cityStock?stock.filter(({id})=>!goods.has(id)):stock;
+    const aligned=matchLegacyShop(baseline,categoryStock,info);
+    if(aligned){
+      const ids=new Set(categoryStock.map(item=>item.id));
+      for(const [j,item] of categoryStock.entries()){
+        const {id,slot}=aligned[j];
+        if(bbIsBall(id)){
+          item.id=id;
+          if(priced)item.price=cheap?1:0;
+        }else if(bbIsBall(item.id)){
+          if(ids.has(id)){
+            // In a randomized shop a preserved item may already use this ID.
+            item.id=BB_SHOP_ESSENTIALS.find(id=>!ids.has(id))??id;
+          }else item.id=id;
+          ids.add(item.id);
+          if(priced&&item.price===1)item.price=SHOP_SPECIAL_PRICES[i]?.[slot]??0;
+        }
+      }
+      bbWriteStock(row,counts,i,stock,priced);
+      changed=true;
+    }else if(!originalBalls.length&&stock.every(({id})=>id===4||BB_SHOP_ESSENTIALS.includes(id)||cityStock&&goods.has(id))){
+      const next=stock.filter(({id})=>id!==4);
+      bbWriteStock(row,counts,i,next.length?next:[{id:BB_SHOP_ESSENTIALS[0],price:0}],priced);
+      changed=true;
+    }
+  }
+  const bpCount=overlay[0x51318];
+  if(dword(overlay,0x55b60)===0x2218444&&[33,45].includes(bpCount)){
+    const sources=bpCount===33?CATEGORY_BP_ITEMS.filter(id=>!EV_GEAR.has(id)):CATEGORY_BP_ITEMS;
+    for(const [j,id] of sources.entries()){
+      const at=0xb5f84+8*j;
+      if(bbIsBall(word(arm,at))){
+        putWord(arm,at,id);changed=true;
+      }
+    }
+  }
+  return changed;
+}
+
+async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,seed,options={}}={},report=null){
   const [scripts,items]=await Promise.all([editor.read("scripts"),editor.read("items")]);
   const info=items.map((_,id)=>bbItemInfo(items,id));
   const bins=fieldTmBinPatch(scripts[FIELD_TM_BIN_BANK]);
@@ -6593,16 +6672,10 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
       const original=new Set(baseline),current=new Set(range(size[i]).map(p=>word(row,p*2)));
       for(let j=0;j<size[i];j++){
         const previous=word(row,j*2);
-        if(!original.has(previous))continue;
-        const next=draw(previous,"Tienda "+i+"/"+previous,id=>!original.has(id)&&!current.has(id));
+        if(!original.has(previous)||bbIsBall(previous))continue;
+        const next=draw(previous,"Tienda "+i+"/"+previous,id=>!bbIsBall(id)&&!original.has(id)&&!current.has(id));
         if(next){
           replace(row,j*2,next,"Tienda "+i);
-          const price=((2*size[i]+5)&~3)+4*j;
-          if(cheapBalls&&price+4<=row.length&&word(row,2*size[i])===65535){
-            const view=new DataView(row.buffer,row.byteOffset,row.byteLength);
-            if(bbIsBall(next))view.setUint32(price,1,true);
-            else if(bbIsBall(previous)&&dword(row,price)===1)view.setUint32(price,0,true);
-          }
           current.add(next);
           counts.shops++;
         }
@@ -6626,8 +6699,8 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
         const originals=new Set(baseline),current=new Set(range(size).map(i=>word(row,start+i*8)));
         for(let i=0;i<size;i++){
           const at=start+i*8,previous=word(row,at);
-          if(!originals.has(previous))continue;
-          const next=draw(previous,label+"/"+i,id=>!originals.has(id)&&!current.has(id));
+          if(!originals.has(previous)||bbIsBall(previous))continue;
+          const next=draw(previous,label+"/"+i,id=>!bbIsBall(id)&&!originals.has(id)&&!current.has(id));
           if(next){
             replace(row,at,next,label);
             current.add(next);
@@ -7220,13 +7293,13 @@ async function upgradeSeed(file){
     return habitatChanged||bellChanged||rescueChanged?{rom:editor.result(),updated:0}:null;
   }
   insist(textFrom===72320512,"El archivo de textos ya fue modificado por otra herramienta.");
-  const shops=await editor.read("shops"),counts=(await editor.read("shopCounts"))[0],items=await editor.read("items");
+  const shops=await editor.read("shops"),counts=(await editor.read("shopCounts"))[0];
   let updated=0;
   for(const [id,length,priced] of [[8,16,false],[19,16,false],[21,8,false],[27,14,false],[30,14,false],[81,68,true],[87,28,true]]){
     const row=shops[id];
     if(counts[id]!==1 || word(row,0)!==155)continue;
     insist(row.length===length && (!priced || word(row,2)===65535),"Formato inesperado en el puesto "+id+".");
-    const stock=BB_SHOP_ESSENTIALS.map(item=>({id:item,price:item===4 && word(items[4],0)===0?1:0}));
+    const stock=BB_SHOP_ESSENTIALS.map(id=>({id,price:0}));
     bbWriteStock(row,counts,id,stock,priced);updated++;
   }
   await installDex(editor,true,{lines:[]});
@@ -7344,11 +7417,12 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true,starterRero
       const localized=await englishGameEdition(megaDex||abilities||beforeDex||file);
       const prepared=localized||megaDex||abilities||beforeDex;
       const category=romEditor(prepared||file);
-      const changed=(fieldTms||npcGifts)&&await categoryRewardEdition(category,{field:fieldTms,npc:npcGifts,shops:fieldTms,options:rules,cheapBalls:true});
+      const changed=(fieldTms||npcGifts)&&await categoryRewardEdition(category,{field:fieldTms,npc:npcGifts,shops:fieldTms,options:rules});
+      const shopBalls=await restoreShopBalls(category);
       const moves=tmMoves && await randomizeTMMoves(category,rules);
       const presentation=await syncTMPresentation(category);
       const rivals=await installRivalRules(category,{trainerAI,trainerDamage});
-      const rom=changed||moves||presentation||rivals?category.result():prepared;
+      const rom=changed||shopBalls||moves||presentation||rivals?category.result():prepared;
       return rom?{rom,updated:0}:null;
     }
   }
@@ -7375,11 +7449,12 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true,starterRero
   const fossils=dynamicFossils && await dynamicFossilEdition(fossil||upgradedNpc||compatibility||final);
   const localized=await englishGameEdition(fossils||fossil||upgradedNpc||compatibility||final);
   const category=romEditor(localized||fossils||fossil||upgradedNpc||compatibility||final);
-  const rewards=(fieldTms||npcGifts)&&await categoryRewardEdition(category,{field:fieldTms,npc:npcGifts,shops:fieldTms,options:rules,cheapBalls:true});
+  const rewards=(fieldTms||npcGifts)&&await categoryRewardEdition(category,{field:fieldTms,npc:npcGifts,shops:fieldTms,options:rules});
+  const shopBalls=await restoreShopBalls(category);
   const moves=tmMoves && await randomizeTMMoves(category,rules);
   const presentation=await syncTMPresentation(category);
   const rivals=await installRivalRules(category,{trainerAI,trainerDamage});
-  if(rewards||moves||presentation||rivals){
+  if(rewards||shopBalls||moves||presentation||rivals){
     return {rom:category.result(),updated:base?.updated||0};
   }
   return localized||fossils||fossil||upgradedNpc||compatibility||candies||megaDex||abilities||gyms||reroll||capture||mega||battleInfo||eggs||ban||changes||expedition||encounters||modern
