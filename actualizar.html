@@ -4006,6 +4006,7 @@ async function applyCityShops(editor,cheapBalls=true){
       }
     });
   }
+  if(hasRunRewards(arm))return changed;
   const edits=new Map(),goods=[50,770,771];
   for(const id of stores){
     const row=rows[id],n=counts[id];insist(n>0 && 2*n<=row.length,"Inventario especial desconocido.");
@@ -4425,7 +4426,7 @@ function fitBootHeap(arm){
       WIPE_TAG,TRAINER_MARK,TRAINER_MEGA_MARK,INDIVIDUAL_MOVES_MARK,PARTY_DEX_MARK,
       CAPTURE_HUD_MARK,TM_DUPLICATE_MARK,TM_DUPLICATE_LEGACY_MARK,MEGA_DEX_TAG,
       CANDY_BATCH_TAG,STATIC_CAPTURE_MARK,RULE_OPTIONS_MARK,WILD_SHINY_RETRY_MARK,
-      DYNAMIC_FIELD_MARK,BATTLE_RULES_MARK,VIAL_Y_MARK,VIAL_REGISTER_MARK,
+      DYNAMIC_FIELD_MARK,RUN_REWARDS_MARK,BATTLE_RULES_MARK,VIAL_Y_MARK,VIAL_REGISTER_MARK,
       RIVAL_RULES_MARK,VIAL_FIRST_CENTER_MARK,VIAL_SHORTCUT_TABLE_MARK,TM_PRESENTATION_MARK
     ]);
     let previous=end;
@@ -5060,7 +5061,7 @@ const FIELD_TM_BIN_WORK=0x4197;
 const FIELD_TM_BIN_FIX_DEST=0x1f200000;
 const FIELD_TM_BIN_FIX_MARK=0x35354d54; // TM55
 
-function fieldTmBinScript(salt,reroll=false,persistent=true){
+function fieldTmBinScript(salt,reroll=false,persistent=true,byRun=false){
   const bytes=[],labels=new Map(),branches=[];
   const words=(...nums)=>nums.forEach(n=>bytes.push(n&255,n>>>8));
   const mark=name=>labels.set(name,bytes.length);
@@ -5106,6 +5107,7 @@ function fieldTmBinScript(salt,reroll=false,persistent=true){
   mark("unova");words(38,item,526);jump("check");
   mark("early");words(38,item,328);
   mark("check");
+  if(byRun)words(0x91,item,item);
   if(reroll){
     words(TM_REWARD_COMMAND,item,item);
     when(item,1,0,persistent?"skipAward":"empty");
@@ -5132,10 +5134,10 @@ function fieldTmBinPatch(bank){
   const p=4*FIELD_TM_BIN_ENTRY,start=p+4+dword(bank,p),salt=word(bank,bank.length-6);
   insist(salt<595,"La semilla de las papeleras no es válida.");
   const persistent=marker===FIELD_TM_BIN_FIX_MARK;
-  for(const reroll of [false,true]){
-    const script=fieldTmBinScript(salt,reroll,persistent);
+  for(const [reroll,byRun] of [[false,false],[true,false],[false,true]]){
+    const script=fieldTmBinScript(salt,reroll,persistent,byRun);
     if(start+script.length===bank.length-6 && script.every((b,i)=>bank[start+i]===b))
-      return {start,salt,reroll,persistent};
+      return {start,salt,reroll,persistent,byRun};
   }
   throw new Error("El guion de MT de las papeleras tiene otro formato.");
 }
@@ -5221,6 +5223,10 @@ async function applyFieldTmRewards(editor,report=null,reroll=true){
 }
 
 const DYNAMIC_FIELD_MARK=0x314d5944; // DYM1
+const RUN_REWARDS_MARK=0x324d5944; // DYM2
+function hasRunRewards(arm){
+  return extensionRegions(arm).some(r=>dword(arm,r.start+r.size-4)===RUN_REWARDS_MARK);
+}
 const TM_DUPLICATE_CODE="f0b581b00e0005000f4fb8470400283728003100b84705000c49014019200001326a926810580022094b9847002806d0084d2888084988474000401945882580002001b0f0bdc046e9481502ffff000039850002decafade49570002";
 const TM_DUPLICATE_MARK=0x314d5444;
 const TM_DUPLICATE_LEGACY_MARK=0x324d5444;
@@ -7427,7 +7433,9 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true,starterRero
   // The earlier standalone MT patch also shipped on ROMs with private battle
   // hooks. Update its registered command directly so those hooks are preserved.
   const existing=romEditor(file),overlay=await existing.code("ov12"),arm=await existing.code("arm9");
-  const rules=savedRuleOptions(arm);
+  const rules=savedRuleOptions(arm),perRunRewards=hasRunRewards(arm);
+  // These rewards and their capacity checks already share a per-save token.
+  if(perRunRewards){fieldTms=false;npcGifts=false;}
   if(fieldTms)rules.replaceDuplicateTms=false;
   if(overlay[TM_COMMAND_FLAGS]===7){
     const previous=dword(overlay,TM_COMMAND_HANDLER)===TM_LEGACY_HANDLER;
@@ -7444,7 +7452,7 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true,starterRero
       const localized=await englishGameEdition(megaDex||abilities||beforeDex||file);
       const prepared=localized||megaDex||abilities||beforeDex;
       const category=romEditor(prepared||file);
-      const changed=(fieldTms||npcGifts||rules.noNonCombatBerries)&&await categoryRewardEdition(category,{field:fieldTms,npc:npcGifts,shops:fieldTms,options:rules});
+      const changed=!perRunRewards&&(fieldTms||npcGifts||rules.noNonCombatBerries)&&await categoryRewardEdition(category,{field:fieldTms,npc:npcGifts,shops:fieldTms,options:rules});
       const shopBalls=await restoreShopBalls(category);
       const moves=tmMoves && await randomizeTMMoves(category,rules);
       const presentation=await syncTMPresentation(category);
@@ -7454,7 +7462,8 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true,starterRero
     }
   }
   const base=await updateWithBattles(file,battle);
-  const modern=await applyWipeEdition(base?.rom||file,true,undefined,fieldTms||npcGifts);
+  const cheapBalls=!perRunRewards||word((await existing.read("items"))[4],0)===0;
+  const modern=await applyWipeEdition(base?.rom||file,cheapBalls,undefined,fieldTms||npcGifts||perRunRewards);
   const encounters=await encounterEdition(modern||base?.rom||file,BASE_IDS.filter(id=>!mon(id)[4]),true,null,rules);
   const expedition=await expeditionEdition(encounters||modern||base?.rom||file);
   const changes=await fieldEdition154(expedition||encounters||modern||base?.rom||file,fieldTms,null,rules.replaceDuplicateTms);
@@ -7476,7 +7485,7 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true,starterRero
   const fossils=dynamicFossils && await dynamicFossilEdition(fossil||upgradedNpc||compatibility||final);
   const localized=await englishGameEdition(fossils||fossil||upgradedNpc||compatibility||final);
   const category=romEditor(localized||fossils||fossil||upgradedNpc||compatibility||final);
-  const rewards=(fieldTms||npcGifts||rules.noNonCombatBerries)&&await categoryRewardEdition(category,{field:fieldTms,npc:npcGifts,shops:fieldTms,options:rules});
+  const rewards=!perRunRewards&&(fieldTms||npcGifts||rules.noNonCombatBerries)&&await categoryRewardEdition(category,{field:fieldTms,npc:npcGifts,shops:fieldTms,options:rules});
   const shopBalls=await restoreShopBalls(category);
   const moves=tmMoves && await randomizeTMMoves(category,rules);
   const presentation=await syncTMPresentation(category);
