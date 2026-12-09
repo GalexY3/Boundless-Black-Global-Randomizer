@@ -24,6 +24,8 @@ In the development version on `main`, open **Items & TMs** and select **Randomiz
 
 The updater has its own unchecked box with the same name. Select it to randomize an existing ROM with its original TM assignments. Updating again preserves assignments that are already randomized.
 
+The updater can also randomize the pending Pokéstar Studios gift independently. It preserves any species the ROM already rolled for that gift and repairs older ROMs that sent Cosplay Pikachu to the PC when the party was full. Pokémon already received stay in their box.
+
 ## What each option changes
 
 | Setting | What happens |

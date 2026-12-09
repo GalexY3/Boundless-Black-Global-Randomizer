@@ -6,6 +6,7 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## Próxima versión
 
+- **Pokéstar Studios.** El actualizador repara el regalo al PC de una ROM antigua aunque solo se pueda identificar la especie sorteada en la entrega al equipo. También permite activar por separado el sorteo de ese regalo si sigue pendiente.
 - **Generación de ROM.** El randomizador y el actualizador comparten la reserva del ejecutable cuando se combinan el sorteo de ataques de las MT y las mejoras de combate rival.
 - **Bayas sin efecto en combate.** Nueva casilla desactivada por defecto para excluir estas bayas de los sorteos, las tiendas y las recompensas compatibles. La Torre Negra y el Cavernogal Blanco entregan bayas de combate en su lugar.
 - **Objetos y premios por partida.** La casilla desactivada por defecto extiende el sorteo por partida a las entregas compatibles de NPC y de líderes, recogidas, papeleras, grutas, tiendas, casino y premios de combate. Cada guardado conserva su reparto al continuar o reintentar. Las MT y las megapiedras conservan su categoría.
