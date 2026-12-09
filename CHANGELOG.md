@@ -16,9 +16,9 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 - **MT repetidas.** Sustituir una MT que ya tienes por un objeto al azar funciona junto al sorteo por categoría y por partida. El actualizador permite recuperar la regla en una ROM ya generada.
 
-- **Integridad del actualizador.** La copia del guardado actualiza los CRC y las huellas SHA-256 de los datos ampliados de Boundless. Se valida antes de ofrecer la descarga. La ROM de salida pasa una comprobación de cabecera y directorio de archivos.
+- **Integridad del actualizador.** Se verifican los CRC y las huellas SHA-256 del guardado, y la cabecera y el directorio de archivos de la ROM de salida.
 - **Actualizador.** Un solo selector admite una ROM y su guardado opcional. Al seleccionar ambos, las copias se descargan con el mismo nombre base.
-- **Megapiedras fijas.** El sorteo incluye 42 recogidas con guion propio, entre ellas la Pyroarite. El actualizador puede modificar también una copia del guardado para cambiar las piedras afectadas que ya están en la mochila.
+- **Megapiedras fijas.** El sorteo incluye 42 recogidas con guion propio, entre ellas la Pyroarite. El guardado se copia byte por byte y conserva las megapiedras ya obtenidas.
 - **Pokéstar Studios.** La escena de la primera película y la entrega posterior del personal usan la misma especie sorteada, tanto al equipo como al PC. Las ROM previas conservan la especie que ya tuviesen asignada.
 - **Nombres del casino y premios míticos.** El menú muestra el nombre del ataque que enseña cada MT y el nombre de los demás objetos, con su precio. Los premios de entrenadores míticos usan el aviso de objeto recibido del juego, también al volver por uno pendiente.
 - **Pokéstar Studios.** El actualizador repara el regalo al PC de una ROM antigua aunque solo se pueda identificar la especie sorteada en la entrega al equipo. También permite activar por separado el sorteo de ese regalo si sigue pendiente.
