@@ -6,6 +6,7 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## Próxima versión
 
+- **Bayas sin efecto en combate.** Nueva casilla desactivada por defecto para excluir estas bayas de los sorteos, las tiendas y las recompensas compatibles. La Torre Negra y el Cavernogal Blanco entregan bayas de combate en su lugar.
 - **Objetos del mapa por partida.** Una casilla desactivada por defecto permite volver a sortear las recogidas ordinarias compatibles al empezar una partida nueva en la misma ROM. Cada guardado conserva su reparto al continuar o reintentar.
 - **Poké Balls en tiendas.** Las tiendas conservan el surtido original de cada tipo de Ball. El actualizador repara los surtidos que se sortearon en versiones anteriores. El ajuste de precio a ₽1 sigue siendo independiente en el generador.
 - **Presentación de las MT.** El disco usa el color del tipo del ataque que enseña y la mochila muestra su descripción. El actualizador corrige también las MT ya sorteadas.
