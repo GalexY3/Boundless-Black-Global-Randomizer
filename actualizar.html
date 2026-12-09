@@ -2024,8 +2024,11 @@ const EXP_SHARE=216;
 const BB_RESTORED_HELD_ITEMS=new Set([275,541,815]); // Focus Sash, Air Balloon, Weakness Policy
 const BB_HELD_EVOLUTION_ITEMS=new Set([221,226,227,233,235,252,286,321,322,323,324,325,326,327,537,732,733]);
 function bbXItem(id){return id>=55&&id<=62;}
-function optionalRewardFilter(id,{noExpShare,noXItems}={}){
-  return (noExpShare&&id===EXP_SHARE)||(noXItems&&bbXItem(id));
+// Boundless gives IDs 164–183 no held effect or direct use in battle.
+function bbNonCombatBerry(id){return id>=164&&id<=183;}
+function optionalRewardFilter(id,{noExpShare,noXItems,noNonCombatBerries}={}){
+  return (noExpShare&&id===EXP_SHARE)||(noXItems&&bbXItem(id))||
+    (noNonCombatBerries&&bbNonCombatBerry(id));
 }
 function ordinaryRewardPool(info,options){
   return range(info.length).filter(id=>bbOrdinary(id,info[id])&&!excludedRandomItem(id)&&!bbMegaStone(id)&&
@@ -3866,6 +3869,7 @@ const WIPE_CAPTURE_SIZE=96;
 const RULE_OPTIONS_MARK=0x31504f52;
 const DEFAULT_RULE_OPTIONS={soloEvos:true,finalEvos:true,banOhko:true,replaceDuplicateTms:true,batchCandy:true};
 const RULE_OPTION_KEYS=Object.keys(DEFAULT_RULE_OPTIONS);
+const NON_COMBAT_BERRIES_BIT=0x1000;
 const REWARD_FILTERS_MARK=0x100, REWARD_FILTER_KEYS=["noHeal","noMail","noXItems"];
 const STRONG_ABILITY_BIT_START=16;
 function savedRuleOptions(arm){
@@ -3873,9 +3877,10 @@ function savedRuleOptions(arm){
   if(!block)return {...DEFAULT_RULE_OPTIONS};
   const flags=dword(arm,block.start),mask=(1<<RULE_OPTION_KEYS.length)-1;
   const abilityMask=((1<<STRONG_ABILITY_OPTIONS.length)-1)<<STRONG_ABILITY_BIT_START;
-  insist((flags&(mask|abilityMask))>0 && !(flags&~(mask|0xf00|abilityMask)) &&
+  insist((flags&(mask|abilityMask|NON_COMBAT_BERRIES_BIT))>0 && !(flags&~(mask|0xf00|abilityMask|NON_COMBAT_BERRIES_BIT)) &&
     (!(flags&0xe00)||flags&REWARD_FILTERS_MARK),"Los ajustes de reglas tienen otro formato.");
   const options=Object.fromEntries(RULE_OPTION_KEYS.map((key,i)=>[key,!(flags&(1<<i))]));
+  if(flags&NON_COMBAT_BERRIES_BIT)options.noNonCombatBerries=true;
   if(flags&REWARD_FILTERS_MARK)REWARD_FILTER_KEYS.forEach((key,i)=>{options[key]=!!(flags&(REWARD_FILTERS_MARK<<(i+1)));});
   STRONG_ABILITY_OPTIONS.forEach((key,i)=>{options[key]=!!(flags&(1<<(STRONG_ABILITY_BIT_START+i)));});
   return options;
@@ -3884,7 +3889,8 @@ async function rememberRuleOptions(editor,options){
   const disabled=RULE_OPTION_KEYS.reduce((mask,key,i)=>options[key]===false?mask|(1<<i):mask,0);
   const abilityFilters=STRONG_ABILITY_OPTIONS.reduce((mask,key,i)=>
     (options[key]??options.banAbilities)?mask|(1<<(STRONG_ABILITY_BIT_START+i)):mask,0);
-  if(!disabled&&!abilityFilters)return;
+  const berryFilter=options.noNonCombatBerries?NON_COMBAT_BERRIES_BIT:0;
+  if(!disabled&&!abilityFilters&&!berryFilter)return;
   const arm=await editor.code("arm9"),regions=extensionRegions(arm);
   const at=dword(arm,0xfb0)-0x2004000,addr=dword(arm,0x773f0),size=8;
   insist(regions[0]?.address+regions[0].size===addr && addr+size<=0x2240000,"Falta espacio para guardar las reglas.");
@@ -3895,7 +3901,7 @@ async function rememberRuleOptions(editor,options){
   const filters=options.replaceDuplicateTms===false
     ?REWARD_FILTER_KEYS.reduce((mask,key,i)=>options[key]?mask|(REWARD_FILTERS_MARK<<(i+1)):mask,REWARD_FILTERS_MARK)
     :0;
-  view.setUint32(at,disabled|filters|abilityFilters,true);
+  view.setUint32(at,disabled|filters|abilityFilters|berryFilter,true);
   view.setUint32(at+4,RULE_OPTIONS_MARK,true);
   view.setUint32(0xfb0,0x2004000+at+size,true);
   view.setUint32(0xfb4,0x2004000+out.length,true);
@@ -6513,6 +6519,16 @@ async function restoreShopBalls(editor){
   return changed;
 }
 
+async function filterBattleFacilityBerries(editor){
+  const dungeon=await editor.code("ov127"),at=0x36f2;
+  const berries=[149,150,155,157,158,210];
+  if(berries.every((id,i)=>word(dungeon,at+2*i)===id))return false;
+  insist(berries.every((_,i)=>word(dungeon,at+2*i)===169+i)&&word(dungeon,at+12)===50,
+    "No se reconoce la tabla de bayas de la Torre Negra.");
+  berries.forEach((id,i)=>putWord(dungeon,at+2*i,id));
+  return true;
+}
+
 async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,seed,options={}}={},report=null){
   const [scripts,items]=await Promise.all([editor.read("scripts"),editor.read("items")]);
   const info=items.map((_,id)=>bbItemInfo(items,id));
@@ -6525,7 +6541,9 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
       optionalRewardFilter(id,options) || options.noHeal&&info[id].healing || options.noMail&&bbMail(id))continue;
     groups[category].push(id);
   }
+  const dungeonBerries=options.noNonCombatBerries&&await filterBattleFacilityBerries(editor);
   const counts={item:0,mega:0,gmax:0,tm:0,shops:0};
+  const filteredBerry=id=>options.noNonCombatBerries&&bbNonCombatBerry(id);
   function draw(original,key,allowed=()=>true){
     const category=rewardCategory(original,info);
     if(!category)return 0;
@@ -6540,7 +6558,7 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
     report?.lines.push(["Recompensa",where,"Por categoría",bbItemName(before),bbItemName(id),quantity+" ud."]);
   }
   let rebuiltBins=false, changedOpcode=false, restoredTutorialGift=false;
-  if(field){
+  if(field||options.noNonCombatBerries){
     for(const [index,list] of CATEGORY_SOURCES.fields.entries()){
       const bank=1240+index,row=scripts[bank],normal=index?42:40,variable=index?0x8000:0x800c;
       const quantityVar=index?0x8001:0x800d;
@@ -6553,7 +6571,9 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
         if(word(row,p)!==46 || word(row,p+4)!==variable || word(row,p+10)!==quantityVar ||
           ![normal,137,CATEGORY_DYNAMIC_FIELD_COMMAND].includes(op))continue;
         if(op===CATEGORY_DYNAMIC_FIELD_COMMAND && category==="item")continue;
-        const same=op!==CATEGORY_DYNAMIC_FIELD_COMMAND && rewardCategory(previous,info)===category && !EV_GEAR.has(previous);
+        if(!field&&!filteredBerry(previous))continue;
+        const same=op!==CATEGORY_DYNAMIC_FIELD_COMMAND && rewardCategory(previous,info)===category &&
+          !EV_GEAR.has(previous)&&!filteredBerry(previous);
         const next=same&&previous!==original?previous:draw(original,bank+"/"+slot);
         if(!next || (op!==CATEGORY_DYNAMIC_FIELD_COMMAND && info[previous]?.pocket===4))continue;
         replace(row,p+6,next,bank+"/"+slot,word(row,p+12));
@@ -6563,7 +6583,7 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
         }
       }
     }
-    if(bins?.reroll){
+    if(field&&bins?.reroll){
       scripts[FIELD_TM_BIN_BANK]=installFieldTmBins(scripts[FIELD_TM_BIN_BANK],bins.salt,bins.start,false);
       rebuiltBins=true;
     }
@@ -6571,13 +6591,13 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
       const list=CATEGORY_SOURCES.tables[CATEGORY_SOURCES.grottos[index]];
       for(const [slot,original] of list.entries()){
         const at=156+slot*2,previous=word(row,at),category=rewardCategory(original,info);
-        if(!category||info[previous]?.pocket===4)continue;
-        if(previous!==original&&rewardCategory(previous,info)===category)continue;
+        if(!category||info[previous]?.pocket===4||(!field&&!filteredBerry(previous)))continue;
+        if(previous!==original&&rewardCategory(previous,info)===category&&!filteredBerry(previous))continue;
         const next=draw(original,"Gruta "+index+"/"+slot);
         if(next)replace(row,at,next,"Gruta "+index);
       }
     }
-    for(const [member,at,,,,retry] of GYM_TM_REWARDS){
+    for(const [member,at,,,,retry] of field?GYM_TM_REWARDS:[]){
       const row=scripts[member];
       if(!retry&&word(row,at-4)===TM_REWARD_COMMAND&&BB_TM_INDEX.has(word(row,at))&&
         npcAwardMatches157(row,at,1,2805,TM_REWARD_COMMAND)){
@@ -6594,7 +6614,7 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
       }
     }
   }
-  if(npc){
+  if(npc||options.noNonCombatBerries){
     const entries=[...Object.entries(NPC_GIFTS_157).flatMap(([bank,rows])=>rows.map(data=>[Number(bank),...data])),
       ...CATEGORY_SOURCES.extra];
     for(const [bank,originalAt,original,qty,global,checkDelta,checkVar,duplicateDelta] of entries){
@@ -6604,7 +6624,7 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
         [originalAt,originalAt+4].find(p=>npcAwardMatches157(row,p,qty,global,TM_REWARD_COMMAND));
       if(at===undefined)continue;
       const previous=word(row,at),opcode=word(row,at-4);
-      if(info[previous]?.pocket===4)continue;
+      if(info[previous]?.pocket===4||(!npc&&!filteredBerry(previous)))continue;
       const check=at+checkDelta,duplicate=at+duplicateDelta;
       if(checkDelta!==undefined&&(word(row,check-2)!==183||word(row,check+2)!==qty||
         word(row,check+4)!==checkVar||![original,previous].includes(word(row,check))))continue;
@@ -6619,7 +6639,7 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
       }
       const tutorialX=bank===872&&originalAt===102;
       const allowed=id=>!tutorialX||bbXItem(id);
-      const next=previous!==original&&rewardCategory(previous,info)===category&&!EV_GEAR.has(previous)&&allowed(previous)
+      const next=previous!==original&&rewardCategory(previous,info)===category&&!EV_GEAR.has(previous)&&!filteredBerry(previous)&&allowed(previous)
         ?previous:draw(original,bank+"/"+originalAt,allowed);
       if(!next)continue;
       replace(row,at,next,bank+"/"+originalAt,qty);
@@ -6628,7 +6648,7 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
       if(opcode===TM_REWARD_COMMAND){putWord(row,at-4,42);changedOpcode=true;}
     }
     const burgh=scripts[976],burghAt=650,burghStone=word(burgh,burghAt);
-    if(npcAwardMatches157(burgh,burghAt,1,2805)&&(!bbMegaStone(burghStone)||burghStone===653) &&
+    if(npc&&npcAwardMatches157(burgh,burghAt,1,2805)&&(!bbMegaStone(burghStone)||burghStone===653) &&
       info[burghStone]?.pocket!==4){
       const next=draw(653,"Regalo de Burgh");
       if(next){
@@ -6641,7 +6661,8 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
       const row=scripts[bank],previous=word(row,at+2);
       if(word(row,at)!==181||word(row,check)!==183||word(row,check+2)!==previous||
         word(row,at+4)!==1||word(row,check+4)!==1||word(row,at+6)!==variable||word(row,check+6)!==variable||
-        info[previous]?.pocket===4||(previous!==original&&rewardCategory(previous,info)===rewardCategory(original,info)))continue;
+        info[previous]?.pocket===4||(!npc&&!filteredBerry(previous))||
+        (previous!==original&&rewardCategory(previous,info)===rewardCategory(original,info)&&!filteredBerry(previous)))continue;
       const next=draw(original,bank+"/"+at);
       if(next){
         replace(row,at+2,next,bank+"/"+at);
@@ -6649,12 +6670,13 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
       }
     }
   }
-  if(field||shops){
+  if(field||shops||options.noNonCombatBerries){
     const story=await editor.read("story"),row=scripts[1321];
     for(const [i,[at,original]] of GAME_CORNER_PRIZES.entries()){
       if(word(row,at-4)!==40 || word(row,at-2)!==0x8004)continue;
       const previous=word(row,at),category=rewardCategory(original,info);
-      if(!category||info[previous]?.pocket===4 || (previous!==original&&rewardCategory(previous,info)===category))continue;
+      if(!category||info[previous]?.pocket===4||(!field&&!shops&&!filteredBerry(previous))||
+        (previous!==original&&rewardCategory(previous,info)===category&&!filteredBerry(previous)))continue;
       const cell=tradeMessage(story[692],i===19?51:15+i),price=cell.value.match(/ ([\d,]+)$/)?.[1];
       if(!price)continue;
       const next=draw(original,"Canje del casino "+i,id=>bbItemName(id).length+price.length+1<cell.capacity);
@@ -6712,7 +6734,7 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
   }
   if(rebuiltBins)await relocateExpandedScripts(editor,scripts);
   if(report)report.categoryRewards=counts;
-  return rebuiltBins||changedOpcode||restoredTutorialGift||counts.item+counts.mega+counts.gmax+counts.tm>0;
+  return dungeonBerries||rebuiltBins||changedOpcode||restoredTutorialGift||counts.item+counts.mega+counts.gmax+counts.tm>0;
 }
 
 async function randomizeNpcGifts157(editor,options=null,report=null,onlyFilters=false){
@@ -6741,7 +6763,7 @@ async function randomizeNpcGifts157(editor,options=null,report=null,onlyFilters=
       seed=h>>>0;
     }
   }
-  const pool=ordinaryRewardPool(info,{noHeal,noMail,noXItems});
+  const pool=ordinaryRewardPool(info,{...options,noHeal,noMail,noXItems});
   insist(pool.length>1,"Faltan los objetos de Boundless para sortear los regalos.");
   let changed=0,checks=0;
   for(const [key,locations] of Object.entries(NPC_GIFTS_157)){
@@ -7150,7 +7172,7 @@ async function battleEdition157(file,enableGifts,options=null,report=null){
     await ed.reserveBattleArm();
   }
   const statusHeap=await fitPokemonStatusHeap(ed);
-  const gifts=(enableGifts||options?.noExpShare||options?.noXItems) &&
+  const gifts=(enableGifts||options?.noExpShare||options?.noXItems||options?.noNonCombatBerries) &&
     await randomizeNpcGifts157(ed,options,report,!enableGifts);
   const captureRadar=await installCaptureRadar(ed,arm);
   return !installed||moveKey||statusHeap||gifts||captureRadar?ed.result():null;
@@ -7417,7 +7439,7 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true,starterRero
       const localized=await englishGameEdition(megaDex||abilities||beforeDex||file);
       const prepared=localized||megaDex||abilities||beforeDex;
       const category=romEditor(prepared||file);
-      const changed=(fieldTms||npcGifts)&&await categoryRewardEdition(category,{field:fieldTms,npc:npcGifts,shops:fieldTms,options:rules});
+      const changed=(fieldTms||npcGifts||rules.noNonCombatBerries)&&await categoryRewardEdition(category,{field:fieldTms,npc:npcGifts,shops:fieldTms,options:rules});
       const shopBalls=await restoreShopBalls(category);
       const moves=tmMoves && await randomizeTMMoves(category,rules);
       const presentation=await syncTMPresentation(category);
@@ -7449,7 +7471,7 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true,starterRero
   const fossils=dynamicFossils && await dynamicFossilEdition(fossil||upgradedNpc||compatibility||final);
   const localized=await englishGameEdition(fossils||fossil||upgradedNpc||compatibility||final);
   const category=romEditor(localized||fossils||fossil||upgradedNpc||compatibility||final);
-  const rewards=(fieldTms||npcGifts)&&await categoryRewardEdition(category,{field:fieldTms,npc:npcGifts,shops:fieldTms,options:rules});
+  const rewards=(fieldTms||npcGifts||rules.noNonCombatBerries)&&await categoryRewardEdition(category,{field:fieldTms,npc:npcGifts,shops:fieldTms,options:rules});
   const shopBalls=await restoreShopBalls(category);
   const moves=tmMoves && await randomizeTMMoves(category,rules);
   const presentation=await syncTMPresentation(category);
