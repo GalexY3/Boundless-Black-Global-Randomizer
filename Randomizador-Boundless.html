@@ -1992,14 +1992,16 @@ async function editStudioGift(editor,scripts,pick,report=null){
   const box=122;
   insist(word(row,box)===290 && word(row,box+2)===0x8010 && word(row,box+8)===25,
     "No se reconoce la entrega al PC de Pokéstar Studios.");
-  if(word(row,at+4)!==25 || word(row,at+6)!==1){
-    const next=word(row,at+4);
-    if(word(row,box+4)===next && word(row,box+6)===0)return false;
-    insist(word(row,box+4)===25 && word(row,box+6)===1,"Los premios de Pokéstar Studios no coinciden.");
-    putWord(row,box+4,next);putWord(row,box+6,0);
-    return true;
+  const original=pos=>word(row,pos+4)===25&&word(row,pos+6)===1;
+  const fixed=[at,box].filter(original);
+  if(fixed.length<2){
+    const chosen=[at,box].filter(pos=>!original(pos)),species=word(row,chosen[0]+4);
+    insist(species!==25&&BASE_IDS.includes(species)&&chosen.every(pos=>word(row,pos+4)===species&&word(row,pos+6)===0),
+      "Los premios de Pokéstar Studios no coinciden.");
+    for(const pos of fixed){putWord(row,pos+4,species);putWord(row,pos+6,0);}
+    return fixed.length>0;
   }
-  const next=pick(25);
+  const next=pick?.(25);
   if(!next || next===25)return false;
   const dialogue=(await editor.read("story"))[200];
   for(const [id,from,to] of [

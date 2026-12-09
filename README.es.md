@@ -27,6 +27,8 @@ Para compartir una partida, exporta los ajustes con la semilla. Usad el mismo ar
 
 Las opciones de generación, como el NPC, las grutas, el reparto de habilidades, los movimientos por ejemplar y los premios de combate, se conservan cuando ya están activadas en la ROM. Si ya activaste el NPC de cambio de forma, el actualizador amplía su catálogo en tu partida. Para activar una opción de generación desde cero, usa una copia limpia. La adaptación a Boundless Black 2 **v1.0.8** se sigue por separado. [Tarea #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14).
 
+En el actualizador, **Sortear el Pokémon pendiente de Pokéstar Studios** permite activar ese regalo por separado. Se conserva la especie ya sorteada y se repara el envío al PC de las ROM antiguas que todavía entregaban a Pikachu Coqueta con el equipo lleno. Los Pokémon ya recibidos siguen en sus cajas.
+
 ### Cambiar los ataques que enseñan las MT
 
 En la versión de desarrollo de `main`, abre **Objetos y MT** y marca **Sortear qué ataque enseña cada MT**. La casilla está desactivada en todos los perfiles. Si la activas, las 119 MT existentes pueden enseñar ataques del catálogo de Boundless, incluidos los de novena generación. Por ejemplo, la MT35 puede enseñar Ivy Cudgel. El disco y la descripción muestran el tipo y el efecto del ataque sorteado. Las MO conservan sus ataques y se aplica el veto de movimientos fulminantes si lo tienes activado.
