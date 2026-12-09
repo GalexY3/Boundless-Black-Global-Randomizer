@@ -6,6 +6,7 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## Próxima versión
 
+- **Generación y actualización.** La reserva de memoria se recalcula al combinar parches compatibles. Si una combinación supera el presupuesto de arranque, la interfaz muestra ese motivo. Los errores sin traducción conservan su detalle original.
 - **Filtros de habilidades.** Superguarda, Potencia, Energía Pura, Amor Filial, Veleta, Trampa Arena y Sombratrampa tienen casillas independientes, desmarcadas por defecto. Los ajustes antiguos con el filtro conjunto activado marcan las siete al importarse.
 - **Tres habilidades.** Con la casilla activada, todas las fichas compatibles, incluidas las Megas y los Gigantamax, tienen dos habilidades normales y una oculta. Las formas que dependen de sus habilidades propias conservan su repertorio. El actualizador puede completar las triples existentes y regenerar las fichas.
 - **Gigantamax en la Pokédex.** Activa la casilla para recorrer las fichas Gigantamax con **Y** en **INFO**, como las Megas.
