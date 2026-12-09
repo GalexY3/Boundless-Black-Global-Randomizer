@@ -622,13 +622,15 @@ function romEditor(file){
 
 // Boundless v1.0 stores ordinary personal records and a lookup table in the same NARC.
 // Entry 709 is that lookup table (2172 bytes). Only live 76-byte records can be edited.
-const PERSONAL_BROKEN = new Set([23,25,37,71,74,141,185]);
+const STRONG_ABILITY_FILTERS={25:"banWonderGuard", 37:"banHugePower", 74:"banPurePower", 185:"banParentalBond", 141:"banMoody", 71:"banArenaTrap", 23:"banShadowTag"};
+const STRONG_ABILITY_OPTIONS=Object.values(STRONG_ABILITY_FILTERS);
 // GlobalConstants in the supplied Universal Pokemon Randomizer ZX 4.6.1.
 const ZX_NEGATIVE=new Set([129,112,54,103,100]);
 const ZX_BAD=new Set([58,57,107,108,119,118,188,222,223,132,131,140,180,217]);
-function abilityFiltersOn(o){return o.banAbilities || o.banBad || o.banNegative;}
+function abilityFiltersOn(o){return STRONG_ABILITY_OPTIONS.some(key=>o[key]??o.banAbilities) || o.banBad || o.banNegative;}
 function excludedAbility(id,o){
-  return id===WIMP_OUT || (o.banAbilities && PERSONAL_BROKEN.has(id)) || (o.banBad && ZX_BAD.has(id)) ||
+  const filter=STRONG_ABILITY_FILTERS[id];
+  return id===WIMP_OUT || (filter && (o[filter]??o.banAbilities)) || (o.banBad && ZX_BAD.has(id)) ||
     (o.banNegative && ZX_NEGATIVE.has(id));
 }
 const PERSONAL_SIGNATURE = new Set([
@@ -948,7 +950,7 @@ async function upgradeTripleAbilities(file,enabled){
   if(!enabled&&!installed)return null;
   const stats=await ed.read("stats"),transforms=module.subarray(TRANSFORM_RULES,TRANSFORM_END);
   const report={abilities:0,transformAbilities:0,lines:[]};
-  const options={seed:"habilidades al actualizar",preserveAbilities:true};
+  const options={...savedRuleOptions(await ed.code("arm9")),seed:"habilidades al actualizar",preserveAbilities:true};
   const changed=completePersonalAbilities(stats,personalAbilityPools(stats,options),options,report,personalNames(stats));
   const original=transforms.slice();
   const pairs=prepareBattleAbilityPairs(stats,transforms,report);
@@ -3830,18 +3832,24 @@ const RULE_OPTIONS_MARK=0x31504f52;
 const DEFAULT_RULE_OPTIONS={soloEvos:true,finalEvos:true,banOhko:true,replaceDuplicateTms:true,batchCandy:true};
 const RULE_OPTION_KEYS=Object.keys(DEFAULT_RULE_OPTIONS);
 const REWARD_FILTERS_MARK=0x100, REWARD_FILTER_KEYS=["noHeal","noMail","noXItems"];
+const STRONG_ABILITY_BIT_START=16;
 function savedRuleOptions(arm){
   const block=extensionRegions(arm).find(r=>r.size===8&&dword(arm,r.start+4)===RULE_OPTIONS_MARK);
   if(!block)return {...DEFAULT_RULE_OPTIONS};
   const flags=dword(arm,block.start),mask=(1<<RULE_OPTION_KEYS.length)-1;
-  insist((flags&mask)>0 && !(flags&~(mask|0xf00)) && (!(flags&0xe00)||flags&REWARD_FILTERS_MARK),"Los ajustes de reglas tienen otro formato.");
+  const abilityMask=((1<<STRONG_ABILITY_OPTIONS.length)-1)<<STRONG_ABILITY_BIT_START;
+  insist((flags&(mask|abilityMask))>0 && !(flags&~(mask|0xf00|abilityMask)) &&
+    (!(flags&0xe00)||flags&REWARD_FILTERS_MARK),"Los ajustes de reglas tienen otro formato.");
   const options=Object.fromEntries(RULE_OPTION_KEYS.map((key,i)=>[key,!(flags&(1<<i))]));
   if(flags&REWARD_FILTERS_MARK)REWARD_FILTER_KEYS.forEach((key,i)=>{options[key]=!!(flags&(REWARD_FILTERS_MARK<<(i+1)));});
+  STRONG_ABILITY_OPTIONS.forEach((key,i)=>{options[key]=!!(flags&(1<<(STRONG_ABILITY_BIT_START+i)));});
   return options;
 }
 async function rememberRuleOptions(editor,options){
   const disabled=RULE_OPTION_KEYS.reduce((mask,key,i)=>options[key]===false?mask|(1<<i):mask,0);
-  if(!disabled)return;
+  const abilityFilters=STRONG_ABILITY_OPTIONS.reduce((mask,key,i)=>
+    (options[key]??options.banAbilities)?mask|(1<<(STRONG_ABILITY_BIT_START+i)):mask,0);
+  if(!disabled&&!abilityFilters)return;
   const arm=await editor.code("arm9"),regions=extensionRegions(arm);
   const at=dword(arm,0xfb0)-0x2004000,addr=dword(arm,0x773f0),size=8;
   insist(regions[0]?.address+regions[0].size===addr && addr+size<=0x2240000,"Falta espacio para guardar las reglas.");
@@ -3852,7 +3860,7 @@ async function rememberRuleOptions(editor,options){
   const filters=options.replaceDuplicateTms===false
     ?REWARD_FILTER_KEYS.reduce((mask,key,i)=>options[key]?mask|(REWARD_FILTERS_MARK<<(i+1)):mask,REWARD_FILTERS_MARK)
     :0;
-  view.setUint32(at,disabled|filters,true);
+  view.setUint32(at,disabled|filters|abilityFilters,true);
   view.setUint32(at+4,RULE_OPTIONS_MARK,true);
   view.setUint32(0xfb0,0x2004000+at+size,true);
   view.setUint32(0xfb4,0x2004000+out.length,true);
