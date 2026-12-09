@@ -2091,6 +2091,46 @@ function tmMovePool(rows,names,banOhko){
   });
 }
 
+const TM_PRESENTATION_CODE="10b504001e4b9847002802d020001d4b984710bd10b50400fff7f2ff002807d0194b9847112803d80ca14000085a10bd20000121154b984710bd2cb52000fff7dfff009a002802d00400c9225200019b002002210e4da8472cbdc04692018e019d0193019a019c0162029b0198019601900195019901910194018f019701cc05bd6a0202e56a020221170202711121025d870402";
+const TM_PRESENTATION_ENTRY={tm_move_palette:20,tm_move_description:58};
+
+const TM_PRESENTATION_MARK=0x31504d54;
+
+async function syncTMPresentation(editor){
+  const arm=await editor.code("arm9"),base=0x2004000;
+  if(tmMoveOffsets(arm).every((p,i)=>word(arm,p)===TM_ORIGINAL_MOVES[i]))return false;
+  const regions=extensionRegions(arm),code=bbDexHex(TM_PRESENTATION_CODE);
+  const installed=regions.find(({start,size})=>dword(arm,start+size-4)===TM_PRESENTATION_MARK);
+  const address=installed?.address??dword(arm,0x773f0);
+  const hooks=[[0x20266d0,0xfd4ef1ea,"tm_move_palette"],[0x20267d6,0xffc1f021,"tm_move_description"]];
+  const calls=hooks.map(([pc,original,entry])=>{
+    const jump=new Uint8Array(4),at=pc-base;
+    bbDexBranch(jump,0,pc,address+TM_PRESENTATION_ENTRY[entry]);
+    insist(dword(arm,at)===(installed?dword(jump,0):original),"No se reconoce la presentación de las MT en esta ROM.");
+    return [at,jump];
+  });
+  if(installed)return false;
+
+  await editor.reserveBattleArm(0x94ca4);
+  const table=dword(arm,0xfb0)-base,size=code.length+4;
+  insist(regions[0]?.address+regions[0].size===address && address+size<=0x2240000,
+    "No hay espacio para los iconos y las descripciones de las MT.");
+  const out=new Uint8Array(arm.length+size+16),v=new DataView(out.buffer);
+  out.set(arm.subarray(0,table));
+  out.set(code,table);
+  out.set(arm.subarray(table),table+size);
+  for(const [at,jump] of calls)out.set(jump,at);
+  v.setUint32(table+size-4,TM_PRESENTATION_MARK,true);
+  v.setUint32(0xfb0,base+table+size,true);
+  v.setUint32(0xfb4,base+out.length,true);
+  v.setUint32(0x773f0,address+size,true);
+  v.setUint32(out.length-16,address,true);
+  v.setUint32(out.length-12,size,true);
+  fitBootHeap(out);
+  editor.replaceCode("arm9",out);
+  return true;
+}
+
 async function randomizeTMMoves(editor,{seed,banOhko}={},report=null){
   const arm=await editor.code("arm9"),slots=tmMoveOffsets(arm);
   // Preserve the assignments already installed by an earlier update or ROM mod.
@@ -4375,7 +4415,7 @@ function fitBootHeap(arm){
       CAPTURE_HUD_MARK,TM_DUPLICATE_MARK,TM_DUPLICATE_LEGACY_MARK,MEGA_DEX_TAG,
       CANDY_BATCH_TAG,STATIC_CAPTURE_MARK,RULE_OPTIONS_MARK,WILD_SHINY_RETRY_MARK,
       DYNAMIC_FIELD_MARK,BATTLE_RULES_MARK,VIAL_Y_MARK,VIAL_REGISTER_MARK,
-      RIVAL_RULES_MARK,VIAL_FIRST_CENTER_MARK,VIAL_SHORTCUT_TABLE_MARK
+      RIVAL_RULES_MARK,VIAL_FIRST_CENTER_MARK,VIAL_SHORTCUT_TABLE_MARK,TM_PRESENTATION_MARK
     ]);
     let previous=end;
     for(const {address,size,start} of regions){
@@ -7306,8 +7346,9 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true,starterRero
       const category=romEditor(prepared||file);
       const changed=(fieldTms||npcGifts)&&await categoryRewardEdition(category,{field:fieldTms,npc:npcGifts,shops:fieldTms,options:rules,cheapBalls:true});
       const moves=tmMoves && await randomizeTMMoves(category,rules);
+      const presentation=await syncTMPresentation(category);
       const rivals=await installRivalRules(category,{trainerAI,trainerDamage});
-      const rom=changed||moves||rivals?category.result():prepared;
+      const rom=changed||moves||presentation||rivals?category.result():prepared;
       return rom?{rom,updated:0}:null;
     }
   }
@@ -7336,8 +7377,9 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true,starterRero
   const category=romEditor(localized||fossils||fossil||upgradedNpc||compatibility||final);
   const rewards=(fieldTms||npcGifts)&&await categoryRewardEdition(category,{field:fieldTms,npc:npcGifts,shops:fieldTms,options:rules,cheapBalls:true});
   const moves=tmMoves && await randomizeTMMoves(category,rules);
+  const presentation=await syncTMPresentation(category);
   const rivals=await installRivalRules(category,{trainerAI,trainerDamage});
-  if(rewards||moves||rivals){
+  if(rewards||moves||presentation||rivals){
     return {rom:category.result(),updated:base?.updated||0};
   }
   return localized||fossils||fossil||upgradedNpc||compatibility||candies||megaDex||abilities||gyms||reroll||capture||mega||battleInfo||eggs||ban||changes||expedition||encounters||modern

@@ -20,7 +20,7 @@ For an existing ROM with fixed starters, use the updater’s **Roll starters in-
 
 ### Changing the moves taught by TMs
 
-In the development version on `main`, open **Items & TMs** and select **Randomize the move taught by each TM**. This option is off in every preset. When enabled, the existing 119 TMs can teach moves from Boundless, including Generation IX moves. For example, TM35 can teach Ivy Cudgel. HMs keep their moves. The one-hit KO ban still applies if enabled.
+In the development version on `main`, open **Items & TMs** and select **Randomize the move taught by each TM**. This option is off in every preset. When enabled, the existing 119 TMs can teach moves from Boundless, including Generation IX moves. For example, TM35 can teach Ivy Cudgel. The disc color and Bag description match the assigned move. HMs keep their moves. The one-hit KO ban still applies if enabled.
 
 The updater has its own unchecked box with the same name. Select it to randomize an existing ROM with its original TM assignments. Updating again preserves assignments that are already randomized.
 
