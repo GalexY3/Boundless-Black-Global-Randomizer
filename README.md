@@ -1,6 +1,6 @@
 # Boundless Black Global Randomizer
 
-[Download v1.7.10](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.10) · [Guía en español](README.es.md) · [Changelog](CHANGELOG.md)
+[Download v1.7.11](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.11) · [Guía en español](README.es.md) · [Changelog](CHANGELOG.md)
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
 
