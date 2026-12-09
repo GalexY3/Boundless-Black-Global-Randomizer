@@ -6,6 +6,8 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## Próxima versión
 
+- **Pokédex.** Una opción añade fichas de evolución a la pantalla INFO. Pulsa SELECT para ver el Pokémon de destino, la condición y las demás rutas. Las fichas se crean a partir de las evoluciones de la ROM.
+
 - **MT repetidas.** Sustituir una MT que ya tienes por un objeto al azar funciona junto al sorteo por categoría y por partida. El actualizador permite recuperar la regla en una ROM ya generada.
 
 - **Integridad del actualizador.** La copia del guardado actualiza los CRC y las huellas SHA-256 de los datos ampliados de Boundless. Se valida antes de ofrecer la descarga. La ROM de salida pasa una comprobación de cabecera y directorio de archivos.
