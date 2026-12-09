@@ -6,6 +6,7 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## Próxima versión
 
+- **Actualizador.** Se conservan las recogidas de megapiedras que ya tienen una sustitución válida aunque el objeto original esté excluido del catálogo. La lista de premios de las MT repetidas se lee del cartucho para liberar memoria de arranque.
 - **Protección de las MO.** Sus ataques quedan fuera del sorteo de MT y sus entregas conservan los objetos originales. El actualizador vuelve a sortear solo las MT que habían recibido un ataque de MO.
 - **Objetos de legendarios.** Al excluir legendarios y singulares, el sorteo omite sus objetos exclusivos y piedras de transformación. Las máscaras de Ogerpon, los Drives de Genesect y las Memories de Silvally siguen en el sorteo.
 

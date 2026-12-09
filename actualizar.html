@@ -132,13 +132,15 @@ function narc(bytes,key){
   insist(p===bytes.length && parts.BTAF && parts.GMIF && parts.BTNF,error);
   const [ft,ftEnd]=parts.BTAF,[gm,gmEnd]=parts.GMIF,count=word(bytes,ft+8);
   const expected=ARCHIVES[key]?.[2] ?? NAMED[key]?.[1];
-  insist(count>0 && (expected==null || count===expected || ((key==="story"||key==="text")&&count===expected+1) || (key==="story"&&[expected+2,expected+3].includes(count)) || (key==="text"&&(count===500||count>=503&&count<=518))) && ft+12+count*8<=ftEnd,error);
+  insist(count>0 && (expected==null || count===expected || ((key==="story"||key==="text")&&count===expected+1) || (key==="story"&&[expected+2,expected+3].includes(count)) || (key==="text"&&(count===500||count>=503&&count<=518)) || (key==="scripts"&&count===expected+1)) && ft+12+count*8<=ftEnd,error);
   const entries=[];let last=0;
   for(let i=0;i<count;i++){
     const pos=ft+12+8*i,lo=dword(bytes,pos),hi=dword(bytes,pos+4);
     insist(lo>=last && hi>=lo && gm+8+hi<=gmEnd,error);
     entries.push(bytes.subarray(gm+8+lo,gm+8+hi));last=hi;
   }
+  if(key==="scripts"&&count===expected+1)
+    insist(dword(entries[expected],0)===TM_DUPLICATE_ARCHIVE_MARK,error);
   return {bytes,entries};
 }
 function wildSlots(entries){
@@ -2301,7 +2303,7 @@ function bbPickupRecords(scripts,runTokens=false){
   // The routine is byte-aligned; the surrounding data can contain u8 operands.
   const head=[9,0x8000,9,0x8001,42,0x8000],tail=[28,2805,10,0x8001,10,0x8000];
   scripts.forEach((a,member)=>{
-    if(!a||member===1240||member===1241)return;
+    if(!a||member===1240||member===1241||member===TM_DUPLICATE_ARCHIVE_MEMBER)return;
     for(let p=0;p+32<=a.length;p++){
       if(a[p]!==9||!head.every((v,j)=>word(a,p+2*j)===v))continue;
       if(word(a,p+14)!==42||word(a,p+16)!==0x8001)continue;
@@ -4474,7 +4476,7 @@ function fitBootHeap(arm){
     const known=new Set([
       0x314f5645,0x37495145,0x314c4956,0x34353142,0x354f484b,0x37354242,
       WIPE_TAG,TRAINER_MARK,TRAINER_MEGA_MARK,INDIVIDUAL_MOVES_MARK,PARTY_DEX_MARK,
-      CAPTURE_HUD_MARK,TM_DUPLICATE_MARK,TM_DUPLICATE_LEGACY_MARK,MEGA_DEX_TAG,
+      CAPTURE_HUD_MARK,...TM_DUPLICATE_MARKS,MEGA_DEX_TAG,
       CANDY_BATCH_TAG,STATIC_CAPTURE_MARK,RULE_OPTIONS_MARK,WILD_SHINY_RETRY_MARK,
       DYNAMIC_FIELD_MARK,RUN_REWARDS_MARK,BATTLE_RULES_MARK,VIAL_Y_MARK,VIAL_REGISTER_MARK,
       RIVAL_RULES_MARK,VIAL_FIRST_CENTER_MARK,VIAL_SHORTCUT_TABLE_MARK,TM_PRESENTATION_MARK,DEX_EVOLUTION_MARK
@@ -5217,6 +5219,7 @@ function fieldTmRecords(scripts,runTokens=false){
   const before=vars.flatMap(v=>[9,v]),after=[204,0x8006,28,2800,...vars.slice().reverse().flatMap(v=>[10,v])];
   function matches(row,at,pattern){return pattern.every((v,i)=>word(row,at+2*i)===v);}
   scripts.forEach((a,member)=>{
+    if(member===TM_DUPLICATE_ARCHIVE_MEMBER)return;
     for(let p=0;p+100<=a.length;p++){
       if(a[p]!==9 || !matches(a,p,before) || !matches(a,p+64,after))continue;
       if(!vars.slice(0,6).every((v,i)=>word(a,p+28+i*6)===42 && word(a,p+30+i*6)===v))continue;
@@ -5280,6 +5283,13 @@ function hasRunRewards(arm){
 const TM_DUPLICATE_CODE="f0b581b00e0005000f4fb8470400283728003100b84705000c49014019200001326a926810580022094b9847002806d0084d2888084988474000401945882580002001b0f0bdc046e9481502ffff000039850002decafade49570002";
 const TM_DUPLICATE_MARK=0x314d5444;
 const TM_DUPLICATE_LEGACY_MARK=0x324d5444;
+const TM_DUPLICATE_ARCHIVE_MARK=0x334d5444;
+const TM_DUPLICATE_ARCHIVE_LEGACY_MARK=0x344d5444;
+const TM_DUPLICATE_MARKS=[TM_DUPLICATE_MARK,TM_DUPLICATE_LEGACY_MARK,TM_DUPLICATE_ARCHIVE_MARK,TM_DUPLICATE_ARCHIVE_LEGACY_MARK];
+// See nativo/mt-repetidas-archivo.s. The pool lives in the last script archive member.
+const TM_DUPLICATE_ARCHIVE_CODE="70b582b004000d00124b9847060020002900114b98470400286a8068642189004058210000220d4b984700280ed00f480b4b9847430004330222009201a804803821094a074da84701a804883480002002b070bde948150211491502398500024957000241a904021b070000decafade";
+const TM_DUPLICATE_ARCHIVE_COUNT=108;
+const TM_DUPLICATE_ARCHIVE_MEMBER=1819;
 const TM_REWARD_COMMAND=137;
 const TM_COMMAND_FLAGS=0x1aeb9, TM_COMMAND_HANDLER=0x1b39c, TM_LEGACY_HANDLER=0x02236d9d;
 
@@ -5373,18 +5383,35 @@ async function gymTmEdition(file,seed=null,report=null,reroll=true){
 }
 
 const TM_REWARD_POOL_OFFSET=(TM_DUPLICATE_CODE.length/2+1)&~1;
-function installedTmRewardPool(arm,regions=extensionRegions(arm)){
-  const region=regions.find(r=>[TM_DUPLICATE_MARK,TM_DUPLICATE_LEGACY_MARK].includes(dword(arm,r.start+r.size-4)));
+function installedTmRewardPool(arm,scripts=null){
+  const region=extensionRegions(arm).find(r=>TM_DUPLICATE_MARKS.includes(dword(arm,r.start+r.size-4)));
   if(!region)return null;
+  const marker=dword(arm,region.start+region.size-4);
+  const external=marker===TM_DUPLICATE_ARCHIVE_MARK||marker===TM_DUPLICATE_ARCHIVE_LEGACY_MARK;
+  const error="No se reconoce la lista de objetos de las MT repetidas.";
+  if(external){
+    const at=region.start+TM_DUPLICATE_ARCHIVE_COUNT,count=dword(arm,at);
+    insist(region.size===TM_DUPLICATE_ARCHIVE_CODE.length/2+4 && count>1,error);
+    if(!scripts)return {at,external};
+    const row=scripts[TM_DUPLICATE_ARCHIVE_MEMBER];
+    insist(row?.length===4+count*2 && dword(row,0)===TM_DUPLICATE_ARCHIVE_MARK,error);
+    return {at,external,ids:range(count).map(i=>word(row,4+i*2))};
+  }
   const at=region.start+TM_REWARD_POOL_OFFSET,count=word(arm,at);
-  insist(count>1&&at+2+count*2<=region.start+region.size-4,"No se reconoce la lista de objetos de las MT repetidas.");
-  return {at,ids:range(count).map(i=>word(arm,at+2+2*i))};
+  insist(count>1&&at+2+count*2<=region.start+region.size-4,error);
+  return {at,external,ids:range(count).map(i=>word(arm,at+2+i*2))};
+}
+
+function duplicateTmArchiveRow(pool){
+  const row=new Uint8Array(4+pool.length*2);
+  new DataView(row.buffer).setUint32(0,TM_DUPLICATE_ARCHIVE_MARK,true);
+  pool.forEach((id,i)=>putWord(row,4+i*2,id));
+  return row;
 }
 async function installDuplicateTmRewards(ed,options){
   const arm=await ed.code("arm9"),regions=extensionRegions(arm);
-  const installed=installedTmRewardPool(arm,regions);
-  const items=await ed.read("items"),info=items.map((_,id)=>bbItemInfo(items,id));
-  const scripts=await ed.read("scripts");
+  const [items,scripts]=await Promise.all([ed.read("items"),ed.read("scripts")]);
+  const info=items.map((_,id)=>bbItemInfo(items,id)),installed=installedTmRewardPool(arm,scripts);
   const run=regions.find(r=>dword(arm,r.start+r.size-4)===RUN_REWARDS_MARK);
   const tmTokenCount=run?word(arm,run.start+328+8):0;
   const isTm=id=>BB_TM_INDEX.has(id)||(id>=0xd000&&id<0xd000+tmTokenCount);
@@ -5409,16 +5436,22 @@ async function installDuplicateTmRewards(ed,options){
     scripts[FIELD_TM_BIN_BANK]=installFieldTmBins(bank,bins.salt,bins.start,true,bins.byRun);
     expanded=true;
   }
-  if(expanded)await relocateExpandedScripts(ed,scripts);
-
   if(installed){
-    const {at,ids}=installed;
+    const {at,ids,external}=installed;
     const pool=ids.filter(id=>!info[id]?.reusable&&!optionalRewardFilter(id,options??{}));
-    if(pool.length===ids.length)return;
     insist(pool.length>1,"Faltan los objetos de campo para sustituir las MT repetidas.");
-    arm.fill(0,at+2,at+2+ids.length*2);
-    putWord(arm,at,pool.length);
-    pool.forEach((id,i)=>putWord(arm,at+2+i*2,id));
+    if(pool.length!==ids.length){
+      if(external){
+        scripts[TM_DUPLICATE_ARCHIVE_MEMBER]=duplicateTmArchiveRow(pool);
+        new DataView(arm.buffer,arm.byteOffset,arm.byteLength).setUint32(at,pool.length,true);
+        expanded=true;
+      }else{
+        arm.fill(0,at+2,at+2+ids.length*2);
+        putWord(arm,at,pool.length);
+        pool.forEach((id,i)=>putWord(arm,at+2+i*2,id));
+      }
+    }
+    if(expanded)await relocateExpandedScripts(ed,scripts);
     return;
   }
 
@@ -5438,21 +5471,19 @@ async function installDuplicateTmRewards(ed,options){
     ((overlay[TM_COMMAND_FLAGS]===0&&previous===0)||legacy),
     "El comando de guion de las MT ya está ocupado.");
 
-  const payload=bbDexHex(TM_DUPLICATE_CODE),poolOffset=TM_REWARD_POOL_OFFSET;
-  const size=(poolOffset+2+2*pool.length+7)&~3;
+  const payload=bbDexHex(TM_DUPLICATE_ARCHIVE_CODE),size=payload.length+4;
+  insist(scripts.length===TM_DUPLICATE_ARCHIVE_MEMBER &&
+    dword(payload,TM_DUPLICATE_ARCHIVE_COUNT-4)===TM_DUPLICATE_ARCHIVE_MEMBER &&
+    dword(payload,TM_DUPLICATE_ARCHIVE_COUNT)===0xdefacade,"No se reconoce la tabla nativa de objetos.");
   const table=dword(arm,0xfb0)-0x2004000,address=dword(arm,0x773f0);
   insist(regions[0].address+regions[0].size===address && address+size<=0x2240000,
     "No hay espacio para el sorteo de MT repetidas.");
-  const marker=payload.findIndex((_,p)=>dword(payload,p)===0xdefacade);
-  insist(marker>=0,"No se reconoce la tabla nativa de objetos.");
   const out=new Uint8Array(arm.length+size+16),view=new DataView(out.buffer);
   out.set(arm.subarray(0,table));
   out.set(payload,table);
   out.set(arm.subarray(table),table+size);
-  view.setUint32(table+marker,address+poolOffset,true);
-  putWord(out,table+poolOffset,pool.length);
-  pool.forEach((id,i)=>putWord(out,table+poolOffset+2+2*i,id));
-  view.setUint32(table+size-4,legacy?TM_DUPLICATE_LEGACY_MARK:TM_DUPLICATE_MARK,true);
+  view.setUint32(table+TM_DUPLICATE_ARCHIVE_COUNT,pool.length,true);
+  view.setUint32(table+size-4,legacy?TM_DUPLICATE_ARCHIVE_LEGACY_MARK:TM_DUPLICATE_ARCHIVE_MARK,true);
   view.setUint32(0xfb0,0x2004000+table+size,true);
   view.setUint32(0xfb4,0x2004000+out.length,true);
   view.setUint32(0x773f0,address+size,true);
@@ -5464,6 +5495,8 @@ async function installDuplicateTmRewards(ed,options){
   fitBootHeap(out);
   ed.replaceCode("arm9",out);
   await ed.reserveBattleArm(0x944a4);
+  scripts.push(duplicateTmArchiveRow(pool));
+  await relocateExpandedScripts(ed,scripts);
 }
 
 // The native reader derives its starting key from the actual message index.
@@ -6180,6 +6213,7 @@ async function repairBadgeRewards(file){
   const scripts=await ed.read("scripts");
   let changed=false,found=0;
   for(const [id,row] of scripts.entries()){
+    if(id===TM_DUPLICATE_ARCHIVE_MEMBER)continue;
     const offset=row.length-size;
     if(offset<0 || word(row,offset)!==46 || word(row,offset+2)!==116 ||
         word(row,offset+4)!==215 || word(row,offset+6)!==0x8010)continue;
@@ -6478,7 +6512,7 @@ async function editEventPrizes(editor,options=null,report=null){
     rewriteRewardLine(story,36,7,"It's Scizorite","Oh hoo, before you go...\ufffeI have a reward for you!");
   if(!field&&!shops)return updatedBurgh;
   const seed=options?.seed??slot?.salt??[...machines.values()].join(",");
-  const info=itemRows.map((_,id)=>bbItemInfo(itemRows,id)),installed=installedTmRewardPool(arm);
+  const info=itemRows.map((_,id)=>bbItemInfo(itemRows,id)),installed=installedTmRewardPool(arm,scripts);
   const rule=options??savedRuleOptions(arm);
   const filters={...rule,noHeal:rule.noHeal??(!!installed&&!installed.ids.some(id=>info[id]?.healing)),
     noMail:rule.noMail??(!!installed&&!installed.ids.some(bbMail)),
@@ -6910,7 +6944,7 @@ function fixedStonePlan(items,seed="Boundless/megapiedras fijas/v2",options={}){
   insist(plan.size===originals.size,"No se reconocen todas las megapiedras de campo.");
   return plan;
 }
-function patchFixedStonePickups(scripts,plan,perRun=false,report=null){
+function patchFixedStonePickups(scripts,plan,perRun=false,report=null,missing=null){
   const applied=new Map();
   for(const [bank,position,original] of FIXED_STONE_PICKUPS){
     const row=scripts[bank];
@@ -6918,13 +6952,13 @@ function patchFixedStonePickups(scripts,plan,perRun=false,report=null){
       [0x800c,40,0x800d,1,28,7400].every((v,i)=>word(row,p+[2,6,8,10,12,14][i])===v));
     insist(at!==undefined,"No se reconoce la recogida de megapiedra "+bank+" / "+position+".");
     const current=word(row,at+4);
-    const next=plan.get(original);
-    insist(next!==undefined,"Falta una megapiedra en el catálogo de recompensas.");
-    if(current===next){
-      applied.set(original,next);
+    const installed=plan.get(original);
+    if(current!==original){
+      if(current===installed)applied.set(original,installed);
       continue;
     }
-    if(current!==original)continue;
+    const next=installed??missing?.get(original);
+    insist(next!==undefined,"Falta una megapiedra en el catálogo de recompensas.");
     if(perRun)putWord(row,at,42);
     putWord(row,at+4,next);
     applied.set(original,next);
@@ -6968,7 +7002,14 @@ async function repairFixedMegaPickups(editor,migration,options){
   const [scripts,items,arm]=await Promise.all([editor.read("scripts"),editor.read("items"),editor.code("arm9")]);
   const catalog=installedRunStoneCatalog(arm);
   const report={lines:[]};
-  const applied=patchFixedStonePickups(scripts,catalog?.encoded??fixedStonePlan(items,undefined,options),!!catalog,report);
+  const plan=catalog?.encoded??fixedStonePlan(items,undefined,options),missing=new Map();
+  if(catalog&&options?.rare){
+    for(const [original,replacement] of fixedStonePlan(items,undefined,options)){
+      const token=catalog.encoded.get(replacement);
+      if(!plan.has(original)&&excludedLegendReward(original,options)&&token!==undefined)missing.set(original,token);
+    }
+  }
+  const applied=patchFixedStonePickups(scripts,plan,!!catalog,report,missing);
   if(migration)Object.assign(migration,{applied,catalog});
   return report.lines.length>0;
 }
@@ -7324,7 +7365,7 @@ async function randomizeNpcGifts157(editor,options=null,report=null,onlyFilters=
   const info=items.map((_,id)=>bbItemInfo(items,id));
   let noHeal=options?.noHeal,noMail=options?.noMail,noXItems=options?.noXItems,seed=options?.seed;
   if(noHeal==null||noMail==null||noXItems==null){
-    const pool=installedTmRewardPool(await editor.code("arm9"))?.ids;
+    const pool=installedTmRewardPool(await editor.code("arm9"),scripts)?.ids;
     if(pool){
       noHeal??=!pool.some(id=>info[id]?.healing);
       noMail??=!pool.some(bbMail);
@@ -8011,7 +8052,7 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true,starterRero
   rules.replaceDuplicateTms ||= restoreDuplicateTms || !!installedTmRewardPool(arm);
   if(overlay[TM_COMMAND_FLAGS]===7){
     const previous=dword(overlay,TM_COMMAND_HANDLER)===TM_LEGACY_HANDLER;
-    if(previous||extensionRegions(arm).some(r=>dword(arm,r.start+r.size-4)===TM_DUPLICATE_LEGACY_MARK)){
+    if(previous||extensionRegions(arm).some(r=>[TM_DUPLICATE_LEGACY_MARK,TM_DUPLICATE_ARCHIVE_LEGACY_MARK].includes(dword(arm,r.start+r.size-4)))){
       const gyms=fieldTms && await gymTmEdition(file,null,null,false);
       const compatibility=await baseCompatibilityEdition(gyms||file,starterReroll,studioGift);
       const upgradedNpc=await upgradeFormNpc(compatibility||gyms||file);
