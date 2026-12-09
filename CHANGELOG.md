@@ -6,6 +6,7 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## Próxima versión
 
+- **Pokéstar Studios.** La escena de la primera película y la entrega posterior del personal usan la misma especie sorteada, tanto al equipo como al PC. Las ROM previas conservan la especie que ya tuviesen asignada.
 - **Nombres del casino y premios míticos.** El menú muestra el nombre del ataque que enseña cada MT y el nombre de los demás objetos, con su precio. Los premios de entrenadores míticos usan el aviso de objeto recibido del juego, también al volver por uno pendiente.
 - **Pokéstar Studios.** El actualizador repara el regalo al PC de una ROM antigua aunque solo se pueda identificar la especie sorteada en la entrega al equipo. También permite activar por separado el sorteo de ese regalo si sigue pendiente.
 - **Generación de ROM.** El randomizador y el actualizador comparten la reserva del ejecutable cuando se combinan el sorteo de ataques de las MT y las mejoras de combate rival.
