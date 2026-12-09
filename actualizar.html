@@ -6682,7 +6682,6 @@ function fixedStonePlan(items,seed="Boundless/megapiedras fijas/v2"){
 function patchFixedStonePickups(scripts,plan,perRun=false,report=null){
   const applied=new Map();
   for(const [bank,position,original] of FIXED_STONE_PICKUPS){
-    if(original===642)continue; // Preserve Venusaurite.
     const row=scripts[bank];
     const at=[position,position+4].find(p=>word(row,p-2)===46&&[40,42].includes(word(row,p))&&
       [0x800c,40,0x800d,1,28,7400].every((v,i)=>word(row,p+[2,6,8,10,12,14][i])===v));
@@ -6822,7 +6821,7 @@ async function migrateFixedStoneSave(bytes,{applied=new Map(),catalog=null}){
     for(const slot of pockets){
       if(!slot.qty||!applied.has(slot.id))continue;
       const code=applied.get(slot.id),id=catalog?catalog.resolve(code,trainer):code;
-      if(id===slot.id || id===642 || slot.id===642)continue;
+      if(id===slot.id)continue;
       insist(bbMegaStone(id)&&(slot.id>=850&&slot.id<=879)===(id>=850&&id<=879),
         "El guardado necesita una piedra de la misma categoría.");
       updated.push([slot.id,id,slot.qty]);
