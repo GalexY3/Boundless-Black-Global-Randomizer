@@ -29,6 +29,8 @@ Las opciones de generación, como el NPC, las grutas, el reparto de habilidades,
 
 En el actualizador, **Sortear el Pokémon pendiente de Pokéstar Studios** permite activar ese regalo por separado. Se conserva la especie ya sorteada y se repara el envío al PC de las ROM antiguas que todavía entregaban a Pikachu Coqueta con el equipo lleno. Los Pokémon ya recibidos siguen en sus cajas.
 
+En el actualizador, **Sortear las megapiedras fijas del mapa** corrige las recogidas omitidas en versiones anteriores. Puedes adjuntar el guardado normal si ya recogiste alguna. El actualizador ofrece una copia del guardado con esas piedras de la mochila cambiadas por otras de su categoría.
+
 ### Cambiar los ataques que enseñan las MT
 
 En la versión de desarrollo de `main`, abre **Objetos y MT** y marca **Sortear qué ataque enseña cada MT**. La casilla está desactivada en todos los perfiles. Si la activas, las 119 MT existentes pueden enseñar ataques del catálogo de Boundless, incluidos los de novena generación. Por ejemplo, la MT35 puede enseñar Ivy Cudgel. El disco y la descripción muestran el tipo y el efecto del ataque sorteado. Las MO conservan sus ataques y se aplica el veto de movimientos fulminantes si lo tienes activado.

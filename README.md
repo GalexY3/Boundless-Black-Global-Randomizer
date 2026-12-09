@@ -26,6 +26,8 @@ The updater has its own unchecked box with the same name. Select it to randomize
 
 The updater can also randomize the pending Pokéstar Studios gift independently. It preserves any species the ROM already rolled for that gift and repairs older ROMs that sent Cosplay Pikachu to the PC when the party was full. Pokémon already received stay in their box.
 
+The updater can randomize fixed Mega Stone pickups missed by earlier versions. An optional normal save lets the updater copy and migrate the affected stones already in the Bag together with the ROM.
+
 ## What each option changes
 
 | Setting | What happens |
