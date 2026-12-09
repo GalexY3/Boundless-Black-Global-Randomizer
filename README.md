@@ -1,6 +1,6 @@
 # Boundless Black Global Randomizer
 
-[Download v1.7.11](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.11) · [Guía en español](README.es.md) · [Changelog](CHANGELOG.md)
+[Download v1.7.12](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.12) · [Guía en español](README.es.md) · [Changelog](CHANGELOG.md)
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
 
@@ -12,7 +12,7 @@ Enable **Show evolution requirements in Pokédex INFO (L + SELECT)** in the rand
 
 Duplicate TM rewards can become random ordinary items with category and per-save randomization enabled. To restore this behavior in an existing ROM, select the duplicate TM option in the updater.
 
-The three stalls in Driftveil Market keep their original stock. The updater restores their stock in existing ROMs. The mail filter and Poké Ball price option still apply.
+The evolution items, Mega Stones and Memories stalls in Driftveil Market keep their original items and prices. The updater restores their stock in existing ROMs.
 
 1. Extract the ZIP and open [Randomizador-Boundless.html](Randomizador-Boundless.html). Choose **English** or **Español** at the top.
 2. Select your patched Boundless `.nds`, pick a preset, and review the options in **Pokémon**, **Battle**, **Items & TMs**, and **Rules**.
