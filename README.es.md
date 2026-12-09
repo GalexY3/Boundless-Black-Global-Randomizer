@@ -29,7 +29,7 @@ Las opciones de generación, como el NPC, las grutas, el reparto de habilidades,
 
 En el actualizador, **Sortear el Pokémon pendiente de Pokéstar Studios** permite activar ese regalo por separado. Se conserva la especie ya sorteada y se repara el envío al PC de las ROM antiguas que todavía entregaban a Pikachu Coqueta con el equipo lleno. Los Pokémon ya recibidos siguen en sus cajas.
 
-En el actualizador, **Sortear las megapiedras fijas del mapa** corrige las recogidas omitidas en versiones anteriores. Puedes adjuntar el guardado normal si ya recogiste alguna. El actualizador ofrece una copia del guardado con esas piedras de la mochila cambiadas por otras de su categoría.
+En el actualizador, **Sortear las megapiedras fijas del mapa** corrige las recogidas omitidas en versiones anteriores. Si ya recogiste alguna, adjunta el guardado original del juego junto con la ROM. El actualizador conserva la Venusaurita y verifica las sumas de comprobación y las huellas de Boundless antes de ofrecer la descarga.
 
 ### Cambiar los ataques que enseñan las MT
 
