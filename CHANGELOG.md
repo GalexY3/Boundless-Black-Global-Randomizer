@@ -8,7 +8,7 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 - **Generación de ROM.** El randomizador y el actualizador comparten la reserva del ejecutable cuando se combinan el sorteo de ataques de las MT y las mejoras de combate rival.
 - **Bayas sin efecto en combate.** Nueva casilla desactivada por defecto para excluir estas bayas de los sorteos, las tiendas y las recompensas compatibles. La Torre Negra y el Cavernogal Blanco entregan bayas de combate en su lugar.
-- **Objetos del mapa por partida.** Una casilla desactivada por defecto permite volver a sortear las recogidas ordinarias compatibles al empezar una partida nueva en la misma ROM. Cada guardado conserva su reparto al continuar o reintentar.
+- **Objetos y premios por partida.** La casilla desactivada por defecto extiende el sorteo por partida a las entregas compatibles de NPC y de líderes, recogidas, papeleras, grutas, tiendas, casino y premios de combate. Cada guardado conserva su reparto al continuar o reintentar. Las MT y las megapiedras conservan su categoría.
 - **Poké Balls en tiendas.** Las tiendas conservan el surtido original de cada tipo de Ball. El actualizador repara los surtidos que se sortearon en versiones anteriores. El ajuste de precio a ₽1 sigue siendo independiente en el generador.
 - **Presentación de las MT.** El disco usa el color del tipo del ataque que enseña y la mochila muestra su descripción. El actualizador corrige también las MT ya sorteadas.
 - **Generación y actualización.** La reserva de memoria se recalcula al combinar parches compatibles. Si una combinación supera el presupuesto de arranque, la interfaz muestra ese motivo. Los errores sin traducción conservan su detalle original.
