@@ -7787,7 +7787,7 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true,starterRero
   const fixStones=fieldTms||fixedStones||!!stoneMigration;
   // These rewards and their capacity checks already share a per-save token.
   if(perRunRewards){fieldTms=false;npcGifts=false;}
-  rules.replaceDuplicateTms ||= restoreDuplicateTms;
+  rules.replaceDuplicateTms ||= restoreDuplicateTms || !!installedTmRewardPool(arm);
   if(overlay[TM_COMMAND_FLAGS]===7){
     const previous=dword(overlay,TM_COMMAND_HANDLER)===TM_LEGACY_HANDLER;
     if(previous||extensionRegions(arm).some(r=>dword(arm,r.start+r.size-4)===TM_DUPLICATE_LEGACY_MARK)){
