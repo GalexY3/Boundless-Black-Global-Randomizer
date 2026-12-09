@@ -2066,9 +2066,15 @@ const BB_HELD_EVOLUTION_ITEMS=new Set([221,226,227,233,235,252,286,321,322,323,3
 function bbXItem(id){return id>=55&&id<=62;}
 // Boundless gives IDs 164–183 no held effect or direct use in battle.
 function bbNonCombatBerry(id){return id>=164&&id<=183;}
-function optionalRewardFilter(id,{noExpShare,noXItems,noNonCombatBerries}={}){
+const BANNED_SPECIES_REWARDS=new Set([
+  112,135,136,225,534,535,645,646,667,668,681,694,695,711,713,726,748,772,773,774,775,810,863,878,880,886
+]);
+function excludedLegendReward(id,{rare}={}){
+  return !!rare&&BANNED_SPECIES_REWARDS.has(id);
+}
+function optionalRewardFilter(id,{noExpShare,noXItems,noNonCombatBerries,rare}={}){
   return (noExpShare&&id===EXP_SHARE)||(noXItems&&bbXItem(id))||
-    (noNonCombatBerries&&bbNonCombatBerry(id));
+    (noNonCombatBerries&&bbNonCombatBerry(id))||excludedLegendReward(id,{rare});
 }
 function ordinaryRewardPool(info,options){
   return range(info.length).filter(id=>bbOrdinary(id,info[id])&&!excludedRandomItem(id)&&!bbMegaStone(id)&&
@@ -3911,7 +3917,7 @@ const WIPE_CAPTURE_SIZE=96;
 const RULE_OPTIONS_MARK=0x31504f52;
 const DEFAULT_RULE_OPTIONS={soloEvos:true,finalEvos:true,banOhko:true,replaceDuplicateTms:true,batchCandy:true};
 const RULE_OPTION_KEYS=Object.keys(DEFAULT_RULE_OPTIONS);
-const NON_COMBAT_BERRIES_BIT=0x1000;
+const NON_COMBAT_BERRIES_BIT=0x1000, LEGEND_REWARDS_BIT=0x2000;
 const REWARD_FILTERS_MARK=0x100, REWARD_FILTER_KEYS=["noHeal","noMail","noXItems"];
 const STRONG_ABILITY_BIT_START=16;
 function savedRuleOptions(arm){
@@ -3919,10 +3925,11 @@ function savedRuleOptions(arm){
   if(!block)return {...DEFAULT_RULE_OPTIONS};
   const flags=dword(arm,block.start),mask=(1<<RULE_OPTION_KEYS.length)-1;
   const abilityMask=((1<<STRONG_ABILITY_OPTIONS.length)-1)<<STRONG_ABILITY_BIT_START;
-  insist((flags&(mask|abilityMask|NON_COMBAT_BERRIES_BIT))>0 && !(flags&~(mask|0xf00|abilityMask|NON_COMBAT_BERRIES_BIT)) &&
+  insist((flags&(mask|abilityMask|NON_COMBAT_BERRIES_BIT|LEGEND_REWARDS_BIT))>0 && !(flags&~(mask|0xf00|abilityMask|NON_COMBAT_BERRIES_BIT|LEGEND_REWARDS_BIT)) &&
     (!(flags&0xe00)||flags&REWARD_FILTERS_MARK),"Los ajustes de reglas tienen otro formato.");
   const options=Object.fromEntries(RULE_OPTION_KEYS.map((key,i)=>[key,!(flags&(1<<i))]));
   if(flags&NON_COMBAT_BERRIES_BIT)options.noNonCombatBerries=true;
+  if(flags&LEGEND_REWARDS_BIT)options.rare=true;
   if(flags&REWARD_FILTERS_MARK)REWARD_FILTER_KEYS.forEach((key,i)=>{options[key]=!!(flags&(REWARD_FILTERS_MARK<<(i+1)));});
   STRONG_ABILITY_OPTIONS.forEach((key,i)=>{options[key]=!!(flags&(1<<(STRONG_ABILITY_BIT_START+i)));});
   return options;
@@ -3932,7 +3939,8 @@ async function rememberRuleOptions(editor,options){
   const abilityFilters=STRONG_ABILITY_OPTIONS.reduce((mask,key,i)=>
     (options[key]??options.banAbilities)?mask|(1<<(STRONG_ABILITY_BIT_START+i)):mask,0);
   const berryFilter=options.noNonCombatBerries?NON_COMBAT_BERRIES_BIT:0;
-  if(!disabled&&!abilityFilters&&!berryFilter)return;
+  const legendFilter=options.rare?LEGEND_REWARDS_BIT:0;
+  if(!disabled&&!abilityFilters&&!berryFilter&&!legendFilter)return;
   const arm=await editor.code("arm9"),regions=extensionRegions(arm);
   const at=dword(arm,0xfb0)-0x2004000,addr=dword(arm,0x773f0),size=8;
   insist(regions[0]?.address+regions[0].size===addr && addr+size<=0x2240000,"Falta espacio para guardar las reglas.");
@@ -3943,7 +3951,7 @@ async function rememberRuleOptions(editor,options){
   const filters=options.replaceDuplicateTms===false
     ?REWARD_FILTER_KEYS.reduce((mask,key,i)=>options[key]?mask|(REWARD_FILTERS_MARK<<(i+1)):mask,REWARD_FILTERS_MARK)
     :0;
-  view.setUint32(at,disabled|filters|abilityFilters|berryFilter,true);
+  view.setUint32(at,disabled|filters|abilityFilters|berryFilter|legendFilter,true);
   view.setUint32(at+4,RULE_OPTIONS_MARK,true);
   view.setUint32(0xfb0,0x2004000+at+size,true);
   view.setUint32(0xfb4,0x2004000+out.length,true);
@@ -6433,7 +6441,8 @@ async function editEventPrizes(editor,options=null,report=null){
   const megaFiltered=options?.noMegaStones??!megaSource.some(({a,at})=>bbMegaStone(word(a,at)));
   const locations=field&&!megaFiltered?await pickupLocations(editor,scripts):null;
   const stoneSpots=locations?megaSource.filter(rec=>locations.get(rec.member+"/"+rec.at)?.length===1 &&
-    word(rec.a,rec.at+6)===1 && !isFixedLegendGift(rec,word(rec.a,rec.at))):[];
+    word(rec.a,rec.at+6)===1 && !isFixedLegendGift(rec,word(rec.a,rec.at)) &&
+    !excludedLegendReward(word(rec.a,rec.at),filters)):[];
   const ordinary=ordinaryRewardPool(info,filters);
   const reusable=range(info.length).filter(id=>bbOrdinary(id,info[id])&&info[id].reusable&&
     !bbMegaStone(id)&&id!==249&&id!==EXP_SHARE&&!excludedRandomItem(id)&&!optionalRewardFilter(id,filters)&&
@@ -6451,7 +6460,9 @@ async function editEventPrizes(editor,options=null,report=null){
       npcAwardMatches157(scripts[bank],at,1,global,TM_REWARD_COMMAND));
   }
   function swapStone(row,at,key){
-    const original=word(row,at),spots=stoneSpots.filter(({a,at})=>word(a,at)!==original && bbMegaStone(word(a,at)));
+    const original=word(row,at);
+    if(excludedLegendReward(original,filters))return;
+    const spots=stoneSpots.filter(({a,at})=>word(a,at)!==original && bbMegaStone(word(a,at)));
     const picked=pick(spots,key);
     if(!picked)return;
     replace(row,at,word(picked.a,picked.at),key);
@@ -6525,7 +6536,7 @@ async function editEventPrizes(editor,options=null,report=null){
     }else if(i>=4 && i<19 && tmChoices.length){
       const index=tmChoices.findIndex(id=>id!==original);
       next=tmChoices.splice(index,1)[0];
-    }else if(i===19 && field && !megaFiltered){
+    }else if(i===19 && field && !megaFiltered && !excludedLegendReward(original,filters)){
       const spots=stoneSpots.filter(({a,at})=>bbMegaStone(word(a,at))&&word(a,at)!==original&&fits(word(a,at)));
       const picked=pick(spots,"Megapiedra del casino");
       if(picked){next=word(picked.a,picked.at);replace(picked.a,picked.at,original,picked.type);}
@@ -6839,12 +6850,12 @@ const FIXED_STONE_PICKUPS=[
   [1178,14,717],[1184,362,721],[1186,247,681],[1297,20,728],[1305,319,880],
   [1327,330,647],[1327,533,714],[1647,733,711]
 ];
-function fixedStonePlan(items,seed="Boundless/megapiedras fijas/v2"){
+function fixedStonePlan(items,seed="Boundless/megapiedras fijas/v2",options={}){
   const info=items.map((_,id)=>bbItemInfo(items,id));
   const originals=new Set(FIXED_STONE_PICKUPS.map(([, ,item])=>item)),plan=new Map();
   for(const kind of ["mega","gmax"]){
     const from=[...originals].filter(id=>rewardCategory(id,info)===kind);
-    const candidates=range(items.length).filter(id=>!originals.has(id)&&rewardCategory(id,info)===kind);
+    const candidates=range(items.length).filter(id=>!originals.has(id)&&rewardCategory(id,info)===kind&&!excludedLegendReward(id,options));
     const target=shuffle(candidates,generator(seed,"recogidas fijas de "+kind));
     insist(from.length&&target.length>=from.length,"Faltan piedras de la misma categoría para el sorteo.");
     from.forEach((id,i)=>plan.set(id,target[i]));
@@ -6906,11 +6917,11 @@ function installedRunStoneCatalog(arm){
   throw Error("Falta el final del catálogo de recompensas por partida.");
 }
 
-async function repairFixedMegaPickups(editor,migration){
+async function repairFixedMegaPickups(editor,migration,options){
   const [scripts,items,arm]=await Promise.all([editor.read("scripts"),editor.read("items"),editor.code("arm9")]);
   const catalog=installedRunStoneCatalog(arm);
   const report={lines:[]};
-  const applied=patchFixedStonePickups(scripts,catalog?.encoded??fixedStonePlan(items),!!catalog,report);
+  const applied=patchFixedStonePickups(scripts,catalog?.encoded??fixedStonePlan(items,undefined,options),!!catalog,report);
   if(migration)Object.assign(migration,{applied,catalog});
   return report.lines.length>0;
 }
@@ -7060,7 +7071,7 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
   }
   const dungeonBerries=options.noNonCombatBerries&&await filterBattleFacilityBerries(editor);
   const counts={item:0,mega:0,gmax:0,tm:0,shops:0};
-  const filteredBerry=id=>options.noNonCombatBerries&&bbNonCombatBerry(id);
+  const filteredReward=id=>options.noNonCombatBerries&&bbNonCombatBerry(id)||excludedLegendReward(id,options);
   function draw(original,key,allowed=()=>true){
     const category=rewardCategory(original,info);
     if(!category)return 0;
@@ -7088,9 +7099,9 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
         if(word(row,p)!==46 || word(row,p+4)!==variable || word(row,p+10)!==quantityVar ||
           ![normal,137,CATEGORY_DYNAMIC_FIELD_COMMAND].includes(op))continue;
         if(op===CATEGORY_DYNAMIC_FIELD_COMMAND && category==="item")continue;
-        if(!field&&!filteredBerry(previous))continue;
+        if((!field&&!filteredReward(previous))||options.rare&&isFixedLegendGift({member:bank,at:p+6},previous))continue;
         const same=op!==CATEGORY_DYNAMIC_FIELD_COMMAND && rewardCategory(previous,info)===category &&
-          !EV_GEAR.has(previous)&&!filteredBerry(previous);
+          !EV_GEAR.has(previous)&&!filteredReward(previous);
         const next=same&&previous!==original?previous:draw(original,bank+"/"+slot);
         if(!next || (op!==CATEGORY_DYNAMIC_FIELD_COMMAND && info[previous]?.pocket===4))continue;
         replace(row,p+6,next,bank+"/"+slot,word(row,p+12));
@@ -7108,8 +7119,8 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
       const list=CATEGORY_SOURCES.tables[CATEGORY_SOURCES.grottos[index]];
       for(const [slot,original] of list.entries()){
         const at=156+slot*2,previous=word(row,at),category=rewardCategory(original,info);
-        if(!category||info[previous]?.pocket===4||(!field&&!filteredBerry(previous)))continue;
-        if(previous!==original&&rewardCategory(previous,info)===category&&!filteredBerry(previous))continue;
+        if(!category||info[previous]?.pocket===4||(!field&&!filteredReward(previous)))continue;
+        if(previous!==original&&rewardCategory(previous,info)===category&&!filteredReward(previous))continue;
         const next=draw(original,"Gruta "+index+"/"+slot);
         if(next)replace(row,at,next,"Gruta "+index);
       }
@@ -7141,7 +7152,8 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
         [originalAt,originalAt+4].find(p=>npcAwardMatches157(row,p,qty,global,TM_REWARD_COMMAND));
       if(at===undefined)continue;
       const previous=word(row,at),opcode=word(row,at-4);
-      if(info[previous]?.pocket===4||(!npc&&!filteredBerry(previous)))continue;
+      if(info[previous]?.pocket===4||(!npc&&!filteredReward(previous))||
+        options.rare&&isFixedLegendGift({member:bank,at},previous))continue;
       const check=at+checkDelta,duplicate=at+duplicateDelta;
       if(checkDelta!==undefined&&(word(row,check-2)!==183||word(row,check+2)!==qty||
         word(row,check+4)!==checkVar||![original,previous].includes(word(row,check))))continue;
@@ -7156,7 +7168,7 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
       }
       const tutorialX=bank===872&&originalAt===102;
       const allowed=id=>!tutorialX||bbXItem(id);
-      const next=previous!==original&&rewardCategory(previous,info)===category&&!EV_GEAR.has(previous)&&!filteredBerry(previous)&&allowed(previous)
+      const next=previous!==original&&rewardCategory(previous,info)===category&&!EV_GEAR.has(previous)&&!filteredReward(previous)&&allowed(previous)
         ?previous:draw(original,bank+"/"+originalAt,allowed);
       if(!next)continue;
       replace(row,at,next,bank+"/"+originalAt,qty);
@@ -7165,7 +7177,7 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
       if(opcode===TM_REWARD_COMMAND){putWord(row,at-4,42);changedOpcode=true;}
     }
     const burgh=scripts[976],burghAt=650,burghStone=word(burgh,burghAt);
-    if(npc&&npcAwardMatches157(burgh,burghAt,1,2805)&&(!bbMegaStone(burghStone)||burghStone===653) &&
+    if(npc&&npcAwardMatches157(burgh,burghAt,1,2805)&&(!bbMegaStone(burghStone)||burghStone===653||excludedLegendReward(burghStone,options)) &&
       info[burghStone]?.pocket!==4){
       const next=draw(653,"Regalo de Burgh");
       if(next){
@@ -7178,8 +7190,8 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
       const row=scripts[bank],previous=word(row,at+2);
       if(word(row,at)!==181||word(row,check)!==183||word(row,check+2)!==previous||
         word(row,at+4)!==1||word(row,check+4)!==1||word(row,at+6)!==variable||word(row,check+6)!==variable||
-        info[previous]?.pocket===4||(!npc&&!filteredBerry(previous))||
-        (previous!==original&&rewardCategory(previous,info)===rewardCategory(original,info)&&!filteredBerry(previous)))continue;
+        info[previous]?.pocket===4||(!npc&&!filteredReward(previous))||
+        (previous!==original&&rewardCategory(previous,info)===rewardCategory(original,info)&&!filteredReward(previous)))continue;
       const next=draw(original,bank+"/"+at);
       if(next){
         replace(row,at+2,next,bank+"/"+at);
@@ -7192,8 +7204,8 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
     for(const [i,[at,original]] of GAME_CORNER_PRIZES.entries()){
       if(word(row,at-4)!==40 || word(row,at-2)!==0x8004)continue;
       const previous=word(row,at),category=rewardCategory(original,info);
-      if(!category||info[previous]?.pocket===4||(!field&&!shops&&!filteredBerry(previous))||
-        (previous!==original&&rewardCategory(previous,info)===category&&!filteredBerry(previous)))continue;
+      if(!category||info[previous]?.pocket===4||(!field&&!shops&&!filteredReward(previous))||
+        (previous!==original&&rewardCategory(previous,info)===category&&!filteredReward(previous)))continue;
       const cell=tradeMessage(story[692],i===19?51:15+i),price=cell.value.match(/ ([\d,]+)$/)?.[1];
       if(!price)continue;
       const next=draw(original,"Canje del casino "+i,id=>bbItemName(id).length+price.length+1<cell.capacity);
@@ -7211,8 +7223,11 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
       const original=new Set(baseline),current=new Set(range(size[i]).map(p=>word(row,p*2)));
       for(let j=0;j<size[i];j++){
         const previous=word(row,j*2);
-        if(!original.has(previous)||bbIsBall(previous))continue;
-        const next=draw(previous,"Tienda "+i+"/"+previous,id=>!bbIsBall(id)&&!original.has(id)&&!current.has(id));
+        const excluded=excludedLegendReward(previous,options);
+        if((!original.has(previous)&&!excluded)||bbIsBall(previous))continue;
+        const key="Tienda "+i+"/"+previous;
+        const next=draw(previous,key,id=>!bbIsBall(id)&&!original.has(id)&&!current.has(id))||
+          (excluded&&draw(previous,key,id=>!current.has(id)));
         if(next){
           replace(row,j*2,next,"Tienda "+i);
           current.add(next);
@@ -7221,7 +7236,7 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
       }
       // Some specialist shops stock virtually every Gigantamax stone.
       // The remaining originals can exchange places when the pool is exhausted.
-      const positions=range(size[i]).filter(p=>original.has(word(row,p*2))&&rewardCategory(word(row,p*2),info)==="gmax");
+      const positions=range(size[i]).filter(p=>original.has(word(row,p*2))&&rewardCategory(word(row,p*2),info)==="gmax"&&!excludedLegendReward(word(row,p*2),options));
       const sameOrder=positions.map(p=>word(row,p*2));
       if(sameOrder.length>1&&sameOrder.every((id,p)=>p===0||baseline.indexOf(id)>baseline.indexOf(sameOrder[p-1]))){
         const shift=1+generator(seed,"Tienda Gigamax "+i)(sameOrder.length-1);
@@ -7238,8 +7253,11 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
         const originals=new Set(baseline),current=new Set(range(size).map(i=>word(row,start+i*8)));
         for(let i=0;i<size;i++){
           const at=start+i*8,previous=word(row,at);
-          if(!originals.has(previous)||bbIsBall(previous))continue;
-          const next=draw(previous,label+"/"+i,id=>!bbIsBall(id)&&!originals.has(id)&&!current.has(id));
+          const excluded=excludedLegendReward(previous,options);
+          if((!originals.has(previous)&&!excluded)||bbIsBall(previous))continue;
+          const key=label+"/"+i;
+          const next=draw(previous,key,id=>!bbIsBall(id)&&!originals.has(id)&&!current.has(id))||
+            (excluded&&draw(previous,key,id=>!current.has(id)));
           if(next){
             replace(row,at,next,label);
             current.add(next);
@@ -7959,7 +7977,7 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true,starterRero
       const prepared=localized||megaDex||abilities||beforeDex;
       const category=romEditor(prepared||file);
       const changed=!perRunRewards&&(fieldTms||npcGifts||rules.noNonCombatBerries)&&await categoryRewardEdition(category,{field:fieldTms,npc:npcGifts,shops:fieldTms,options:rules});
-      const fixedMega=fixStones&&await repairFixedMegaPickups(category,stoneMigration);
+      const fixedMega=fixStones&&await repairFixedMegaPickups(category,stoneMigration,rules);
       const shopBalls=await restoreShopBalls(category);
       const moves=tmMoves && await randomizeTMMoves(category,rules);
       const presentation=await syncTMPresentation(category);
@@ -7995,7 +8013,7 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true,starterRero
   const localized=await englishGameEdition(fossils||fossil||upgradedNpc||compatibility||final);
   const category=romEditor(localized||fossils||fossil||upgradedNpc||compatibility||final);
   const rewards=!perRunRewards&&(fieldTms||npcGifts||rules.noNonCombatBerries)&&await categoryRewardEdition(category,{field:fieldTms,npc:npcGifts,shops:fieldTms,options:rules});
-  const fixedMega=fixStones&&await repairFixedMegaPickups(category,stoneMigration);
+  const fixedMega=fixStones&&await repairFixedMegaPickups(category,stoneMigration,rules);
   const shopBalls=await restoreShopBalls(category);
   const moves=tmMoves && await randomizeTMMoves(category,rules);
   const presentation=await syncTMPresentation(category);
