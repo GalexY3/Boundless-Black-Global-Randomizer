@@ -48,6 +48,15 @@ function outputText(text){
   if(uiLanguage==="es" || typeof text!=="string")return text;
   return OUTPUT_ENGLISH[text]??text.replace(/^MT(?=\d)/,"TM").replace(/^Nv\. /,"Lv. ");
 }
+Object.assign(OUTPUT_ENGLISH,{
+  "La huella del guardado no coincide con los datos ampliados de Boundless. Usa el guardado original de la partida.":
+    "The save fingerprint does not match Boundless's extended data. Select the original in-game save.",
+  "No se pudo verificar el guardado actualizado.":"The updated save could not be verified.",
+  "La cabecera de la ROM actualizada no es válida.":"The updated ROM has an invalid cartridge header.",
+  "La ROM actualizada contiene un archivo fuera del cartucho.":"The updated ROM has a file outside the cartridge bounds.",
+  "Las regiones modificadas de la ROM se solapan o están fuera del cartucho.":
+    "The modified ROM regions overlap or exceed the cartridge bounds."
+});
 function uiError(error){return outputText(error.message);}
 
 
@@ -495,7 +504,7 @@ function romEditor(file){
       ({lo,hi}=await overlay(Number(name.slice(2))));
     }
     const packed=await bytes(lo,hi),state=bbBlzUnpack(packed);
-    codeCache.set(name,{...state,packed});return state.decoded;
+    codeCache.set(name,{...state,packed,originalCode:state.decoded.slice(),originalPacked:packed});return state.decoded;
   }
   async function relocate(key,address,entries,capacity=Infinity,allowZeroFill=false){
     const n=NAMED[key][0],fatPos=0x3648d0+(n-127)*8,entry=await bytes(fatPos,fatPos+8);
@@ -601,7 +610,9 @@ function romEditor(file){
     await updateHeader(start+size+footerSize,start,size);
   }
   function result(){
-    for(const [name,{decoded,packed,rawPrefix}] of codeCache){
+    for(const [name,{decoded,packed,rawPrefix,originalCode,originalPacked}] of codeCache){
+      if(packed===originalPacked && decoded.length===originalCode.length &&
+         decoded.every((value,i)=>value===originalCode[i]))continue;
       // The official ARM9 loader requires this prefix. Previously generated ROMs may
       // have a longer uncompressed prefix simply because the old data fit.
       const updated=bbBlzPack(decoded,packed.length,name==="arm9"?Math.min(rawPrefix,0x447a):0);
@@ -611,6 +622,7 @@ function romEditor(file){
     }
     const parts=[];let pos=0;
     for(const [start,data] of [...regions].sort(([a],[b])=>a-b)){
+      insist(start>=pos && start+data.length<=file.size,"Las regiones modificadas de la ROM se solapan o están fuera del cartucho.");
       parts.push(file.slice(pos,start),data);pos=start+data.length;
     }
     parts.push(file.slice(pos));const out=new Blob(parts,{type:"application/octet-stream"});
@@ -6670,13 +6682,19 @@ function fixedStonePlan(items,seed="Boundless/megapiedras fijas/v2"){
 function patchFixedStonePickups(scripts,plan,perRun=false,report=null){
   const applied=new Map();
   for(const [bank,position,original] of FIXED_STONE_PICKUPS){
+    if(original===642)continue; // Preserve Venusaurite.
     const row=scripts[bank];
     const at=[position,position+4].find(p=>word(row,p-2)===46&&[40,42].includes(word(row,p))&&
       [0x800c,40,0x800d,1,28,7400].every((v,i)=>word(row,p+[2,6,8,10,12,14][i])===v));
     insist(at!==undefined,"No se reconoce la recogida de megapiedra "+bank+" / "+position+".");
-    if(word(row,at+4)!==original)continue;
+    const current=word(row,at+4);
     const next=plan.get(original);
     insist(next!==undefined,"Falta una megapiedra en el catálogo de recompensas.");
+    if(current===next){
+      applied.set(original,next);
+      continue;
+    }
+    if(current!==original)continue;
     if(perRun)putWord(row,at,42);
     putWord(row,at+4,next);
     applied.set(original,next);
@@ -6719,13 +6737,23 @@ function installedRunStoneCatalog(arm){
 async function repairFixedMegaPickups(editor,migration){
   const [scripts,items,arm]=await Promise.all([editor.read("scripts"),editor.read("items"),editor.code("arm9")]);
   const catalog=installedRunStoneCatalog(arm);
-  const applied=patchFixedStonePickups(scripts,catalog?.encoded??fixedStonePlan(items),!!catalog);
+  const report={lines:[]};
+  const applied=patchFixedStonePickups(scripts,catalog?.encoded??fixedStonePlan(items),!!catalog,report);
   if(migration)Object.assign(migration,{applied,catalog});
-  return applied.size>0;
+  return report.lines.length>0;
 }
 
-// Boundless expands the save's CRC table and mirrors the active game at 0xc5000.
+// Boundless signs the native blocks and binds its two extended-save banks to that digest.
 const STONE_SAVE_LAYOUT=[0,0xc5000];
+const NATIVE_SAVE_BLOCK_SIZES=[
+  0x3e0,...Array(24).fill(0xff0),0x9ec,0x534,0xb0,0xa8,0x1338,0x7c4,0xd54,0x94,0x658,0xa94,
+  0x1ac,0x3ec,0x5c,0x1e0,0xa8,0x460,0x1400,0x2a4,0xe0,0x34c,0x4e0,0xf8,0x2fc,0x94,0x35c,
+  0x1d4,0x1e0,0xf0,0x1b4,0x4dc,0x34,0x3c,0x1ac,0xb90,0xac,0x850,0x284,0x10,0xa8,0x16c,0x80,
+  0xfc,0x16a8,0x498,0x60,0xfc,0x3e4,0xf0,...Array(16).fill(0xff0),0x290
+];
+const saveText=value=>Uint8Array.from(value,character=>character.charCodeAt(0));
+const sameSaveBytes=(a,b)=>a.length===b.length && a.every((value,i)=>value===b[i]);
+const saveDigest=async bytes=>new Uint8Array(await crypto.subtle.digest("SHA-256",bytes));
 function saveCRC(bytes,start,size){
   let crc=0xffff;
   for(let i=start;i<start+size;i++){
@@ -6734,25 +6762,70 @@ function saveCRC(bytes,start,size){
   }
   return crc;
 }
-function migrateFixedStoneSave(bytes,{applied,catalog=null}){
+function hasNativeStoneFooter(bytes,base){
+  const table=base+0x36200;
+  return dword(bytes,table+0xb8)===0x362c4 && dword(bytes,table+0xbc)===0x31053527 &&
+    saveCRC(bytes,table,0xb4)===word(bytes,table+0xc2);
+}
+async function nativeStoneSave(bytes,base){
+  if(!hasNativeStoneFooter(bytes,base))return null;
+  const table=base+0x36200;
+  const input=new Uint8Array(16+0x36200+NATIVE_SAVE_BLOCK_SIZES.length*4+0xc4);
+  const view=new DataView(input.buffer);
+  input.set(saveText("B2DEX-native-v2\0"));
+  let offset=base,length=16;
+  for(const [index,size] of NATIVE_SAVE_BLOCK_SIZES.entries()){
+    const crc=saveCRC(bytes,offset,size);
+    if(crc!==word(bytes,offset+size+2) || crc!==word(bytes,table+2*index))return null;
+    view.setUint32(length,index,true);view.setUint32(length+4,size,true);
+    input.set(bytes.subarray(offset,offset+size),length+8);
+    offset=(offset+size+4+0xff)&~0xff;length+=size+8;
+  }
+  insist(offset===table,"Formato de bloques del guardado desconocido.");
+  input.set(bytes.subarray(table,table+0xc4),length);
+  return {base,counter:dword(bytes,table+0xb4),digest:await saveDigest(input.subarray(0,length+0xc4))};
+}
+async function boundlessExtraDigest(bytes,bank){
+  const size=dword(bytes,bank+0xc);
+  if(!sameSaveBytes(bytes.subarray(bank,bank+8),saveText("B2DEXEXT")) ||
+     word(bytes,bank+8)!==1 || word(bytes,bank+10)!==0x80 ||
+     size<0x44e0 || size>0x5658 || dword(bytes,bank+0x10)!==0x1000 ||
+     dword(bytes,bank+0x18)!==0 || bytes.subarray(bank+0x74,bank+0x80).some(Boolean) ||
+     !sameSaveBytes(bytes.subarray(bank+0x24,bank+0x34),bbDexHex("9331c9a0cdb746259048c48a276ce1af")) ||
+     !sameSaveBytes(bytes.subarray(bank+0x1fff0,bank+0x20000),saveText("B2DEX-COMMIT-v1!")) ||
+     !bytes.subarray(bank+0x80+size,bank+0x1fff0).every(value=>value===255))return null;
+  const input=bytes.slice(bank,bank+0x80+size);
+  input.fill(0,0x54,0x74);
+  return saveDigest(input);
+}
+async function migrateFixedStoneSave(bytes,{applied=new Map(),catalog=null}){
   insist(bytes.length===0x100000,"Selecciona un guardado normal de Boundless de 1 MiB.");
-  const copy=bytes.slice(),results=[];
-  for(const base of STONE_SAVE_LAYOUT){
+  const [main,backup]=await Promise.all(STONE_SAVE_LAYOUT.map(base=>nativeStoneSave(bytes,base)));
+  const active=main && (!backup || main.counter>=backup.counter || main.counter===0 && backup.counter===0xffffffff)?main:backup;
+  insist(active && (main || !hasNativeStoneFooter(bytes,0)) && (backup || !hasNativeStoneFooter(bytes,0xc5000)),
+    "No se reconoce la mochila o la suma de verificación del guardado de Boundless.");
+  const banks=[];
+  for(const bank of [0x80000,0xa0000]){
+    if(dword(bytes,bank+0x14)!==active.counter ||
+       !sameSaveBytes(bytes.subarray(bank+0x34,bank+0x54),active.digest))continue;
+    const digest=await boundlessExtraDigest(bytes,bank);
+    if(digest && sameSaveBytes(bytes.subarray(bank+0x54,bank+0x74),digest))banks.push(bank);
+  }
+  insist(banks.length,"La huella del guardado no coincide con los datos ampliados de Boundless. Usa el guardado original de la partida.");
+  const copy=bytes.slice(),changes=[];
+  for(const {base} of [main,backup].filter(save=>save && sameSaveBytes(save.digest,active.digest))){
     const bag=base+0x18400,table=base+0x36200;
-    const bagCRC=word(copy,bag+0x9ee);
-    if(saveCRC(copy,bag,0x9ec)!==bagCRC||word(copy,table+0x32)!==bagCRC||
-       saveCRC(copy,table,0xb4)!==word(copy,table+0xc2))continue;
-    const trainer=dword(copy,base+0x19414),changes=[];
+    const trainer=dword(copy,base+0x19414),updated=[];
     const pockets=range(310).map(i=>({id:word(copy,bag+4*i),qty:word(copy,bag+4*i+2)}));
     const retained=new Map(pockets.filter(({id})=>id&&!applied.has(id)).map(item=>[item.id,item]));
     let merged=false;
     for(const slot of pockets){
       if(!slot.qty||!applied.has(slot.id))continue;
       const code=applied.get(slot.id),id=catalog?catalog.resolve(code,trainer):code;
-      if(id===slot.id)continue;
+      if(id===slot.id || id===642 || slot.id===642)continue;
       insist(bbMegaStone(id)&&(slot.id>=850&&slot.id<=879)===(id>=850&&id<=879),
         "El guardado necesita una piedra de la misma categoría.");
-      changes.push([slot.id,id,slot.qty]);
+      updated.push([slot.id,id,slot.qty]);
       const prior=retained.get(id);
       if(prior){
         insist(prior.qty+slot.qty<=999,"La cantidad de megapiedras excede el límite de la mochila.");
@@ -6764,7 +6837,7 @@ function migrateFixedStoneSave(bytes,{applied,catalog=null}){
         retained.set(id,slot);
       }
     }
-    if(changes.length){
+    if(updated.length){
       const packed=merged?pockets.filter(({id})=>id):pockets;
       for(let i=0;i<pockets.length;i++){
         putWord(copy,bag+4*i,packed[i]?.id??0);
@@ -6775,11 +6848,19 @@ function migrateFixedStoneSave(bytes,{applied,catalog=null}){
       putWord(copy,table+0x32,checksum);
       putWord(copy,table+0xc2,saveCRC(copy,table,0xb4));
     }
-    results.push({counter:dword(copy,table+0xb4),changes});
+    if(base===active.base)changes.push(...updated);
   }
-  insist(results.length,"No se reconoce la mochila o la suma de verificación del guardado de Boundless.");
-  results.sort((a,b)=>b.counter-a.counter);
-  return {bytes:copy,changes:results[0].changes};
+  if(changes.length){
+    const updated=await nativeStoneSave(copy,active.base);
+    insist(updated,"No se pudo verificar el guardado actualizado.");
+    for(const bank of banks){
+      copy.set(updated.digest,bank+0x34);
+      const digest=await boundlessExtraDigest(copy,bank);
+      insist(digest,"No se pudo verificar el guardado actualizado.");
+      copy.set(digest,bank+0x54);
+    }
+  }
+  return {bytes:copy,changes};
 }
 
 
@@ -7763,6 +7844,21 @@ function selectUpdateFiles(files){
   return {rom:roms[0],save:saves[0]};
 }
 
+async function validateUpdatedRom(file){
+  const editor=romEditor(file),head=await editor.ndsHeader();
+  const fatStart=dword(head,72),fatSize=dword(head,76),dsEnd=word(head,0x90)*0x80000;
+  const armStart=dword(head,32),armEnd=armStart+dword(head,44);
+  insist(head.length===512 && bbHeaderCRC(head)===word(head,0x15e) &&
+    fatStart===0x363a00 && fatSize===5296 && word(head,0x90)===word(head,0x92) &&
+    dsEnd<=file.size && armStart>=0x4000 && armStart<armEnd && armEnd<=dsEnd,
+    "La cabecera de la ROM actualizada no es válida.");
+  const fat=await editor.bytes(fatStart,fatStart+fatSize);
+  for(let i=0;i<fatSize;i+=8){
+    const start=dword(fat,i),end=dword(fat,i+4);
+    insist(start<=end && end<=file.size,"La ROM actualizada contiene un archivo fuera del cartucho.");
+  }
+}
+
 const el=id=>document.getElementById(id),link=el("download"),saveLink=el("downloadSave");
 const updateControls=["rom","npcGifts","studioGift","fixedStones","trainerAI","trainerDamage","tripleAbilities",
   "gigantamaxDex","tmMoves","fieldTms","starterReroll","fossilNpc","dynamicFossils","keep","species","items"];
@@ -7795,9 +7891,13 @@ el("apply").onclick=async()=>{
       el("status").textContent=outputText("Esta ROM ya tiene los ajustes seleccionados.");
       return;
     }
-    const migrated=save?migrateFixedStoneSave(new Uint8Array(await save.arrayBuffer()),stoneMigration):null;
-    const filename=file.name.replace(/(?:-v1[.](?:4[.][345678]|5[.][0123456789]|6[.][0123456789]|7[.][0-9]+))?[.]nds$/i,"")+"-v"+ENGINE;
-    url=URL.createObjectURL(result?.rom||file);
+    const migrated=save?await migrateFixedStoneSave(new Uint8Array(await save.arrayBuffer()),stoneMigration):null;
+    let filename=file.name.replace(/(?:-v1[.](?:4[.][345678]|5[.][0123456789]|6[.][0123456789]|7[.][0-9]+)(?:-updated)*)?[.]nds$/i,"")+"-v"+ENGINE;
+    if(file.name.toLowerCase()===filename.toLowerCase()+".nds" ||
+       save?.name.toLowerCase()===filename.toLowerCase()+".sav")filename+="-updated";
+    const updatedRom=result?.rom||file;
+    await validateUpdatedRom(updatedRom);
+    url=URL.createObjectURL(updatedRom);
     link.href=url;link.download=filename+".nds";link.hidden=false;
     if(migrated){
       saveURL=URL.createObjectURL(new Blob([migrated.bytes]));
