@@ -1985,41 +1985,53 @@ async function editPokemonGifts(editor,scripts,picker,report=null){
 }
 
 const STUDIO_GIFT_BANK=1136, STUDIO_GIFT_OP=202;
-async function editStudioGift(editor,scripts,pick,report=null){
-  const row=scripts[STUDIO_GIFT_BANK],at=STUDIO_GIFT_OP;
-  insist(word(row,at)===268 && word(row,at+2)===0x8010 && word(row,at+8)===25,
-    "No se reconoce la entrega de Pokéstar Studios.");
-  const box=122;
-  insist(word(row,box)===290 && word(row,box+2)===0x8010 && word(row,box+8)===25,
-    "No se reconoce la entrega al PC de Pokéstar Studios.");
-  const original=pos=>word(row,pos+4)===25&&word(row,pos+6)===1;
-  const fixed=[at,box].filter(original);
-  if(fixed.length<2){
-    const chosen=[at,box].filter(pos=>!original(pos)),species=word(row,chosen[0]+4);
-    insist(species!==25&&BASE_IDS.includes(species)&&chosen.every(pos=>word(row,pos+4)===species&&word(row,pos+6)===0),
-      "Los premios de Pokéstar Studios no coinciden.");
-    for(const pos of fixed){putWord(row,pos+4,species);putWord(row,pos+6,0);}
-    return fixed.length>0;
-  }
-  const next=pick?.(25);
-  if(!next || next===25)return false;
-  const dialogue=(await editor.read("story"))[200];
-  for(const [id,from,to] of [
+const STUDIO_DEBUT_BANK=1284;
+const STUDIO_GIFT_DIALOGUE=[
+  [200,[
     [31,"a Pikachu with us\ufffefor you. It adores costumes!","a Pokémon for you."],
     [32,"Cosplay Pikachu!","a Pokémon!"],
     [33,"Pikachu","it"],
     [34,"It's already striking poses!\ufffeTake good care of our little star!","Take good care of our little star!"],
     [35,"Cosplay Pikachu!","a Pokémon!"]
-  ]){
-    const msg=tradeMessage(dialogue,id);
-    insist(msg.value.includes(from),"No se reconoce el diálogo del regalo de Pokéstar Studios.");
-    msg.write(msg.value.replace(from,to));
+  ]],
+  [513,[
+    [62,"A Pikachu with a costume for\ufffeevery role! Isn't it fabulous?!","A co-star for your next film!"],
+    [63,"Cosplay Pikachu!","a Pokémon!"],
+    [65,"Pikachu will wait","it will wait"],
+    [66,"Cosplay Pikachu!","a Pokémon!"]
+  ]]
+];
+
+async function editStudioGift(editor,scripts,pick,report=null){
+  const debut=scripts[STUDIO_DEBUT_BANK];
+  const matches=(row,at,op)=>word(row,at)===op&&word(row,at+2)===0x8010&&word(row,at+8)===25;
+  // The cutscene after the first film moved by 20 bytes in Boundless 1.0.1.
+  // Both of its paths set the same reward flag as the staff member's script.
+  const scene=[3764,3784].find(at=>matches(debut,at,268)&&matches(debut,at-74,290)&&
+    word(debut,at+10)===35&&word(debut,at+12)===0x3113&&
+    word(debut,at-29)===35&&word(debut,at-27)===0x3113);
+  const staff=scripts[STUDIO_GIFT_BANK];
+  insist(scene!==undefined&&matches(staff,STUDIO_GIFT_OP,268)&&matches(staff,122,290),
+    "No se reconocen la entrega y el envío al PC de Pokéstar Studios.");
+  const routes=[[staff,STUDIO_GIFT_OP],[staff,122],[debut,scene],[debut,scene-74]];
+  const fixed=routes.filter(([row,at])=>word(row,at+4)===25&&word(row,at+6)===1);
+  const changed=routes.filter(([row,at])=>word(row,at+4)!==25||word(row,at+6)!==1);
+  const next=changed.length?word(changed[0][0],changed[0][1]+4):pick?.(25);
+  if(!next)return false;
+  insist(next!==25&&BASE_IDS.includes(next)&&changed.every(([row,at])=>word(row,at+4)===next&&word(row,at+6)===0),
+    "Los premios de Pokéstar Studios no coinciden.");
+  if(!fixed.length)return false;
+  const story=await editor.read("story");
+  for(const [bank,lines] of STUDIO_GIFT_DIALOGUE)for(const [id,from,to] of lines){
+    const msg=tradeMessage(story[bank],id);
+    if(msg.value.includes(from))msg.write(msg.value.replace(from,to));
+    else insist(msg.value.includes(to),"No se reconoce el diálogo del regalo de Pokéstar Studios "+bank+" / "+id+".");
   }
-  putWord(row,at+4,next);putWord(row,at+6,0);
-  putWord(row,box+4,next);putWord(row,box+6,0);
+  for(const [row,at] of fixed){putWord(row,at+4,next);putWord(row,at+6,0);}
   if(report)report.lines.push(["Pokémon de regalo",STUDIO_GIFT_BANK,"Pokéstar Studios",label(25),label(next),"Nv. 25"]);
   return true;
 }
+
 function finishStaticShuffle(scripts){
   const nebby=scripts[464];
   let changed=false;
