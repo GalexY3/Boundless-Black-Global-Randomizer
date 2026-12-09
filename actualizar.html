@@ -1802,16 +1802,18 @@ async function relocateExpandedScripts(editor,scripts){
 }
 
 
-function editRoute5Encounters(scripts,picker,report){
-  const row=scripts[658];
+function repairRoute5Walks(row){
+  // X=372 was mistaken for a battle opcode. The following words are map
+  // coordinates in two ActorWalkRoute commands and an associated range check.
+  const matches=(at,values)=>values.every((value,i)=>word(row,at+2*i)===value);
   let changed=false;
-  for(const [at,original,checks] of [[515,438,[498,543]],[725,436,[]]]){
-    if(word(row,at)!==372 || word(row,at+2)!==original || word(row,at+4)!==1 ||
-      !checks.every(p=>word(row,p-2)===8 && word(row,p)===original && word(row,p+2)===17))continue;
-    const next=picker("Ruta 5 / "+at,original)(original);
-    putWord(row,at+2,next);
-    for(const p of checks)putWord(row,p,next);
-    if(report)report.lines.push(["Estático",658,"Ruta 5",label(original),label(next),"Nv. 1"]);
+  for(const [at,actor,z,axis,checks] of [[511,0xff,438,0,[[498,5],[543,1]]],[721,0xfb,436,1,[]]]){
+    const current=word(row,at+6);
+    if(current===z || !BASE_IDS.includes(current) ||
+       !matches(at,[0x24f,actor,372,current,1,8,axis]) ||
+       !checks.every(([p,result])=>matches(p-6,[9,0x8021,8,current,17,result,31])))continue;
+    putWord(row,at+6,z);
+    for(const [p] of checks)putWord(row,p,z);
     changed=true;
   }
   return changed;
@@ -1861,12 +1863,11 @@ async function editPokemonGifts(editor,scripts,picker,report=null){
   const story=await editor.read("story");
   const nebby=editNebbyGift(scripts,story,picker,report);
   const alder=editAlderGifts(scripts,story,picker,report);
-  const route5=editRoute5Encounters(scripts,picker,report);
   const wormholes=editWormholeEncounters(scripts,picker,report);
   if(n||route||wormholes||alder){
     await relocateExpandedScripts(editor,scripts);
   }
-  return studio||n||route||extra||nebby||wormholes||alder||route5;
+  return studio||n||route||extra||nebby||wormholes||alder;
 }
 
 const STUDIO_GIFT_BANK=1136, STUDIO_GIFT_OP=202;
@@ -2708,6 +2709,7 @@ async function baseCompatibilityEdition(file,starterReroll=false,studioGift=fals
   const statics=await repairStaticCaptureConstructor(ed);
   const grottos=await upgradeGrottoSprites(ed);
   const bins=await upgradeFieldTmBins(ed);
+  const route5=repairRoute5Walks((await ed.read("scripts"))[658]);
   const gifts=await upgradePokemonGifts(ed,studioGift);
   const mythic=await upgradeMythicRewards(ed);
   const prizes=await editEventPrizes(ed);
@@ -2718,7 +2720,7 @@ async function baseCompatibilityEdition(file,starterReroll=false,studioGift=fals
   const arm=await ed.code("arm9");
   const moveKey=upgradeMoveInfoKey(arm,extensionRegions(arm).find(({start,size})=>dword(arm,start+size-4)===BATTLE157_TAG));
   const starters=starterReroll&&await dynamicStarters(ed,BASE_IDS.filter(id=>!mon(id)[4]),null,true);
-  return starters||moveKey||base||abilities||shiny||statics||grottos||bins||gifts||mythic||prizes||aura||battle||vialY||vialFirstCenter?ed.result():null;
+  return starters||moveKey||base||abilities||shiny||statics||grottos||bins||route5||gifts||mythic||prizes||aura||battle||vialY||vialFirstCenter?ed.result():null;
 }
 
 function addCaptureClauses(arm,overlay,progress){
