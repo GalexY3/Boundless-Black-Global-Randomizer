@@ -6,6 +6,8 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## Próxima versión
 
+- **Objetos del mapa por partida.** Una casilla desactivada por defecto permite volver a sortear las recogidas ordinarias compatibles al empezar una partida nueva en la misma ROM. Cada guardado conserva su reparto al continuar o reintentar.
+- **Poké Balls en tiendas.** Las tiendas conservan el surtido original de cada tipo de Ball. El actualizador repara los surtidos que se sortearon en versiones anteriores. El ajuste de precio a ₽1 sigue siendo independiente en el generador.
 - **Presentación de las MT.** El disco usa el color del tipo del ataque que enseña y la mochila muestra su descripción. El actualizador corrige también las MT ya sorteadas.
 - **Generación y actualización.** La reserva de memoria se recalcula al combinar parches compatibles. Si una combinación supera el presupuesto de arranque, la interfaz muestra ese motivo. Los errores sin traducción conservan su detalle original.
 - **Filtros de habilidades.** Superguarda, Potencia, Energía Pura, Amor Filial, Veleta, Trampa Arena y Sombratrampa tienen casillas independientes, desmarcadas por defecto. Los ajustes antiguos con el filtro conjunto activado marcan las siete al importarse.
