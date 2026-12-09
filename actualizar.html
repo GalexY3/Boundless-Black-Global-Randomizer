@@ -581,16 +581,21 @@ function romEditor(file){
     await updateHeader(at+size+12,at,size);
   }
   async function reserveBattleArm(size=0x92ca4){
-    const state=codeCache.get("arm9"),header=await ndsHeader(),start=dword(header,32);
+    const state=codeCache.get("arm9"),header=regions.get(0)??await ndsHeader(),start=dword(header,32);
     const old=state.packed.length,footerSize=12;
     insist(start===0x1dc00000 && dword(header,44)===old && [0x920a4,0x92ca4,0x934a4,0x93ca4,0x944a4,0x94ca4].includes(old) &&
       dword(state.decoded,0xfc4)===0x2004000+old,"La posición del ejecutable de combate difiere de Boundless.");
     if(old>=size)return;
-    const end=start+old,tail=await original(end,start+size+footerSize);
+    const end=start+old,endWithFooter=end+footerSize;
     await checkFreeFiles(end,size-old+footerSize);
-    insist(tail.subarray(footerSize).every(b=>b===255),"El espacio para la ficha de ataques contiene datos.");
+    const tail=await original(endWithFooter,start+size+footerSize);
+    insist(tail.every(b=>b===255),"El espacio para la ficha de ataques contiene datos.");
+    const current=regions.get(start);
+    // The footer may already have moved during a previous reservation in this editor.
+    const footer=current?.subarray(old,old+footerSize);
     const reserved=new Uint8Array(size+footerSize);
-    reserved.set(state.packed);reserved.set(tail.subarray(0,footerSize),size);
+    reserved.set(state.packed);
+    reserved.set(footer?.length===footerSize?footer:await original(end,endWithFooter),size);
     regions.set(start,reserved);state.packed=reserved.subarray(0,size);
     new DataView(state.decoded.buffer,state.decoded.byteOffset).setUint32(0xfc4,0x2004000+size,true);
     await updateHeader(start+size+footerSize,start,size);
