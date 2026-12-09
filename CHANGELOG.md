@@ -6,6 +6,7 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## Próxima versión
 
+- **Mercado de Ciudad Fayenza.** Los tres puestos conservan su surtido original. El actualizador recupera el surtido en las ROM que ya lo habían sorteado.
 - **Bloqueo en la Ruta 5.** El generador conserva las coordenadas de la escena. El actualizador restaura los valores que un sorteo anterior confundió con especies Pokémon.
 - **Actualizador.** Se conservan las recogidas de megapiedras que ya tienen una sustitución válida aunque el objeto original esté excluido del catálogo. La lista de premios de las MT repetidas se lee del cartucho para liberar memoria de arranque.
 - **Protección de las MO.** Sus ataques quedan fuera del sorteo de MT y sus entregas conservan los objetos originales. El actualizador vuelve a sortear solo las MT que habían recibido un ataque de MO.

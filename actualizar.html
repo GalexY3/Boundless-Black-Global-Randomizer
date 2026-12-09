@@ -2223,6 +2223,7 @@ function bbShopTmCycle(seed){
   return cycled;
 }
 const BB_SHOP_ESSENTIALS=[79,78]; // Repel, Escape Rope
+const DRIFTVEIL_MARKET_SHOPS=new Set([80,90,92]); // The three stalls in script bank 210.
 function bbWriteStock(row,counts,store,stock,priced){
   const pricesAt=(stock.length*2+5)&~3;
   insist(stock.length*2<=row.length && (!priced || pricesAt+4*stock.length<=row.length),"El inventario no cabe en la tienda.");
@@ -2253,7 +2254,7 @@ function bbShopEdits(shops,counts,info,o,r){
         touched=true;if(heal)r.shopHeals++;else if(mail)r.shopMail++;else r.shopRewardFilters++;
         r.lines.push(["Tienda",store,"Retirado",bbItemName(id),"",""]);continue;
       }
-      const next=o.shopTms&&BB_TM_INDEX.has(id)?cycled[BB_TM_INDEX.get(id)-1]:id;
+      const next=o.shopTms&&!DRIFTVEIL_MARKET_SHOPS.has(store)&&BB_TM_INDEX.has(id)?cycled[BB_TM_INDEX.get(id)-1]:id;
       if(next!==id){
         touched=true;r.shopTms++;r.lines.push(["Tienda",store,"MT en venta",bbItemName(id),bbItemName(next),""]);
       }
@@ -6868,19 +6869,30 @@ function matchLegacyShop(baseline,stock,info){
   }
   return null;
 }
-async function restoreShopBalls(editor){
+async function restoreProtectedShopStock(editor,options){
   const [rows,[counts],items,arm,overlay]=await Promise.all([
     editor.read("shops"),editor.read("shopCounts"),editor.read("items"),editor.code("arm9"),editor.code("ov36")
   ]);
   const info=items.map((_,id)=>bbItemInfo(items,id));
   const cheap=word(items[4],0)===0;
+  const noMail=options?.noMail??[90,92].every(id=>counts[id]<CATEGORY_SOURCES.stock[id].length);
   const city=new Set(CITY_CLERKS.map(([, , ,shop])=>shop+6)),goods=new Set([50,770,771]);
   let changed=false;
   for(const [i,baseline] of CATEGORY_SOURCES.stock.entries()){
     const n=counts[i],row=rows[i];
-    if(!row||!n||2*n>row.length)continue;
+    if(!row||2*n>row.length)continue;
     const prices=(2*n+5)&~3,priced=prices+4*n<=row.length&&word(row,2*n)===65535;
     const stock=range(n).map(j=>({id:word(row,2*j),price:priced?dword(row,prices+4*j):0}));
+    if(DRIFTVEIL_MARKET_SHOPS.has(i)){
+      const original=baseline.map((id,slot)=>({id,price:cheap&&bbIsBall(id)?1:SHOP_SPECIAL_PRICES[i]?.[slot]??0}))
+        .filter(({id})=>!noMail||!bbMail(id));
+      if(!priced||original.length!==n||original.some(({id,price},slot)=>id!==stock[slot].id||price!==stock[slot].price)){
+        bbWriteStock(row,counts,i,original,true);
+        changed=true;
+      }
+      continue;
+    }
+    if(!n)continue;
     const originalBalls=baseline.filter(bbIsBall),currentBalls=stock.map(item=>item.id).filter(bbIsBall);
     if(originalBalls.length===currentBalls.length&&originalBalls.every((id,j)=>id===currentBalls[j]))continue;
     const cityStock=city.has(i)&&stock.some(({id})=>id===770)&&stock.some(({id})=>id===771);
@@ -7308,6 +7320,7 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
   if(shops){
     const [stock,[size]]=await Promise.all([editor.read("shops"),editor.read("shopCounts")]);
     for(const [i,baseline] of CATEGORY_SOURCES.stock.entries()){
+      if(DRIFTVEIL_MARKET_SHOPS.has(i))continue;
       const row=stock[i];
       if(!row||size[i]*2>row.length)continue;
       const original=new Set(baseline),current=new Set(range(size[i]).map(p=>word(row,p*2)));
@@ -8068,14 +8081,14 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true,starterRero
       const category=romEditor(prepared||file);
       const changed=!perRunRewards&&(fieldTms||npcGifts||rules.noNonCombatBerries)&&await categoryRewardEdition(category,{field:fieldTms,npc:npcGifts,shops:fieldTms,options:rules});
       const fixedMega=fixStones&&await repairFixedMegaPickups(category,stoneMigration,rules);
-      const shopBalls=await restoreShopBalls(category);
+      const protectedStock=await restoreProtectedShopStock(category,rules);
       const moves=await randomizeTMMoves(category,{...rules,enabled:tmMoves});
       const presentation=await syncTMPresentation(category);
       const rivals=await installRivalRules(category,{trainerAI,trainerDamage});
       const prizeMessages=await syncPrizeMessages(category);
       if(rules.replaceDuplicateTms)await installDuplicateTmRewards(category,rules);
       const evoCards=await installDexEvolution(category,dexEvolutions);
-      const rom=evoCards||rules.replaceDuplicateTms||changed||fixedMega||shopBalls||moves||presentation||rivals||prizeMessages?category.result():prepared;
+      const rom=evoCards||rules.replaceDuplicateTms||changed||fixedMega||protectedStock||moves||presentation||rivals||prizeMessages?category.result():prepared;
       return rom?{rom,updated:0}:null;
     }
   }
@@ -8104,14 +8117,14 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true,starterRero
   const category=romEditor(localized||fossils||fossil||upgradedNpc||compatibility||final);
   const rewards=!perRunRewards&&(fieldTms||npcGifts||rules.noNonCombatBerries)&&await categoryRewardEdition(category,{field:fieldTms,npc:npcGifts,shops:fieldTms,options:rules});
   const fixedMega=fixStones&&await repairFixedMegaPickups(category,stoneMigration,rules);
-  const shopBalls=await restoreShopBalls(category);
+  const protectedStock=await restoreProtectedShopStock(category,rules);
   const moves=await randomizeTMMoves(category,{...rules,enabled:tmMoves});
   const presentation=await syncTMPresentation(category);
   const rivals=await installRivalRules(category,{trainerAI,trainerDamage});
   const prizeMessages=await syncPrizeMessages(category);
   if(rules.replaceDuplicateTms)await installDuplicateTmRewards(category,rules);
   const evoCards=await installDexEvolution(category,dexEvolutions);
-  if(evoCards||rules.replaceDuplicateTms||rewards||fixedMega||shopBalls||moves||presentation||rivals||prizeMessages){
+  if(evoCards||rules.replaceDuplicateTms||rewards||fixedMega||protectedStock||moves||presentation||rivals||prizeMessages){
     return {rom:category.result(),updated:base?.updated||0};
   }
   return localized||fossils||fossil||upgradedNpc||compatibility||candies||megaDex||abilities||gyms||capture||mega||battleInfo||eggs||ban||changes||expedition||encounters||modern

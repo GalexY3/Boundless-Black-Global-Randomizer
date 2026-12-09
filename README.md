@@ -12,6 +12,8 @@ Enable **Show evolution requirements in Pokédex INFO (L + SELECT)** in the rand
 
 Duplicate TM rewards can become random ordinary items with category and per-save randomization enabled. To restore this behavior in an existing ROM, select the duplicate TM option in the updater.
 
+The three stalls in Driftveil Market keep their original stock. The updater restores their stock in existing ROMs. The mail filter and Poké Ball price option still apply.
+
 1. Extract the ZIP and open [Randomizador-Boundless.html](Randomizador-Boundless.html). Choose **English** or **Español** at the top.
 2. Select your patched Boundless `.nds`, pick a preset, and review the options in **Pokémon**, **Battle**, **Items & TMs**, and **Rules**.
 3. Generate the `.nds` and open it in melonDS. The optional spoiler log lists the replacements. To share the same build, use the same base ROM, randomizer version and exported settings.

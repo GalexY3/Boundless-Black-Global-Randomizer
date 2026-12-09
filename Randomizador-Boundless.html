@@ -2296,6 +2296,7 @@ function bbShopTmCycle(seed){
   return cycled;
 }
 const BB_SHOP_ESSENTIALS=[79,78]; // Repel, Escape Rope
+const DRIFTVEIL_MARKET_SHOPS=new Set([80,90,92]); // The three stalls in script bank 210.
 function bbWriteStock(row,counts,store,stock,priced){
   const pricesAt=(stock.length*2+5)&~3;
   insist(stock.length*2<=row.length && (!priced || pricesAt+4*stock.length<=row.length),"El inventario no cabe en la tienda.");
@@ -2326,7 +2327,7 @@ function bbShopEdits(shops,counts,info,o,r){
         touched=true;if(heal)r.shopHeals++;else if(mail)r.shopMail++;else r.shopRewardFilters++;
         r.lines.push(["Tienda",store,"Retirado",bbItemName(id),"",""]);continue;
       }
-      const next=o.shopTms&&BB_TM_INDEX.has(id)?cycled[BB_TM_INDEX.get(id)-1]:id;
+      const next=o.shopTms&&!DRIFTVEIL_MARKET_SHOPS.has(store)&&BB_TM_INDEX.has(id)?cycled[BB_TM_INDEX.get(id)-1]:id;
       if(next!==id){
         touched=true;r.shopTms++;r.lines.push(["Tienda",store,"MT en venta",bbItemName(id),bbItemName(next),""]);
       }
@@ -7062,7 +7063,7 @@ async function installRunRewards(editor,options,report){
   }
   // Use only the recognized stocks; BP prices remain with their slots.
   for(const [i,baseline] of CATEGORY_SOURCES.stock.entries()){
-    if(baseline.length&&stock[i]&&counts[i]*2<=stock[i].length)tagStock(stock[i],counts[i],0,2);
+    if(!DRIFTVEIL_MARKET_SHOPS.has(i)&&baseline.length&&stock[i]&&counts[i]*2<=stock[i].length)tagStock(stock[i],counts[i],0,2);
   }
   insist(dword(shop,0x55b60)===0x2218444&&[33,45].includes(shop[0x51318])&&shop[0x51319]===18,
     "No se reconoce la tienda de PB para el sorteo por partida.");
@@ -7298,6 +7299,7 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
   if(shops){
     const [stock,[size]]=await Promise.all([editor.read("shops"),editor.read("shopCounts")]);
     for(const [i,baseline] of CATEGORY_SOURCES.stock.entries()){
+      if(DRIFTVEIL_MARKET_SHOPS.has(i))continue;
       const row=stock[i];
       if(!row||size[i]*2>row.length)continue;
       const original=new Set(baseline),current=new Set(range(size[i]).map(p=>word(row,p*2)));
