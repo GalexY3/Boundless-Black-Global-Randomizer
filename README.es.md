@@ -4,8 +4,8 @@
 
 Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El generador y el actualizador funcionan en el navegador con archivos locales.
 
-- **Último ZIP publicado.** [Descargar el randomizador 1.7.11](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.11/randomizador-1.7.11.zip).
-- **Cambios de la 1.7.11.** El actualizador copia el guardado tal cual y conserva las megapiedras recibidas. También corrige el bloqueo de la Ruta 5 y restaura el surtido del mercado de Ciudad Fayenza.
+- **Último ZIP publicado.** [Descargar el randomizador 1.7.12](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.12/randomizador-1.7.12.zip).
+- **Cambios de la 1.7.12.** El mercado de Ciudad Fayenza recupera los artículos y precios originales de sus tres puestos.
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
@@ -72,7 +72,7 @@ Para pasar una ROM con iniciales fijos al modo dinámico, marca **Sortear los in
 - **Evoluciones en la Pokédex.** Activa la opción en el randomizador o en el actualizador. En la pantalla INFO de un Pokémon capturado, mantén L y pulsa SELECT para abrir las fichas y pasar entre sus rutas de evolución. Pulsa SELECT solo para leer la descripción de la especie.
 - **Objetos de legendarios.** Al excluir legendarios y singulares, sus objetos exclusivos y piedras de transformación salen del sorteo. Las máscaras de Ogerpon, los Drives de Genesect y las Memories de Silvally siguen disponibles.
 - **MT.** Puedes cambiar por separado el ataque que enseña cada MT, las MT que aparecen en tiendas y premios, y su compatibilidad por especie o forma. **Sustituir las MT repetidas por objetos normales** entrega un objeto compatible si ya tienes la MT de una fuente admitida y conserva su cantidad. La sustitución funciona con el sorteo por categoría y por partida. Para recuperarla en una ROM ya generada, activa la opción de MT repetidas en el actualizador.
-- **Mercado de Ciudad Fayenza.** Los tres puestos conservan el surtido original. El actualizador lo recupera en ROM existentes. Se siguen aplicando el filtro de cartas y la opción de precio de Poké Balls.
+- **Mercado de Ciudad Fayenza.** Los puestos de objetos de evolución, megapiedras y Memories conservan sus artículos y precios originales. El actualizador los restaura en ROM existentes.
 - **Filtros y reutilizables.** Puedes excluir curativos, cartas, megapiedras, Repartir Exp., objetos X y bayas sin efecto en combate por separado. La casilla **Excluir bayas sin efecto en combate** viene desmarcada en todos los perfiles. También filtra los premios de la Torre Negra y el Cavernogal Blanco. Los objetos reutilizables, como Restos, Banda Focus y Globo Helio, cambian de ubicación en las recogidas compatibles sin generar copias adicionales. Las gemas, las bayas y los objetos consumidos al evolucionar siguen en el sorteo ordinario.
 - **Tiendas y Caramelos Raros.** Puedes fijar el precio de las Poké Balls en **1 ₽** y activar las tandas de Caramelos Raros. La bolsa y el límite de nivel acotan la cantidad. El juego aplica cada nivel con su aprendizaje y evolución. Pulsa **B** entre caramelos para conservar los que queden.
 
