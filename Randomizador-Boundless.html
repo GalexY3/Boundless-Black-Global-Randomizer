@@ -6633,6 +6633,48 @@ function rewardCategory(id,info){
   return bbOrdinary(id,info[id]) || (BB_ITEM_LABELS[id] && [0,1,3].includes(info[id].pocket)) ? "item" : null;
 }
 
+const FIXED_STONE_PICKUPS=[
+  [34,2739,655],[214,2706,642],[308,699,713],[352,8,871],[382,2387,648],[392,510,641],
+  [394,16,730],[480,602,669],[506,1010,692],[650,199,645],[650,223,646],[652,1794,705],
+  [662,1258,670],[666,86,678],[680,370,673],[730,666,689],[736,102,685],[740,1010,643],
+  [740,1034,661],[748,287,710],[766,70,698],[812,4106,722],[824,3718,870],[926,1738,676],
+  [948,1550,696],[950,462,867],[1026,1014,695],[1066,1406,682],[1068,814,694],
+  [1080,814,694],[1122,2127,726],[1140,14,662],[1146,1838,684],[1174,14,851],
+  [1178,14,717],[1184,362,721],[1186,247,681],[1297,20,728],[1305,319,880],
+  [1327,330,647],[1327,533,714],[1647,733,711]
+];
+function fixedStonePlan(items,seed="Boundless/megapiedras fijas/v2"){
+  const info=items.map((_,id)=>bbItemInfo(items,id));
+  const originals=new Set(FIXED_STONE_PICKUPS.map(([, ,item])=>item)),plan=new Map();
+  for(const kind of ["mega","gmax"]){
+    const from=[...originals].filter(id=>rewardCategory(id,info)===kind);
+    const candidates=range(items.length).filter(id=>!originals.has(id)&&rewardCategory(id,info)===kind);
+    const target=shuffle(candidates,generator(seed,"recogidas fijas de "+kind));
+    insist(from.length&&target.length>=from.length,"Faltan piedras de la misma categoría para el sorteo.");
+    from.forEach((id,i)=>plan.set(id,target[i]));
+  }
+  insist(plan.size===originals.size,"No se reconocen todas las megapiedras de campo.");
+  return plan;
+}
+function patchFixedStonePickups(scripts,plan,perRun=false,report=null){
+  const applied=new Map();
+  for(const [bank,position,original] of FIXED_STONE_PICKUPS){
+    const row=scripts[bank];
+    const at=[position,position+4].find(p=>word(row,p-2)===46&&[40,42].includes(word(row,p))&&
+      [0x800c,40,0x800d,1,28,7400].every((v,i)=>word(row,p+[2,6,8,10,12,14][i])===v));
+    insist(at!==undefined,"No se reconoce la recogida de megapiedra "+bank+" / "+position+".");
+    if(word(row,at+4)!==original)continue;
+    const next=plan.get(original);
+    insist(next!==undefined,"Falta una megapiedra en el catálogo de recompensas.");
+    if(perRun)putWord(row,at,42);
+    putWord(row,at+4,next);
+    applied.set(original,next);
+    report?.lines.push(["Megapiedra fija",bank,"Recogida",bbItemName(original),perRun?"Según la partida":bbItemName(next),"1 ud."]);
+  }
+  return applied;
+}
+
+
 async function filterBattleFacilityBerries(editor){
   const dungeon=await editor.code("ov127"),at=0x36f2;
   const berries=[149,150,155,157,158,210];
@@ -6674,6 +6716,7 @@ async function installRunRewards(editor,options,report){
     catalog.push(...pool);
   }
   catalog.push(0);
+  patchFixedStonePickups(scripts,tokens,true,report);
   insist(tokens.size<0x1000,"El catálogo de premios por partida excede sus códigos.");
   const totals={field:0,npc:0,grotto:0,shop:0,casino:0,trainer:0,tower:0};
   const touched=new Set();
@@ -7599,6 +7642,10 @@ async function generate(file,o){
   await editEventPrizes(battleRules,o,r);
   if(o.fieldItems||o.noNonCombatBerries)await categoryRewardEdition(battleRules,
     {field:o.fieldItems,npc:o.fieldItems,shops:o.fieldItems,seed:o.seed,options:o},r);
+  if(o.fieldItems&&!o.dynamicFieldByRun){
+    const [scripts,items]=await Promise.all([battleRules.read("scripts"),battleRules.read("items")]);
+    patchFixedStonePickups(scripts,fixedStonePlan(items,o.seed),false,r);
+  }
   if(o.tmMoves){
     await randomizeTMMoves(battleRules,o,r);
     await syncTMPresentation(battleRules);
