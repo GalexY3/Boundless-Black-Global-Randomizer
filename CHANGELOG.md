@@ -6,6 +6,8 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## Próxima versión
 
+- **MT repetidas.** Sustituir una MT que ya tienes por un objeto al azar funciona junto al sorteo por categoría y por partida. El actualizador permite recuperar la regla en una ROM ya generada.
+
 - **Integridad del actualizador.** La copia del guardado actualiza los CRC y las huellas SHA-256 de los datos ampliados de Boundless. Se valida antes de ofrecer la descarga. La ROM de salida pasa una comprobación de cabecera y directorio de archivos.
 - **Actualizador.** Un solo selector admite una ROM y su guardado opcional. Al seleccionar ambos, las copias se descargan con el mismo nombre base.
 - **Megapiedras fijas.** El sorteo incluye 42 recogidas con guion propio, entre ellas la Pyroarite. El actualizador puede modificar también una copia del guardado para cambiar las piedras afectadas que ya están en la mochila.

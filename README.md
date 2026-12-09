@@ -6,6 +6,8 @@ Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and 
 
 ## Start or update a run
 
+Duplicate TM rewards can become random ordinary items with category and per-save randomization enabled. To restore this behavior in an existing ROM, select the duplicate TM option in the updater.
+
 1. Extract the ZIP and open [Randomizador-Boundless.html](Randomizador-Boundless.html). Choose **English** or **Español** at the top.
 2. Select your patched Boundless `.nds`, pick a preset, and review the options in **Pokémon**, **Battle**, **Items & TMs**, and **Rules**.
 3. Generate the `.nds` and open it in melonDS. The optional spoiler log lists the replacements. To share the same build, use the same base ROM, randomizer version and exported settings.
