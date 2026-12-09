@@ -10,7 +10,7 @@ Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and 
 2. Select your patched Boundless `.nds`, pick a preset, and review the options in **Pokémon**, **Battle**, **Items & TMs**, and **Rules**.
 3. Generate the `.nds` and open it in melonDS. The optional spoiler log lists the replacements. To share the same build, use the same base ROM, randomizer version and exported settings.
 
-To update, save in-game first. Open [actualizar.html](actualizar.html), select your current randomized ROM and download the new copy. Place a copy of your `.sav` next to it with the same base filename, then start the game and choose **Continue**. Save states restore the code that was loaded when you saved them. The updater keeps existing generation settings. Use a clean base to start with a different set of generation options.
+To update, save in-game first. Open [actualizar.html](actualizar.html), select your current randomized ROM, and you can select the normal save at the same time to update Mega Stones in your Bag. Download the copies with matching base filenames. If you only selected the ROM, give a copy of your `.sav` the same base filename. Place both files together, start the game and choose **Continue**. Save states restore the code that was loaded when you saved them. The updater keeps existing generation settings. Use a clean base to start with a different set of generation options.
 
 ### Playing again with different starters
 

@@ -21,8 +21,8 @@ Para compartir una partida, exporta los ajustes con la semilla. Usad el mismo ar
 ## Actualizar sin perder tu partida
 
 1. Guarda desde el menú del juego, cierra melonDS y guarda una copia de tu ROM (`.nds`) y del guardado normal (`.sav`).
-2. Abre [actualizar.html](actualizar.html) de la versión que quieras usar. Selecciona la ROM randomizada que ya juegas y descarga la copia actualizada.
-3. Copia el `.sav` con el mismo nombre que la ROM actualizada. Por ejemplo, `MiPartida-actualizada.nds` y `MiPartida-actualizada.sav`. Colócalos juntos o usa la carpeta de guardados configurada en melonDS.
+2. Abre [actualizar.html](actualizar.html) de la versión que quieras usar. Selecciona la ROM randomizada que ya juegas. Para actualizar también las megapiedras de la mochila, selecciona el guardado normal junto con la ROM.
+3. Si seleccionaste ambos archivos, descarga las copias con el mismo nombre base y colócalas juntas. Si seleccionaste solo la ROM, copia el `.sav` con el mismo nombre que la ROM actualizada. También puedes usar la carpeta de guardados configurada en melonDS.
 4. Abre la ROM actualizada y elige **Continuar** desde el título. Comprueba el equipo y el PC antes de guardar. Usa el guardado normal del juego.
 
 Las opciones de generación, como el NPC, las grutas, el reparto de habilidades, los movimientos por ejemplar y los premios de combate, se conservan cuando ya están activadas en la ROM. Si ya activaste el NPC de cambio de forma, el actualizador amplía su catálogo en tu partida. Para activar una opción de generación desde cero, usa una copia limpia. La adaptación a Boundless Black 2 **v1.0.8** se sigue por separado. [Tarea #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14).
