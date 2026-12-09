@@ -6179,6 +6179,96 @@ const GAME_CORNER_PRIZES=[
   [1404,354],[1423,348],[1448,362],[1467,351],[1486,340],[1505,356],[1530,401],[1555,395],
   [1586,686]
 ];
+function patchCasinoPrizeNames(scripts,story){
+  const row=scripts[1321],menu=story[692];
+  const lists=[[956,19,15,0],[1125,1,51,19]];
+  const placeholder=(tm)=>String.fromCharCode(0xf000,tm?0x107:0x109,1,0);
+  const mark=0x314d4e43; // CNM1
+  const installed=dword(row,row.length-4)===mark;
+  const helperSize=lists.reduce((n,[,count])=>n+13*count+6,0);
+  const start=installed?row.length-helperSize-4:row.length;
+  const out=installed?row.slice():new Uint8Array(row.length+helperSize+4);
+  if(!installed)out.set(row);
+  const view=new DataView(out.buffer);
+  let p=start,changed=!installed;
+  function branch(at,target){
+    putWord(out,at,30);
+    view.setInt32(at+2,target-at-6,true);
+  }
+  for(const [at,count,lineStart,first] of lists){
+    insist(installed?word(row,at)===30&&at+6+(dword(row,at+2)|0)===p:
+      range(count).every(i=>[175,lineStart+i,0xffff,first+i].every((v,j)=>word(row,at+8*i+2*j)===v)),
+      "No se reconoce la lista de premios del casino.");
+    branch(at,p);
+    for(let i=0;i<count;i++){
+      const index=first+i,line=lineStart+i,operand=GAME_CORNER_PRIZES[index][0],item=word(row,operand);
+      const tm=BB_TM_INDEX.has(item)||((item&0xf000)===0xd000&&index>=4&&index<19);
+      const cell=tradeMessage(menu,line),price=cell.value.match(/ ([\d,]+)$/)?.[1];
+      insist(price&&word(row,operand-2)===0x8004&&[40,42].includes(word(row,operand-4)),
+        "No se reconoce el premio o el precio del casino.");
+      const text=placeholder(tm)+" "+price;
+      if(text!==cell.value){cell.write(text);changed=true;}
+      putWord(out,p,tm?80:77);out[p+2]=0;putWord(out,p+3,item);
+      [175,line,0xffff,index].forEach((value,j)=>putWord(out,p+5+2*j,value));
+      p+=13;
+    }
+    branch(p,at+8*count);p+=6;
+  }
+  view.setUint32(out.length-4,mark,true);
+  if(installed&&!changed&&out.every((value,i)=>value===row[i]))return false;
+  scripts[1321]=out;
+  return true;
+}
+
+function patchMythicReceiveMessages(scripts,story){
+  const bank=story.findIndex((row,i)=>i>=941&&word(row,2)===MYTHIC_REWARD_FIGHTS.length+3&&
+    [MYTHIC_REWARD_DIALOGUE[0],englishGameLine(MYTHIC_REWARD_DIALOGUE[0])].includes(tradeMessage(row,0).value));
+  if(bank<0)return false;
+  let changed=false;
+  for(const [i,[,name,member,,victory]] of MYTHIC_REWARD_FIGHTS.entries()){
+    const row=scripts[member],entry=4*(MYTHIC_REWARD_ENTRIES[i]-1);
+    const jumpTarget=at=>at+6+(dword(row,at+2)|0);
+    const starts=[jumpTarget(victory),entry+4+dword(row,entry)];
+    const {line}=mythicRewardSlot(i);
+    const message=[60,bank,line,255,0,0,50,62];
+    const expected=(p,values)=>p>=0&&p+2*values.length<=row.length&&values.every((v,n)=>word(row,p+2*n)===v);
+    insist(word(row,victory)===30&&starts.every(p=>p>=0&&p<row.length),"No se reconoce el premio de "+name+".");
+    const awards=starts.map(start=>{
+      const at=range(Math.min(row.length-start,100)).map(p=>start+p).find(p=>
+        [181,183].includes(word(row,p))&&expected(p+4,[1,0x8010,9,0x8010,8,0,17,5]));
+      insist(at!==undefined,"No se reconoce la entrega de "+name+".");
+      const status=at+33; // Item check, conditional branch and claim flag precede the success message.
+      return {at,status,id:word(row,at+2),previous:word(row,at)===181};
+    });
+    insist(awards[0].id===awards[1].id&&awards.every(({previous})=>previous===awards[0].previous),
+      "El premio y su reintento no coinciden para "+name+".");
+    if(!awards[0].previous)continue;
+    insist(awards.every(({status})=>expected(status,message)),"No se reconoce el mensaje normal de "+name+".");
+    const helper=[9,0x8000,9,0x8001,42,0x8000,awards[0].id,42,0x8001,1,28,2805,10,0x8001,10,0x8000,5];
+    const out=new Uint8Array(row.length+helper.length*2),view=new DataView(out.buffer);
+    out.set(row);
+    helper.forEach((value,n)=>putWord(out,row.length+2*n,value));
+    for(const {at,status} of awards){
+      putWord(out,at,183); // Check capacity before using the game's receive-item routine.
+      out.fill(0,status,status+16);
+      putWord(out,status,4);
+      view.setInt32(status+2,row.length-status-6,true);
+    }
+    scripts[member]=out;
+    changed=true;
+  }
+  return changed;
+}
+
+async function syncPrizeMessages(editor){
+  const [scripts,story]=await Promise.all([editor.read("scripts"),editor.read("story")]);
+  const casino=patchCasinoPrizeNames(scripts,story);
+  const mythic=patchMythicReceiveMessages(scripts,story);
+  if(casino||mythic)await relocateExpandedScripts(editor,scripts);
+  return casino||mythic;
+}
+
+
 const GAME_CORNER_BP=[344,347,359,386,358,406,416,337,350,375,402,414,415,361,378,387,391,404];
 function rewriteRewardLine(story,bank,line,needle,replacement){
   const cell=tradeMessage(story[bank],line);
@@ -7507,6 +7597,7 @@ async function generate(file,o){
   await installVialShortcut(battleRules);
   await installVialFirstCenter(battleRules);
   if(o.fieldItems&&o.dynamicFieldByRun)await installRunRewards(battleRules,o,r);
+  await syncPrizeMessages(battleRules);
   await localizeGame(battleRules);
   delete r.dynamicFieldLog;
   return {rom:battleRules.result(),r};
