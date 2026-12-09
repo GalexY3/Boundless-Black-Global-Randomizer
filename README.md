@@ -6,6 +6,8 @@ Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and 
 
 ## Start or update a run
 
+Excluding Legendary and Mythical Pokémon also excludes their exclusive gear and transformation stones from randomized rewards. Ogerpon’s masks, Genesect’s Drives and Silvally’s Memories remain eligible.
+
 Enable **Show evolution requirements in Pokédex INFO (SELECT)** in the randomizer or updater. In a caught Pokémon's INFO screen, press SELECT to view and cycle through its evolution cards.
 
 Duplicate TM rewards can become random ordinary items with category and per-save randomization enabled. To restore this behavior in an existing ROM, select the duplicate TM option in the updater.
