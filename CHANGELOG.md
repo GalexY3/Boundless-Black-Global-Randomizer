@@ -8,7 +8,7 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 - **Objetos de legendarios.** Al excluir legendarios y singulares, el sorteo omite sus objetos exclusivos y piedras de transformación. Las máscaras de Ogerpon, los Drives de Genesect y las Memories de Silvally siguen en el sorteo.
 
-- **Pokédex.** Una opción añade fichas de evolución a la pantalla INFO. Pulsa SELECT para ver el Pokémon de destino, la condición y las demás rutas. Las fichas se crean a partir de las evoluciones de la ROM.
+- **Pokédex.** Una opción añade fichas de evolución a la pantalla INFO. Mantén L y pulsa SELECT para ver el Pokémon de destino, la condición y las demás rutas. SELECT solo abre la descripción de la especie. El actualizador corrige el atajo en ROM que ya tienen las fichas.
 
 - **MT repetidas.** Sustituir una MT que ya tienes por un objeto al azar funciona junto al sorteo por categoría y por partida. El actualizador permite recuperar la regla en una ROM ya generada.
 
