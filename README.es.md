@@ -33,7 +33,7 @@ En el actualizador, **Sortear las megapiedras fijas del mapa** corrige las recog
 
 ### Cambiar los ataques que enseñan las MT
 
-En la versión de desarrollo de `main`, abre **Objetos y MT** y marca **Sortear qué ataque enseña cada MT**. La casilla está desactivada en todos los perfiles. Si la activas, las 119 MT existentes pueden enseñar ataques del catálogo de Boundless, incluidos los de novena generación. Por ejemplo, la MT35 puede enseñar Ivy Cudgel. El disco y la descripción muestran el tipo y el efecto del ataque sorteado. Las MO conservan sus ataques y se aplica el veto de movimientos fulminantes si lo tienes activado.
+En la versión de desarrollo de `main`, abre **Objetos y MT** y marca **Sortear qué ataque enseña cada MT**. La casilla está desactivada en todos los perfiles. Si la activas, las 119 MT existentes pueden enseñar ataques del catálogo de Boundless, incluidos los de novena generación. Por ejemplo, la MT35 puede enseñar Ivy Cudgel. El disco y la descripción muestran el tipo y el efecto del ataque sorteado. Las MO conservan sus ataques y sus ubicaciones. El actualizador corrige las MT que habían recibido ataques de MO. Se aplica el veto de movimientos fulminantes si lo tienes activado.
 
 El actualizador tiene la misma casilla y viene desmarcada. Márcala para sortear los ataques de una ROM que aún tenga sus asignaciones originales. Si ya están sorteados, se conservan al volver a actualizar.
 
