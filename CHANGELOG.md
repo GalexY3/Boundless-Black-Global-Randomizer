@@ -6,6 +6,7 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## Próxima versión
 
+- **Filtros de habilidades.** Superguarda, Potencia, Energía Pura, Amor Filial, Veleta, Trampa Arena y Sombratrampa tienen casillas independientes, desmarcadas por defecto. Los ajustes antiguos con el filtro conjunto activado marcan las siete al importarse.
 - **Tres habilidades.** Con la casilla activada, todas las fichas compatibles, incluidas las Megas y los Gigantamax, tienen dos habilidades normales y una oculta. Las formas que dependen de sus habilidades propias conservan su repertorio. El actualizador puede completar las triples existentes y regenerar las fichas.
 - **Gigantamax en la Pokédex.** Activa la casilla para recorrer las fichas Gigantamax con **Y** en **INFO**, como las Megas.
 - **Combates rivales.** Dos opciones independientes reducen la repetición de movimientos de estado y garantizan dos ataques distintos de al menos 60 de potencia en cada Pokémon rival cuando ya tienes cuatro medallas. Ambas vienen desactivadas.
