@@ -1919,21 +1919,6 @@ async function relocateExpandedScripts(editor,scripts){
 }
 
 
-function editRoute5Encounters(scripts,picker,report){
-  const row=scripts[658];
-  let changed=false;
-  for(const [at,original,checks] of [[515,438,[498,543]],[725,436,[]]]){
-    if(word(row,at)!==372 || word(row,at+2)!==original || word(row,at+4)!==1 ||
-      !checks.every(p=>word(row,p-2)===8 && word(row,p)===original && word(row,p+2)===17))continue;
-    const next=picker("Ruta 5 / "+at,original)(original);
-    putWord(row,at+2,next);
-    for(const p of checks)putWord(row,p,next);
-    if(report)report.lines.push(["Estático",658,"Ruta 5",label(original),label(next),"Nv. 1"]);
-    changed=true;
-  }
-  return changed;
-}
-
 function editAlderGifts(scripts,story,picker,report){
   const bank=880,original=1069,first=3439,second=3988,check=3607,row=scripts[bank];
   const gifts=[first,second];
@@ -1978,12 +1963,11 @@ async function editPokemonGifts(editor,scripts,picker,report=null){
   const story=await editor.read("story");
   const nebby=editNebbyGift(scripts,story,picker,report);
   const alder=editAlderGifts(scripts,story,picker,report);
-  const route5=editRoute5Encounters(scripts,picker,report);
   const wormholes=editWormholeEncounters(scripts,picker,report);
   if(n||route||wormholes||alder){
     await relocateExpandedScripts(editor,scripts);
   }
-  return studio||n||route||extra||nebby||wormholes||alder||route5;
+  return studio||n||route||extra||nebby||wormholes||alder;
 }
 
 const STUDIO_GIFT_BANK=1136, STUDIO_GIFT_OP=202;
