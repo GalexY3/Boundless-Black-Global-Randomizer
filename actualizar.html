@@ -1,8 +1,8 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Update your run · Boundless Black 2</title>
 <style>
 :root{color-scheme:dark;font:17px/1.5 "Source Sans 3",system-ui,sans-serif;color:#eaf1ee;background:#101516}*{box-sizing:border-box}main{max-width:780px;margin:3rem auto;padding:0 1rem}h1{font-size:clamp(1.8rem,5vw,2.6rem);line-height:1.14;margin:0}h2{font-size:1.22rem}p{margin:.8rem 0}label{display:block;font-weight:650}small{display:block;color:#bac9c4}fieldset{border:1px solid #455651;border-radius:.7rem;background:#192020;margin:1rem 0;padding:1rem}input{display:block;margin:.6rem 0 0;max-width:100%;font-size:.94rem}button,a.action{display:inline-block;font:inherit;font-weight:650;color:#0c2116;background:#91dfb4;border:0;padding:.65rem 1rem;border-radius:.45rem;cursor:pointer;text-decoration:none;margin:.2rem .4rem .2rem 0}button:disabled{opacity:.45;cursor:default}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #f6c472;outline-offset:3px}#status{color:#ffc975}li{margin:.4rem 0}details{margin:1rem 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}[hidden]{display:none!important}
-</style><style>input[type=checkbox]{display:inline;margin:0 .45rem 0 0}fieldset label+label{margin-top:.5rem}</style><main><label style="display:block;margin:.5rem 0;text-align:right">Language <select id="uiLanguage"><option value="en">English</option><option value="es">Español</option></select></label><h1>Update your Boundless run</h1><p>On Pokédex INFO, press Y to cycle through a caught species' Mega entries if the ability panel is enabled.</p><p>Updater for Boundless Black 2 v1.0 and v1.0.1</p><p>In a Nuzlocke run, open Bag &gt; Key Items &gt; Xtransceiver &gt; Use. The Xtransceiver shows the location's catch status.</p><p>Highlight a move in Fight and hold SELECT to see its effect, type, base power and accuracy. Hold R for current Pokémon types on the HP bars. Neither input spends a turn.</p><p>The Pokémon Center breeder recognizes the badges you already earned. Leave one party slot free and talk once for each Egg you want to claim.</p><p>The updater refreshes the form changer if you enabled it. It keeps existing evolution rules, one-hit KO rules, duplicate TM rules, batch Rare Candies and guest trainer rewards.</p><p>On INFO, press L for the first ability, R for the second or L+R for the Hidden Ability. START returns to the list; SELECT shows the species description.</p><p>Tick the PokéVial checkbox in Key Items to register it to Y. Confirm before spending a charge. Receive one charge on your first Pokémon Center visit after choosing a starter. Heal at a Center to refill it.</p><p>Select the randomized ROM you play in melonDS. The updater creates a separate copy for use with your existing save.</p><h2>Starters and evolutions</h2><p>With final evolutions enabled, eligible Pokémon appear in their final stage from level 50. Solo evolutions let simple trade evolutions happen at level 37, and held-item trade evolutions happen on level-up with that item.</p><details><summary>Solo evolution methods</summary><p>Use a Linking Cord or level up with the required held item for supported trade evolutions. Move and party-species requirements become level 35; 1,000-step evolutions become level 30. Sliggoo evolves at 50 without rain. Use a Shiny Stone for Sylveon.</p></details><h2>Battle and training items</h2><p>Focus Sash is restored after battle. A Gem is spent when it boosts a move. Plates remain in eligible item pools.</p><h2>Shops and Nuzlocke</h2><p>Pokémon Center clerks add Rare Candies for ₽1 and Ability Capsules and Ability Patches for ₽15,000 each. Standard Poké Balls are at the regular counter.</p><p>A full Nuzlocke wipe lets you recover one Pokémon and catch five regular Pokémon. With badge Eggs enabled, you also forfeit the next unclaimed Egg.</p><fieldset><legend>Trainer battles</legend><label><input id="keep" type="checkbox" checked>Keep my trainer settings</label><div id="battleOptions" hidden><label><input id="species" type="checkbox" checked>Reroll opposing Pokémon by badge count each battle</label><p>Opponents keep their levels and team size. They get level-appropriate moves. Legendary and Mythical Pokémon are excluded. The first two badge bands cap BST at 400 and 440.</p><label><input id="items" type="checkbox" checked>Reroll opposing held items</label><p>Only occupied item slots reroll. The pool starts with Berries, adds type boosters at two badges, and includes items such as Focus Sash at five.</p></div></fieldset><fieldset><legend>Starters</legend><label><input id="starterReroll" type="checkbox">Roll starters in-game</label><p>This applies before you choose a starter. Older fixed ROMs use the standard pool of non-Legendary and non-Mythical three-stage lines.</p></fieldset><fieldset><legend>Pokémon Centers</legend><label><input id="fossilNpc" type="checkbox" checked>Add a Fossil reviver in Nimbasa City</label><p>A scientist at the Nimbasa Pokémon Center restores Fossils just like the Nacrene Museum. It shares the museum's progress and species.</p><label><input id="dynamicFossils" type="checkbox" checked>Dynamic Fossils</label><p>Each restoration rolls a new Pokémon, even from the same kind of Fossil, at the museum and in Nimbasa. Every Fossil draws from up to 64 non-Legendary species with a similar base stat total.</p></fieldset><fieldset><legend>Field rewards</legend><label><input id="npcGifts" type="checkbox" checked>Randomize supported NPC item gifts by category</label><p>Eligible gifts can change while quantities, delivery conditions and key progression items stay in place.</p><label><input id="tmMoves" type="checkbox">Randomize the move taught by each TM</label><p>Off by default. Existing TMs can teach moves added in Boundless. HMs keep their moves.</p><label><input id="fieldTms" type="checkbox" checked>Randomize pickups, grotto items, Gym TMs and shops by category</label><p>Mega Stone rewards stay Mega Stones. TM rewards stay TMs. Key items stay in place.</p></fieldset><fieldset><label for="rom">Your current ROM (.nds)</label><input id="rom" type="file" accept=".nds"></fieldset><button id="apply" disabled>Update ROM</button><p role="status" id="status"></p><a id="download" class="action" hidden>Download updated ROM</a><section><h2>Continue in melonDS</h2><p>Keep the updated ROM in a separate folder. Give a copy of your .sav the same base filename as the updated ROM, then choose Continue on the title screen. A save state restores the code loaded when you made it.</p><details><summary>Earlier fixes</summary><p>Includes Pokédex fixes, the Nuzlocke wipe recovery rule and optional badge-based trainer teams.</p></details></section></main><script>
-const UI_SPANISH={"Starters":"Iniciales","Pokémon Centers":"Centros Pokémon","Add a Fossil reviver in Nimbasa City":"Añadir un NPC que revive fósiles en Ciudad Mayólica","Dynamic Fossils":"Fósiles dinámicos","Each restoration rolls a new Pokémon, even from the same kind of Fossil, at the museum and in Nimbasa. Every Fossil draws from up to 64 non-Legendary species with a similar base stat total.":"Cada fósil revivido sortea un Pokémon nuevo, aunque sea el mismo tipo de fósil, en el museo y en Mayólica. Cada fósil elige entre hasta 64 especies no legendarias con un total de estadísticas base parecido.","A scientist at the Nimbasa Pokémon Center restores Fossils just like the Nacrene Museum. It shares the museum's progress and species.":"Un científico del Centro Pokémon de Ciudad Mayólica revive fósiles igual que el Museo de Ciudad Esmalte. Comparte el progreso y las especies del museo.","Roll starters in-game":"Sortear los iniciales dentro del juego","This applies before you choose a starter. Older fixed ROMs use the standard pool of non-Legendary and non-Mythical three-stage lines.":"Se aplica antes de elegir inicial. Las ROM fijas anteriores usan el repertorio general de familias de tres etapas, sin legendarios ni singulares.","Update your run · Boundless Black 2":"Actualizar tu partida · Boundless Black 2","Update your Boundless run":"Actualizar tu partida de Boundless","On Pokédex INFO, press Y to cycle through a caught species' Mega entries if the ability panel is enabled.":"En INFO de la Pokédex, pulsa Y para ver las fichas Mega de una especie capturada si tu partida usa el panel de habilidades.","Updater for Boundless Black 2 v1.0 and v1.0.1":"Actualizador para Boundless Black 2 v1.0 y v1.0.1","In a Nuzlocke run, open Bag":"Con el Nuzlocke activado, en el juego, abre Mochila","Key Items":"Objetos clave","Use. The Xtransceiver shows the location's catch status.":"Usar. El radar muestra el estado de captura del lugar en la pantalla superior del Holomisor.","Highlight a move in Fight and hold SELECT to see its effect, type, base power and accuracy. Hold R for current Pokémon types on the HP bars. Neither input spends a turn.":"En Lucha, señala un ataque y mantén SELECT para ver su efecto, tipo, potencia y precisión. Mantén R para ver los tipos actuales junto a las barras de PS. Ninguna consulta gasta turno.","The Pokémon Center breeder recognizes the badges you already earned. Leave one party slot free and talk once for each Egg you want to claim.":"La Criapokémon reconoce las medallas que ya has ganado. Con un hueco libre en el equipo, habla con ella para recoger un huevo pendiente. Si te quedan varios, vuelve a hablarle por cada huevo.","The updater refreshes the form changer if you enabled it. It keeps existing evolution rules, one-hit KO rules, duplicate TM rules, batch Rare Candies and guest trainer rewards.":"El NPC de formas de Ciudad Engobe amplía su catálogo si lo activaste al generar tu ROM. El actualizador conserva las reglas de evolución, movimientos fulminantes, MT repetidas, tandas de Caramelos Raros y premios de combates míticos elegidos al generar la ROM.","On INFO, press L for the first ability, R for the second or L+R for the Hidden Ability. START returns to the list; SELECT shows the species description.":"Con la pestaña INFO abierta, pulsa L para la primera habilidad, R para la segunda o L y R a la vez para la oculta. START recupera la lista y SELECT muestra la descripción de la especie.","Tick the PokéVial checkbox in Key Items to register it to Y. Confirm before spending a charge. Receive one charge on your first Pokémon Center visit after choosing a starter. Heal at a Center to refill it.":"Marca la casilla del PokéVial en Objetos clave para asignarlo a Y. Confirma antes de gastar una carga. Recibes una carga en tu primera visita a un Centro Pokémon tras elegir inicial. Cura al equipo allí para recargarlo.","Select the randomized ROM you play in melonDS. The updater creates a separate copy for use with your existing save.":"Selecciona la ROM randomizada que usas en melonDS. Se creará otra copia para jugar con tu archivo de guardado habitual.","Starters and evolutions":"Iniciales y evoluciones","With final evolutions enabled, eligible Pokémon appear in their final stage from level 50. Solo evolutions let simple trade evolutions happen at level 37, and held-item trade evolutions happen on level-up with that item.":"Con la etapa final activada, los Pokémon compatibles aparecen evolucionados desde el nivel 50. Las evoluciones en solitario permiten evolucionar al 37 si el intercambio era simple, o al subir de nivel con el objeto requerido.","Solo evolution methods":"Evoluciones en solitario","Use a Linking Cord or level up with the required held item for supported trade evolutions. Move and party-species requirements become level 35; 1,000-step evolutions become level 30. Sliggoo evolves at 50 without rain. Use a Shiny Stone for Sylveon.":"Con esta regla activa, al subir un nivel con el objeto se mantiene la rama elegida. Onix con Revestimiento Metálico pasa a Steelix. El Cordón Unión también sigue funcionando. Los métodos que pedían conocer un movimiento o llevar otra especie en el equipo pasan a nivel 35. Los de 1.000 pasos pasan a nivel 30, y Sliggoo evoluciona al 50 incluso sin lluvia. Para Sylveon puedes usar una Piedra Día. Los métodos habituales por nivel, piedras o amistad se conservan salvo estas sustituciones.","Battle and training items":"Objetos de combate y entrenamiento","Focus Sash is restored after battle. A Gem is spent when it boosts a move. Plates remain in eligible item pools.":"La Banda Focus vuelve a su portador al terminar el combate. Una gema se gasta si potencia un ataque. Las 17 tablas de Arceus pueden salir al sortear objetos. Cualquier Pokémon puede llevar una para potenciar los movimientos de su tipo. Los demás objetos propios de legendarios y singulares siguen fuera del sorteo. Se retiran los objetos de entrenamiento de EV, incluidas las seis bayas que los reducen.","Shops and Nuzlocke":"Tiendas y Nuzlocke","Pokémon Center clerks add Rare Candies for ₽1 and Ability Capsules and Ability Patches for ₽15,000 each. Standard Poké Balls are at the regular counter.":"En los Centros Pokémon, el segundo vendedor añade Caramelo Raro a 1 ₽ y Cápsula y Parche Habilidad a 15.000 ₽ cada uno. La Poké Ball básica se compra en el mostrador normal de cada Centro. Cada Ball que venda una tienda por dinero cuesta 1 ₽.","A full Nuzlocke wipe lets you recover one Pokémon and catch five regular Pokémon. With badge Eggs enabled, you also forfeit the next unclaimed Egg.":"Si se retiran todos tus Pokémon del equipo y de las 40 cajas, el rescate te permite recuperar uno y capturar cinco más en cualquier ruta. Por cada wipe pierdes el siguiente huevo de medalla pendiente, incluso si aún tienes que ganar la medalla. Tus huevos ya recogidos siguen disponibles.","Trainer battles":"Combates de entrenadores","Keep my trainer settings":"Conservar mis ajustes actuales de entrenadores","Reroll opposing Pokémon by badge count each battle":"Sortear los Pokémon según mis medallas en cada combate","Opponents keep their levels and team size. They get level-appropriate moves. Legendary and Mythical Pokémon are excluded. The first two badge bands cap BST at 400 and 440.":"Los rivales mantienen sus niveles y tamaño de equipo. Reciben movimientos según la nueva especie y nivel. Se excluyen legendarios y singulares. Los dos primeros intervalos tienen un máximo de 400 y 440 puntos de estadísticas base.","Reroll opposing held items":"Sortear los objetos equipados de los rivales","Only occupied item slots reroll. The pool starts with Berries, adds type boosters at two badges, and includes items such as Focus Sash at five.":"Si el Pokémon llevaba un objeto, recibe otro del sorteo. Al principio entran bayas. Con dos medallas entran también potenciadores de tipo y con cinco, objetos como Banda Focus. Los huecos vacíos siguen vacíos.","Field rewards":"Objetos del mapa","Randomize supported NPC item gifts by category":"Sortear también los regalos fijos de los personajes","Eligible gifts can change while quantities, delivery conditions and key progression items stay in place.":"Pueden cambiar regalos como el Mineral Evolutivo o el Casco Dentado. Cada personaje mantiene la cantidad y las condiciones de entrega. Se conservan los objetos clave, los regalos de historia, las MO y las diez Poké Balls de Bel. Los sorteos nuevos respetan el filtro de objetos X guardado en la ROM.","Randomize the move taught by each TM":"Sortear qué ataque enseña cada MT","Off by default. Existing TMs can teach moves added in Boundless. HMs keep their moves.":"Desactivado por defecto. Las MT existentes pueden enseñar ataques añadidos en Boundless. Las MO conservan sus ataques.","Randomize pickups, grotto items, Gym TMs and shops by category":"Sortear recogidas, objetos de gruta, MT de gimnasio y tiendas por categoría","Mega Stone rewards stay Mega Stones. TM rewards stay TMs. Key items stay in place.":"Los premios de megapiedra siguen siendo megapiedras. Los premios de MT siguen siendo MT. Los objetos clave se conservan.","Your current ROM (.nds)":"Tu ROM actual (.nds)","Update ROM":"Preparar la ROM","Download updated ROM":"Descargar la ROM actualizada","Continue in melonDS":"Continuar en melonDS","Keep the updated ROM in a separate folder. Give a copy of your .sav the same base filename as the updated ROM, then choose Continue on the title screen. A save state restores the code loaded when you made it.":"Copia tu .sav junto a la ROM nueva con el mismo nombre base y elige Continuar. Un estado rápido recupera el código que estaba cargado al guardarlo.","Earlier fixes":"Correcciones de versiones anteriores","Includes Pokédex fixes, the Nuzlocke wipe recovery rule and optional badge-based trainer teams.":"Esta actualización incluye las correcciones de la Pokédex, la regla de rescate al curar el equipo en Nuzlocke y el sorteo opcional de entrenadores según las medallas.","Language":"Idioma"};
+</style><style>input[type=checkbox]{display:inline;margin:0 .45rem 0 0}fieldset label+label{margin-top:.5rem}</style><main><label style="display:block;margin:.5rem 0;text-align:right">Language <select id="uiLanguage"><option value="en">English</option><option value="es">Español</option></select></label><h1>Update your Boundless run</h1><p>On Pokédex INFO, press Y to cycle through a caught species' Mega entries if the ability panel is enabled.</p><p>Updater for Boundless Black 2 v1.0 and v1.0.1</p><p>In a Nuzlocke run, open Bag &gt; Key Items &gt; Xtransceiver &gt; Use. The Xtransceiver shows the location's catch status.</p><p>Highlight a move in Fight and hold SELECT to see its effect, type, base power and accuracy. Hold R for current Pokémon types on the HP bars. Neither input spends a turn.</p><p>The Pokémon Center breeder recognizes the badges you already earned. Leave one party slot free and talk once for each Egg you want to claim.</p><p>The updater refreshes the form changer if you enabled it. It keeps existing evolution rules, one-hit KO rules, duplicate TM rules, batch Rare Candies and guest trainer rewards.</p><p>On INFO, press L for the first ability, R for the second or L+R for the Hidden Ability. START returns to the list; SELECT shows the species description.</p><p>Tick the PokéVial checkbox in Key Items to register it to Y. Confirm before spending a charge. Receive one charge on your first Pokémon Center visit after choosing a starter. Heal at a Center to refill it.</p><p>Select the randomized ROM you play in melonDS. The updater creates a separate copy for use with your existing save.</p><h2>Starters and evolutions</h2><p>With final evolutions enabled, eligible Pokémon appear in their final stage from level 50. Solo evolutions let simple trade evolutions happen at level 37, and held-item trade evolutions happen on level-up with that item.</p><details><summary>Solo evolution methods</summary><p>Use a Linking Cord or level up with the required held item for supported trade evolutions. Move and party-species requirements become level 35; 1,000-step evolutions become level 30. Sliggoo evolves at 50 without rain. Use a Shiny Stone for Sylveon.</p></details><h2>Battle and training items</h2><p>Focus Sash is restored after battle. A Gem is spent when it boosts a move. Plates remain in eligible item pools.</p><h2>Shops and Nuzlocke</h2><p>Pokémon Center clerks add Rare Candies for ₽1 and Ability Capsules and Ability Patches for ₽15,000 each. Standard Poké Balls are at the regular counter.</p><p>A full Nuzlocke wipe lets you recover one Pokémon and catch five regular Pokémon. With badge Eggs enabled, you also forfeit the next unclaimed Egg.</p><fieldset><legend>Trainer battles</legend><label><input id="keep" type="checkbox" checked>Keep my trainer settings</label><div id="battleOptions" hidden><label><input id="species" type="checkbox" checked>Reroll opposing Pokémon by badge count each battle</label><p>Opponents keep their levels and team size. They get level-appropriate moves. Legendary and Mythical Pokémon are excluded. The first two badge bands cap BST at 400 and 440.</p><label><input id="items" type="checkbox" checked>Reroll opposing held items</label><p>Only occupied item slots reroll. The pool starts with Berries, adds type boosters at two badges, and includes items such as Focus Sash at five.</p></div></fieldset><fieldset><legend>Starters</legend><label><input id="starterReroll" type="checkbox">Roll starters in-game</label><p>This applies before you choose a starter. Older fixed ROMs use the standard pool of non-Legendary and non-Mythical three-stage lines.</p></fieldset><fieldset><legend>Pokémon Centers</legend><label><input id="fossilNpc" type="checkbox" checked>Add a Fossil reviver in Nimbasa City</label><p>A scientist at the Nimbasa Pokémon Center restores Fossils just like the Nacrene Museum. It shares the museum's progress and species.</p><label><input id="dynamicFossils" type="checkbox" checked>Dynamic Fossils</label><p>Each restoration rolls a new Pokémon, even from the same kind of Fossil, at the museum and in Nimbasa. Every Fossil draws from up to 64 non-Legendary species with a similar base stat total.</p></fieldset><fieldset><legend>Field rewards</legend><label><input id="npcGifts" type="checkbox" checked>Randomize supported NPC item gifts by category</label><p>Eligible gifts can change while quantities, delivery conditions and key progression items stay in place.</p><label><input id="trainerAI" type="checkbox">Gently improve trainer battle AI</label><label><input id="trainerDamage" type="checkbox">Guarantee two 60-power attacks after badge four</label><label><input id="tripleAbilities" type="checkbox">Give eligible Pokémon three abilities</label><label><input id="gigantamaxDex" type="checkbox">Show Gigantamax in Pokédex INFO</label><label><input id="tmMoves" type="checkbox">Randomize the move taught by each TM</label><p>Off by default. Existing TMs can teach moves added in Boundless. HMs keep their moves.</p><label><input id="fieldTms" type="checkbox" checked>Randomize pickups, grotto items, Gym TMs and shops by category</label><p>Mega Stone rewards stay Mega Stones. TM rewards stay TMs. Key items stay in place.</p></fieldset><fieldset><label for="rom">Your current ROM (.nds)</label><input id="rom" type="file" accept=".nds"></fieldset><button id="apply" disabled>Update ROM</button><p role="status" id="status"></p><a id="download" class="action" hidden>Download updated ROM</a><section><h2>Continue in melonDS</h2><p>Keep the updated ROM in a separate folder. Give a copy of your .sav the same base filename as the updated ROM, then choose Continue on the title screen. A save state restores the code loaded when you made it.</p><details><summary>Earlier fixes</summary><p>Includes Pokédex fixes, the Nuzlocke wipe recovery rule and optional badge-based trainer teams.</p></details></section></main><script>
+const UI_SPANISH={"Starters":"Iniciales","Pokémon Centers":"Centros Pokémon","Add a Fossil reviver in Nimbasa City":"Añadir un NPC que revive fósiles en Ciudad Mayólica","Dynamic Fossils":"Fósiles dinámicos","Each restoration rolls a new Pokémon, even from the same kind of Fossil, at the museum and in Nimbasa. Every Fossil draws from up to 64 non-Legendary species with a similar base stat total.":"Cada fósil revivido sortea un Pokémon nuevo, aunque sea el mismo tipo de fósil, en el museo y en Mayólica. Cada fósil elige entre hasta 64 especies no legendarias con un total de estadísticas base parecido.","A scientist at the Nimbasa Pokémon Center restores Fossils just like the Nacrene Museum. It shares the museum's progress and species.":"Un científico del Centro Pokémon de Ciudad Mayólica revive fósiles igual que el Museo de Ciudad Esmalte. Comparte el progreso y las especies del museo.","Roll starters in-game":"Sortear los iniciales dentro del juego","This applies before you choose a starter. Older fixed ROMs use the standard pool of non-Legendary and non-Mythical three-stage lines.":"Se aplica antes de elegir inicial. Las ROM fijas anteriores usan el repertorio general de familias de tres etapas, sin legendarios ni singulares.","Update your run · Boundless Black 2":"Actualizar tu partida · Boundless Black 2","Update your Boundless run":"Actualizar tu partida de Boundless","On Pokédex INFO, press Y to cycle through a caught species' Mega entries if the ability panel is enabled.":"En INFO de la Pokédex, pulsa Y para ver las fichas Mega de una especie capturada si tu partida usa el panel de habilidades.","Updater for Boundless Black 2 v1.0 and v1.0.1":"Actualizador para Boundless Black 2 v1.0 y v1.0.1","In a Nuzlocke run, open Bag":"Con el Nuzlocke activado, en el juego, abre Mochila","Key Items":"Objetos clave","Use. The Xtransceiver shows the location's catch status.":"Usar. El radar muestra el estado de captura del lugar en la pantalla superior del Holomisor.","Highlight a move in Fight and hold SELECT to see its effect, type, base power and accuracy. Hold R for current Pokémon types on the HP bars. Neither input spends a turn.":"En Lucha, señala un ataque y mantén SELECT para ver su efecto, tipo, potencia y precisión. Mantén R para ver los tipos actuales junto a las barras de PS. Ninguna consulta gasta turno.","The Pokémon Center breeder recognizes the badges you already earned. Leave one party slot free and talk once for each Egg you want to claim.":"La Criapokémon reconoce las medallas que ya has ganado. Con un hueco libre en el equipo, habla con ella para recoger un huevo pendiente. Si te quedan varios, vuelve a hablarle por cada huevo.","The updater refreshes the form changer if you enabled it. It keeps existing evolution rules, one-hit KO rules, duplicate TM rules, batch Rare Candies and guest trainer rewards.":"El NPC de formas de Ciudad Engobe amplía su catálogo si lo activaste al generar tu ROM. El actualizador conserva las reglas de evolución, movimientos fulminantes, MT repetidas, tandas de Caramelos Raros y premios de combates míticos elegidos al generar la ROM.","On INFO, press L for the first ability, R for the second or L+R for the Hidden Ability. START returns to the list; SELECT shows the species description.":"Con la pestaña INFO abierta, pulsa L para la primera habilidad, R para la segunda o L y R a la vez para la oculta. START recupera la lista y SELECT muestra la descripción de la especie.","Tick the PokéVial checkbox in Key Items to register it to Y. Confirm before spending a charge. Receive one charge on your first Pokémon Center visit after choosing a starter. Heal at a Center to refill it.":"Marca la casilla del PokéVial en Objetos clave para asignarlo a Y. Confirma antes de gastar una carga. Recibes una carga en tu primera visita a un Centro Pokémon tras elegir inicial. Cura al equipo allí para recargarlo.","Select the randomized ROM you play in melonDS. The updater creates a separate copy for use with your existing save.":"Selecciona la ROM randomizada que usas en melonDS. Se creará otra copia para jugar con tu archivo de guardado habitual.","Starters and evolutions":"Iniciales y evoluciones","With final evolutions enabled, eligible Pokémon appear in their final stage from level 50. Solo evolutions let simple trade evolutions happen at level 37, and held-item trade evolutions happen on level-up with that item.":"Con la etapa final activada, los Pokémon compatibles aparecen evolucionados desde el nivel 50. Las evoluciones en solitario permiten evolucionar al 37 si el intercambio era simple, o al subir de nivel con el objeto requerido.","Solo evolution methods":"Evoluciones en solitario","Use a Linking Cord or level up with the required held item for supported trade evolutions. Move and party-species requirements become level 35; 1,000-step evolutions become level 30. Sliggoo evolves at 50 without rain. Use a Shiny Stone for Sylveon.":"Con esta regla activa, al subir un nivel con el objeto se mantiene la rama elegida. Onix con Revestimiento Metálico pasa a Steelix. El Cordón Unión también sigue funcionando. Los métodos que pedían conocer un movimiento o llevar otra especie en el equipo pasan a nivel 35. Los de 1.000 pasos pasan a nivel 30, y Sliggoo evoluciona al 50 incluso sin lluvia. Para Sylveon puedes usar una Piedra Día. Los métodos habituales por nivel, piedras o amistad se conservan salvo estas sustituciones.","Battle and training items":"Objetos de combate y entrenamiento","Focus Sash is restored after battle. A Gem is spent when it boosts a move. Plates remain in eligible item pools.":"La Banda Focus vuelve a su portador al terminar el combate. Una gema se gasta si potencia un ataque. Las 17 tablas de Arceus pueden salir al sortear objetos. Cualquier Pokémon puede llevar una para potenciar los movimientos de su tipo. Los demás objetos propios de legendarios y singulares siguen fuera del sorteo. Se retiran los objetos de entrenamiento de EV, incluidas las seis bayas que los reducen.","Shops and Nuzlocke":"Tiendas y Nuzlocke","Pokémon Center clerks add Rare Candies for ₽1 and Ability Capsules and Ability Patches for ₽15,000 each. Standard Poké Balls are at the regular counter.":"En los Centros Pokémon, el segundo vendedor añade Caramelo Raro a 1 ₽ y Cápsula y Parche Habilidad a 15.000 ₽ cada uno. La Poké Ball básica se compra en el mostrador normal de cada Centro. Cada Ball que venda una tienda por dinero cuesta 1 ₽.","A full Nuzlocke wipe lets you recover one Pokémon and catch five regular Pokémon. With badge Eggs enabled, you also forfeit the next unclaimed Egg.":"Si se retiran todos tus Pokémon del equipo y de las 40 cajas, el rescate te permite recuperar uno y capturar cinco más en cualquier ruta. Por cada wipe pierdes el siguiente huevo de medalla pendiente, incluso si aún tienes que ganar la medalla. Tus huevos ya recogidos siguen disponibles.","Trainer battles":"Combates de entrenadores","Keep my trainer settings":"Conservar mis ajustes actuales de entrenadores","Reroll opposing Pokémon by badge count each battle":"Sortear los Pokémon según mis medallas en cada combate","Opponents keep their levels and team size. They get level-appropriate moves. Legendary and Mythical Pokémon are excluded. The first two badge bands cap BST at 400 and 440.":"Los rivales mantienen sus niveles y tamaño de equipo. Reciben movimientos según la nueva especie y nivel. Se excluyen legendarios y singulares. Los dos primeros intervalos tienen un máximo de 400 y 440 puntos de estadísticas base.","Reroll opposing held items":"Sortear los objetos equipados de los rivales","Only occupied item slots reroll. The pool starts with Berries, adds type boosters at two badges, and includes items such as Focus Sash at five.":"Si el Pokémon llevaba un objeto, recibe otro del sorteo. Al principio entran bayas. Con dos medallas entran también potenciadores de tipo y con cinco, objetos como Banda Focus. Los huecos vacíos siguen vacíos.","Field rewards":"Objetos del mapa","Randomize supported NPC item gifts by category":"Sortear también los regalos fijos de los personajes","Eligible gifts can change while quantities, delivery conditions and key progression items stay in place.":"Pueden cambiar regalos como el Mineral Evolutivo o el Casco Dentado. Cada personaje mantiene la cantidad y las condiciones de entrega. Se conservan los objetos clave, los regalos de historia, las MO y las diez Poké Balls de Bel. Los sorteos nuevos respetan el filtro de objetos X guardado en la ROM.","Give eligible Pokémon three abilities":"Dar tres habilidades a los Pokémon compatibles","Gently improve trainer battle AI":"Mejorar la IA de los entrenadores","Guarantee two 60-power attacks after badge four":"Garantizar dos ataques de potencia 60 desde la cuarta medalla","Show Gigantamax in Pokédex INFO":"Mostrar Gigantamax en INFO de la Pokédex","Randomize the move taught by each TM":"Sortear qué ataque enseña cada MT","Off by default. Existing TMs can teach moves added in Boundless. HMs keep their moves.":"Desactivado por defecto. Las MT existentes pueden enseñar ataques añadidos en Boundless. Las MO conservan sus ataques.","Randomize pickups, grotto items, Gym TMs and shops by category":"Sortear recogidas, objetos de gruta, MT de gimnasio y tiendas por categoría","Mega Stone rewards stay Mega Stones. TM rewards stay TMs. Key items stay in place.":"Los premios de megapiedra siguen siendo megapiedras. Los premios de MT siguen siendo MT. Los objetos clave se conservan.","Your current ROM (.nds)":"Tu ROM actual (.nds)","Update ROM":"Preparar la ROM","Download updated ROM":"Descargar la ROM actualizada","Continue in melonDS":"Continuar en melonDS","Keep the updated ROM in a separate folder. Give a copy of your .sav the same base filename as the updated ROM, then choose Continue on the title screen. A save state restores the code loaded when you made it.":"Copia tu .sav junto a la ROM nueva con el mismo nombre base y elige Continuar. Un estado rápido recupera el código que estaba cargado al guardarlo.","Earlier fixes":"Correcciones de versiones anteriores","Includes Pokédex fixes, the Nuzlocke wipe recovery rule and optional badge-based trainer teams.":"Esta actualización incluye las correcciones de la Pokédex, la regla de rescate al curar el equipo en Nuzlocke y el sorteo opcional de entrenadores según las medallas.","Language":"Idioma"};
 let uiLanguage=typeof document!=="undefined" && new URLSearchParams(location.search).get("lang")==="es"?"es":"en";
 function ui(english,spanish){return uiLanguage==="es"?(spanish??UI_SPANISH[english]??english):english;}
 function setupLanguage(){
@@ -588,7 +588,7 @@ function romEditor(file){
   async function reserveBattleArm(size=0x92ca4){
     const state=codeCache.get("arm9"),header=await ndsHeader(),start=dword(header,32);
     const old=state.packed.length,footerSize=12;
-    insist(start===0x1dc00000 && dword(header,44)===old && [0x920a4,0x92ca4,0x934a4,0x93ca4,0x944a4].includes(old) &&
+    insist(start===0x1dc00000 && dword(header,44)===old && [0x920a4,0x92ca4,0x934a4,0x93ca4,0x944a4,0x94ca4].includes(old) &&
       dword(state.decoded,0xfc4)===0x2004000+old,"La posición del ejecutable de combate difiere de Boundless.");
     if(old>=size)return;
     const end=start+old,tail=await original(end,start+size+footerSize);
@@ -744,7 +744,32 @@ function changeBattleFormAbilities(data,pool,o,r){
 
 // A form with a personal entry has its own three slots. Reserve signature
 // abilities and keep the other picks disjoint within each species.
+// Forms whose abilities control their behaviour or transformation.
+const FIXED_FORM_ABILITIES={
+  351:[[59,0,0],[59,0,0],[59,0,0],[59,0,0]],
+  421:[[122,0,0]],
+  493:[[121,0,0],[121,0,0],[121,0,0],[121,0,0],[121,0,0],[121,0,0],[121,0,0],[121,0,0],[121,0,0],[121,0,0],[121,0,0],[121,0,0],[121,0,0],[121,0,0],[121,0,0],[121,0,0],[121,0,0],[121,121,121]],
+  555:[[125,0,161],[125,0,161],[255,255,161],[161,161,161]],
+  570:[[149,0,0],[149,149,149]],
+  571:[[149,0,0],[149,149,149]],
+  712:[null,null,[210,210,210],[210,210,210]],
+  865:[[241,241,241],[241,241,241],[241,241,241]],
+  873:[[209,209,209],[209,209,209]],
+  890:[[258,258,258],[258,258,258]],
+  903:[[176,176,176],[176,176,176]],
+  928:[[197,197,197],[197,197,197],[197,197,197],[197,197,197],[197,197,197],[197,197,197],[197,197,197],[197,197,197]],
+  938:[[278,278,278],[278,278,278]],
+  939:[[208,208,208],[208,208,208]],
+  945:[[248,248,248],[248,248,248]],
+  970:[[225,225,225],[225,225,225],[225,225,225],[225,225,225],[225,225,225],[225,225,225],[225,225,225],[225,225,225],[225,225,225],[225,225,225],[225,225,225],[225,225,225],[225,225,225],[225,225,225],[225,225,225],[225,225,225],[225,225,225],[225,225,225]],
+  1008:[[188,188,188],[211,211,211],[211,211,211],[188,188,188],[211,211,211],[188,188,188]],
+  1048:[null,[266,266,266],[267,267,267]],
+  1051:[[128,128,128],[11,11,11],[104,104,104],[5,5,5]],
+  1084:[[304,304,304],[305,305,305],[304,304,304]]
+};
+
 function completePersonalAbilities(entries,pools,o,r,names){
+  let changed=false;
   const families=new Map(),usedBySpecies=new Map();
   for(const species of BASE_IDS){
     const base=entries[species],first=word(base,28);
@@ -757,6 +782,22 @@ function completePersonalAbilities(entries,pools,o,r,names){
     const used=usedBySpecies.get(species)??new Set();
     usedBySpecies.set(species,used);
     const old=personalAbilities(a),after=[0,0,0],ext=extendedAbilities(a);
+    const form=species===id?0:id-word(entries[species],28)+1;
+    const native=FIXED_FORM_ABILITIES[species]?.[form];
+    if(native){
+      native.forEach((ability,slot)=>{
+        if(old[slot]===ability)return;
+        a[24+slot]=ability&255;
+        if(ext)a[53+slot]=ability>>>8;
+        changed=true;
+      });
+      continue;
+    }
+    if(o.preserveAbilities && new Set(old).size===3 &&
+      old.every(ability=>ability&&!excludedAbility(ability,o))){
+      old.forEach(ability=>used.add(ability));
+      continue;
+    }
     old.forEach((ability,slot)=>{
       if(PERSONAL_SIGNATURE.has(ability) && !after.includes(ability))after[slot]=ability;
     });
@@ -775,10 +816,12 @@ function completePersonalAbilities(entries,pools,o,r,names){
       if(ext)a[53+slot]=after[slot]>>>8;
       used.add(after[slot]);
     }
+    changed||=after.some((ability,slot)=>ability!==old[slot]);
     const show=list=>list.map(id=>id?(PERSONAL_ABILITY_NAMES[id]||String(id)):"—").join(" / ");
     r.abilities++;
     r.lines.push(["Habilidades",id,names.get(id)||"Ficha "+id,show(old),show(after),"1 / 2 / oculta"]);
   }
+  return changed;
 }
 
 function battleFormPersonal(entries,species,form){
@@ -796,9 +839,9 @@ const FORM_ABILITY_CODE="40b5200010a60e4bf31aeb1a16d30d4a934213d2122b02d3123b0c3
 function prepareBattleAbilityPairs(entries,data,r){
   const pairs=new Uint8Array(BATTLE_FORM_SOURCE.length*12);
   insist(data.length===BATTLE_FORM_SOURCE.length*18,"No se reconoce la tabla de transformaciones.");
-  BATTLE_FORM_SOURCE.forEach(([packed,original],i)=>{
+  BATTLE_FORM_SOURCE.forEach(([packed],i)=>{
     const at=i*18,species=word(data,at),from=data[at+8],to=data[at+9];
-    insist(species===(packed&2047) && to===(packed>>>11) && word(data,at+6)===original,
+    insist(species===(packed&2047) && to===(packed>>>11) && word(data,at+6)>0,
       "No se reconoce la transformación de "+label(packed)+".");
     const a=personalAbilities(battleFormPersonal(entries,species,from));
     const b=personalAbilities(battleFormPersonal(entries,species,to));
@@ -897,6 +940,27 @@ async function removeWimpOut(editor){
   }
   return changed;
 }
+
+async function upgradeTripleAbilities(file,enabled){
+  const ed=romEditor(file);
+  const module=await ed.bytes(TRANSFORM_MODULE,TRANSFORM_MODULE+0x6000);
+  const installed=await hasBattleAbilityPairs(ed);
+  if(!enabled&&!installed)return null;
+  const stats=await ed.read("stats"),transforms=module.subarray(TRANSFORM_RULES,TRANSFORM_END);
+  const report={abilities:0,transformAbilities:0,lines:[]};
+  const options={seed:"habilidades al actualizar",preserveAbilities:true};
+  const changed=completePersonalAbilities(stats,personalAbilityPools(stats,options),options,report,personalNames(stats));
+  const original=transforms.slice();
+  const pairs=prepareBattleAbilityPairs(stats,transforms,report);
+  if(!installed)installBattleAbilityPairs(module,pairs);
+  else{
+    const offset=16+TRANSFORM_CODE_SIZE+FORM_ABILITY_CODE.length/2;
+    if(!changed && original.every((v,i)=>v===transforms[i]) && pairs.every((v,i)=>v===module[offset+i]))return null;
+    module.set(pairs,offset);
+  }
+  return ed.result();
+}
+
 
 function editPersonal(entries,o,r,extraTM,transforms){
   r.abilities=0;r.tmCompat=0;r.noEV=0;r.transformAbilities=0;r.transformAbilitiesSkipped=0;
@@ -4299,7 +4363,7 @@ function fitBootHeap(arm){
     dword(arm,at-16)===0x48ae00 && size>=0x19f000,
     "La distribución de memoria al arrancar difiere de Boundless.");
   // An update can append the trainer section after an already repaired game.
-  insist(current===normal || current===size || current===budget(end-0xa00) || ([0x314c4956,0x34353142,0x354f484b,0x37354242,TRAINER_MEGA_MARK,INDIVIDUAL_MOVES_MARK,PARTY_DEX_MARK,CAPTURE_HUD_MARK,TM_DUPLICATE_MARK,TM_DUPLICATE_LEGACY_MARK,MEGA_DEX_TAG,CANDY_BATCH_TAG,STATIC_CAPTURE_MARK,RULE_OPTIONS_MARK,WILD_SHINY_RETRY_MARK,DYNAMIC_FIELD_MARK,BATTLE_RULES_MARK,VIAL_Y_MARK,VIAL_REGISTER_MARK,VIAL_FIRST_CENTER_MARK,VIAL_SHORTCUT_TABLE_MARK].includes(dword(arm,regions[0].start+regions[0].size-4)) && current===budget(end-regions[0].size)),
+  insist(current===normal || current===size || current===budget(end-0xa00) || ([0x314c4956,0x34353142,0x354f484b,0x37354242,TRAINER_MEGA_MARK,INDIVIDUAL_MOVES_MARK,PARTY_DEX_MARK,CAPTURE_HUD_MARK,TM_DUPLICATE_MARK,TM_DUPLICATE_LEGACY_MARK,MEGA_DEX_TAG,CANDY_BATCH_TAG,STATIC_CAPTURE_MARK,RULE_OPTIONS_MARK,WILD_SHINY_RETRY_MARK,DYNAMIC_FIELD_MARK,BATTLE_RULES_MARK,VIAL_Y_MARK,VIAL_REGISTER_MARK,RIVAL_RULES_MARK,VIAL_FIRST_CENTER_MARK,VIAL_SHORTCUT_TABLE_MARK].includes(dword(arm,regions[0].start+regions[0].size-4)) && current===budget(end-regions[0].size)),
     "El tamaño de memoria de esta ROM fue modificado por otra herramienta.");
   if(current===size)return false;
   new DataView(arm.buffer,arm.byteOffset,arm.byteLength).setUint32(at,size,true);
@@ -5343,7 +5407,7 @@ const MEGA_DEX_CODE="f8b51c4b98470400082109020c422fd0a86800282cd0a889184a904228d
 function megaAbilityPanel(name,first,second,hidden){
   const suffix=name.match(/ [XYZ]$/)?.[0]||"";
   const variant=name.match(/\((Male|Female)\)$/)?.[1]||name.match(/^Mega (Curly|Droopy|Stretchy) /)?.[1]||"";
-  const badge="MEGA"+suffix,variantTag=variant.toUpperCase();
+  const badge=name.startsWith("Gigantamax ")?"GIGAMAX":"MEGA"+suffix,variantTag=variant.toUpperCase();
   if(second===undefined){
     const rows=[dexAbilityRow("1",first,false,badge)];
     if(variantTag)rows.push(dexTextX(168)+DEX_ACCENT_COLOR+variantTag);
@@ -5356,14 +5420,14 @@ function megaAbilityPanel(name,first,second,hidden){
   ].join("\n");
 }
 
-async function upgradeAbilityPanels(editor){
+async function upgradeAbilityPanels(editor,refresh=false,gigantamax=false){
   const text=await editor.read("text");
-  if(![500,503].includes(text.length)||tradeMessage(text[496],1).value.startsWith(DEX_LABEL_COLOR))return false;
+  if(![500,503].includes(text.length)||(!refresh&&tradeMessage(text[496],1).value.startsWith(DEX_LABEL_COLOR)))return false;
   const stats=await editor.read("stats");
   text[496]=dexAbilitySummary(text,stats);
   if(text.length===503){
     const {banks}=megaDexCards(stats,await editor.bytes(0x0adf3bd4,0x0adf4552),text[442],
-      await hasBattleAbilityPairs(editor));
+      await hasBattleAbilityPairs(editor),gigantamax);
     text.splice(500,3,...banks);
   }
   // Existing versions store the message archive in one of these two slots.
@@ -5374,7 +5438,7 @@ async function upgradeAbilityPanels(editor){
   return true;
 }
 
-function megaDexCards(stats,transforms,entries,paired=false){
+function megaDexCards(stats,transforms,entries,paired=false,gigantamax=false){
   const count=word(entries,2),pages=range(3).map(()=>Array(count).fill(""));
   const counts=new Uint8Array(1086),cards=new Map(),speciesByRecord=new Map();
   insist(count===1271 && transforms.length===BATTLE_FORM_SOURCE.length*18,"No se reconocen las fichas Mega de Boundless.");
@@ -5387,13 +5451,15 @@ function megaDexCards(stats,transforms,entries,paired=false){
   }
   BATTLE_FORM_SOURCE.forEach(([packed],i)=>{
     const name=label(packed);
-    if(!name.startsWith("Mega "))return;
+    if(!name.startsWith("Mega ") && !(gigantamax&&name.startsWith("Gigantamax ")))return;
     const species=packed&2047,at=i*18,ability=word(transforms,at+6);
     insist(word(transforms,at)===species && speciesByRecord.has(species) && ability>0,
       "No se reconoce la habilidad de "+name+".");
     const list=cards.get(species)||[];
     const form=packed>>>11;
-    const abilities=paired?personalAbilities(battleFormPersonal(stats,species,form)):null;
+    if(list.some(page=>page.form===form))return;
+    const set=paired?personalAbilities(battleFormPersonal(stats,species,form)):null;
+    const abilities=set?.every(Boolean)&&new Set(set).size===3?set:null;
     list.push({name,ability,abilities,form});
     cards.set(species,list);
   });
@@ -5448,28 +5514,40 @@ function upgradeMegaDexCycle(arm,region){
   new DataView(arm.buffer,arm.byteOffset,arm.byteLength).setUint32(start+size-4,MEGA_DEX_TAG,true);
 }
 
-async function megaDexEdition(file,r=null){
+async function megaDexEdition(file,r=null,gigantamax=false,refresh=false){
   const ed=romEditor(file),arm=await ed.code("arm9"),regions=extensionRegions(arm);
   const text=await ed.read("text");
   const installed=regions.find(({start,size})=>[MEGA_DEX_TAG,MEGA_DEX_LEGACY_TAG].includes(dword(arm,start+size-4)));
   if(installed){
     insist(text.length===503,"Faltan los bancos de fichas Mega.");
-    const restyled=await upgradeAbilityPanels(ed);
     const legacy=dword(arm,installed.start+installed.size-4)===MEGA_DEX_LEGACY_TAG;
     if(legacy){
       upgradeMegaDexCycle(arm,installed);
       tagMegaDexBanks((await ed.read("text")).slice(500,503));
     }
+    const at=installed.start+MEGA_DEX_CODE.length/2,flag=at+1086;
+    const add=gigantamax&&!arm[flag];
+    const showGigantamax=gigantamax||arm[flag]===1;
+    const restyled=await upgradeAbilityPanels(ed,refresh||add,showGigantamax);
+    if(add){
+      const stats=await ed.read("stats");
+      const {counts}=megaDexCards(stats,await ed.bytes(0x0adf3bd4,0x0adf4552),text[442],false,true);
+      arm.set(counts,at);
+      arm[flag]=1;
+    }
     return legacy||restyled?ed.result():null;
   }
-  if(text.length!==500)return null; // The player disabled the Pokédex ability panel.
+  if(text.length!==500){
+    insist(!gigantamax,"Las fichas Gigantamax requieren el panel de habilidades de la Pokédex.");
+    return null;
+  }
   const info=regions.find(region=>dword(arm,region.start+region.size-4)===INFO154_TAG);
   const hook=0x203defc-0x2004000,callOffset=0x20,originalInput=0x7e;
   insist(info && dword(arm,hook)===0x47184b00 && dword(arm,hook+4)===info.address+1 &&
     dword(arm,info.start+callOffset)===0xf82df000,"No se reconoce el lector de fichas de la Pokédex.");
   const paired=await hasBattleAbilityPairs(ed);
   const stats=await ed.read("stats");
-  const {banks,counts}=megaDexCards(stats,await ed.bytes(0x0adf3bd4,0x0adf4552),text[442],paired);
+  const {banks,counts}=megaDexCards(stats,await ed.bytes(0x0adf3bd4,0x0adf4552),text[442],paired,gigantamax);
   if(!tradeMessage(text[496],1).value.startsWith(DEX_LABEL_COLOR))text[496]=dexAbilitySummary(text,stats);
   const address=dword(arm,0x773f0),table=dword(arm,0xfb0)-0x2004000;
   const code=megaDexRoutine(address,info.address+originalInput+1);
@@ -5480,6 +5558,7 @@ async function megaDexEdition(file,r=null){
   out.set(arm.subarray(0,table));
   out.set(code,table);
   out.set(counts,table+code.length);
+  if(gigantamax)out[table+code.length+counts.length]=1;
   out.set(arm.subarray(table),table+size);
   bbDexBranch(out,info.start+callOffset,info.address+callOffset,address);
   view.setUint32(table+size-4,MEGA_DEX_TAG,true);
@@ -5582,6 +5661,58 @@ async function fixAuraWheelTables(editor){
   });
   return changed;
 }
+const RIVAL_RULES_CODE="f0b581b00500500715d59820085c042811d31c0009492800884700280bd00600002728003900064a9047210000f00af87f1cbe42f5d101b0f0bdc046f9fd010209ff0102f0b58fb005910a9000200d900c900600099001000500079008900b91290036310a98079a5c4b9847040007005b480740380000f087f9002805d00ca8390000f097f9002807d0902f08d00120a84009990143099102e00898401c08900b990ca884530122200401d0002001e01000a84001436d1cb61c082ecfd10692ff22089804921040012800d983e008900b91a52100240a9d280022003f4fb8470600a22128002200b847864200d80694099d28060b99089a6dd00123069803935840042301934000029008060b910ad00800049908400021cf437f1c0100f940c907fad008e0280004990840019f7f1e0100f940c907fad0ae210892114300240a982200254b9847112800d80400a00005990c1806984000265a0ca8310000f029f9002801d00298265a0cac2000310000f020f9002800d0a126099507942000310000f017f9002800d0222639003631124d24350a9c20003200a84739003e3100222000a847052130000e4a9047020039003a312000a847780007990e5208980028099d0b9906d1039a1000b84081438543280699d10fb0f0bdc046f9cc0102ffff000081120202f0b589b0020094308168012900d086e00178c90700d182e04078c0077fd1171dbc320692002507ac0397059504950698006829003c4a90470600208001cf01281adb002e18d006980068374ac43229009047002810d002213000324a90470121a94000288c46624600d10200049810430490059808430590a41c6d1c042dd6d1049800284bd00698006828498847012602900028009609d002210298214a9047002801d0012000e007200090002507ac039901963000a840059a10422ad00f68049a104201d0381d23e0039126880b213000144a904702998e4201d0009e00e00f26062806d106984068114a1c320621904706e0401e042806d8069840680c498847002800d008360399b81b00dc0120019e0860a41c091d6d1c042dcad109b0f0bdc04681120202c1ac1b02a9bf1b02a9ba1b0208b52c4b984728682100320001a3fff769fe08bd1d00810018018c01110093018e01bc000b029e019d00f60094014401a501f700ba01ae010700e1017f0060019201ca0009005f01ac013c0008003e0051019601f2008f0147025d021cb52800fff734ff686800211cbdc04670b5002400280dd005000221064eb047002807d003212800b0473b2801dc002400e00124200070bd81120202b0b50200002301201c00155b8d4203d0a41c082cf9d11800b0bd0000ed491602";
+const RIVAL_RULES_ENTRY={RivalFillParty:0,RivalScoreMoves:488,RivalPartyHook:796,RivalAIHook:888};
+
+const RIVAL_RULES_MARK=0x31564c52;
+
+async function installRivalRules(editor,{trainerAI=false,trainerDamage=false}={}){
+  if(!trainerAI&&!trainerDamage)return false;
+  const arm=await editor.code("arm9"),base=0x2004000,regions=extensionRegions(arm);
+  const installed=regions.find(({start,size})=>dword(arm,start+size-4)===RIVAL_RULES_MARK);
+  const code=bbDexHex(RIVAL_RULES_CODE);
+  const address=installed?.address??dword(arm,0x773f0);
+  let out=arm;
+  if(!installed){
+    const table=dword(arm,0xfb0)-base,size=code.length+4;
+    insist(regions[0]?.address+regions[0].size===address && address+size<=0x2240000,
+      "Falta espacio para las opciones de combate rival.");
+    await editor.reserveBattleArm(0x94ca4);
+    out=new Uint8Array(arm.length+size+16);
+    const v=new DataView(out.buffer);
+    out.set(arm.subarray(0,table));
+    out.set(code,table);
+    out.set(arm.subarray(table),table+size);
+    v.setUint32(table+size-4,RIVAL_RULES_MARK,true);
+    v.setUint32(0xfb0,base+table+size,true);
+    v.setUint32(0xfb4,base+out.length,true);
+    v.setUint32(0x773f0,address+size,true);
+    v.setUint32(out.length-16,address,true);
+    v.setUint32(out.length-12,size,true);
+    fitBootHeap(out);
+    editor.replaceCode("arm9",out);
+  }else{
+    insist(code.every((v,i)=>out[installed.start+i]===v),"No se reconoce el parche de combate rival.");
+  }
+  let changed=false;
+  function hook(buffer,start,pc,original,entry){
+    const at=pc-start,call=new Uint8Array(4);
+    bbDexBranch(call,0,pc,address+RIVAL_RULES_ENTRY[entry]);
+    if(dword(buffer,at)===dword(call,0))return;
+    insist(dword(buffer,at)===original,"La rutina de combate rival no coincide con Boundless.");
+    buffer.set(call,at);
+    changed=true;
+  }
+  // The encounter loader has already built the final teams, including dynamic ones.
+  if(trainerDamage)hook(out,base,0x2017eaa,0xfd9ff14c,"RivalPartyHook");
+  if(trainerAI){
+    const ai=await editor.code("ov170");
+    // Run after the original AI evaluates legality and before choosing a move.
+    for(const pc of [0x217f90c,0x217fae4])hook(ai,0x217f600,pc,0x21006868,"RivalAIHook");
+  }
+  return changed;
+}
+
 async function installBattleRules(editor){
   const arm=await editor.code("arm9"),regions=extensionRegions(arm);
   if(battleRulesRegion(arm))return false;
@@ -6974,7 +7105,7 @@ async function generate(file,o){
   const prior=await expeditionEdition(current)||current;
   const fieldRom=await fieldEdition154(prior,o.fieldItems,r,o.replaceDuplicateTms)||prior;
   const banned=(o.banOhko&&await banOhkoEdition(fieldRom,r))||fieldRom;
-  const prepared=await battleEdition157(banned,o.fieldItems,o,r)||banned,megaDex=await megaDexEdition(prepared,r);
+  const prepared=await battleEdition157(banned,o.fieldItems,o,r)||banned,megaDex=await megaDexEdition(prepared,r,o.gigantamaxDex&&o.dexAbilities!==false);
   const candies=o.batchCandy && await candyBatchEdition(megaDex||prepared,r);
   const shinyEditor=romEditor(candies||megaDex||prepared);
   await installWildShinyRerolls(shinyEditor);
@@ -6996,7 +7127,7 @@ async function upgradeSeed(file){
   const sum=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",orig)),x=>x.toString(16).padStart(2,"0")).join("");
   insist(sum===UPGRADE_HEADER && bbHeaderCRC(head)===word(head,350),"La cabecera no coincide con una copia válida de Boundless 1.0 o 1.0.1.");
   const armAt=dword(head,32),armLen=dword(head,44);
-  insist((armAt===0x1d0da000&&armLen===0x900a4)||(armAt===0x1dc00000&&[0x920a4,0x92ca4,0x934a4,0x93ca4,0x944a4].includes(armLen)),"El ejecutable tiene otro formato.");
+  insist((armAt===0x1d0da000&&armLen===0x900a4)||(armAt===0x1dc00000&&[0x920a4,0x92ca4,0x934a4,0x93ca4,0x944a4,0x94ca4].includes(armLen)),"El ejecutable tiene otro formato.");
   const fatAt=dword(head,72),fat=new DataView(await file.slice(fatAt,fatAt+dword(head,76)).arrayBuffer());
   const textFat=0x3648d0+(2-127)*8;
   const textFrom=fat.getUint32(textFat-fatAt,true);
@@ -7132,7 +7263,7 @@ async function englishGameEdition(file){
   const localized=await localizeGame(ed);
   return restyled||localized?ed.result():null;
 }
-async function updateEdition(file,battle,fieldTms=true,npcGifts=true,starterReroll=false,fossilNpc=false,dynamicFossils=false,tmMoves=false){
+async function updateEdition(file,battle,fieldTms=true,npcGifts=true,starterReroll=false,fossilNpc=false,dynamicFossils=false,tmMoves=false,tripleAbilities=false,gigantamaxDex=false,trainerAI=false,trainerDamage=false){
   // The earlier standalone MT patch also shipped on ROMs with private battle
   // hooks. Update its registered command directly so those hooks are preserved.
   const existing=romEditor(file),overlay=await existing.code("ov12"),arm=await existing.code("arm9");
@@ -7147,13 +7278,16 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true,starterRero
       const upgradedNpc=await upgradeFormNpc(compatibility||gyms||reroll||file);
       const fossil=fossilNpc && await fossilNpcEdition(upgradedNpc||compatibility||gyms||reroll||file);
       const fossils=dynamicFossils && await dynamicFossilEdition(fossil||upgradedNpc||compatibility||gyms||reroll||file);
-      const megaDex=await megaDexEdition(fossils||fossil||upgradedNpc||compatibility||gyms||reroll||file);
-      const localized=await englishGameEdition(megaDex||fossils||fossil||upgradedNpc||compatibility||gyms||reroll||file);
-      const prepared=localized||megaDex||fossils||fossil||upgradedNpc||compatibility||gyms||reroll;
+      const beforeDex=fossils||fossil||upgradedNpc||compatibility||gyms||reroll;
+      const abilities=await upgradeTripleAbilities(beforeDex||file,tripleAbilities);
+      const megaDex=await megaDexEdition(abilities||beforeDex||file,null,gigantamaxDex,!!abilities);
+      const localized=await englishGameEdition(megaDex||abilities||beforeDex||file);
+      const prepared=localized||megaDex||abilities||beforeDex;
       const category=romEditor(prepared||file);
       const changed=(fieldTms||npcGifts)&&await categoryRewardEdition(category,{field:fieldTms,npc:npcGifts,shops:fieldTms,options:rules,cheapBalls:true});
       const moves=tmMoves && await randomizeTMMoves(category,rules);
-      const rom=changed||moves?category.result():prepared;
+      const rivals=await installRivalRules(category,{trainerAI,trainerDamage});
+      const rom=changed||moves||rivals?category.result():prepared;
       return rom?{rom,updated:0}:null;
     }
   }
@@ -7171,9 +7305,10 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true,starterRero
   const prepared=capture||mega||battleInfo||eggs||current;
   const reroll=rules.replaceDuplicateTms && await tmDuplicateEdition(prepared);
   const gyms=fieldTms && await gymTmEdition(reroll||prepared,null,null,rules.replaceDuplicateTms);
-  const megaDex=await megaDexEdition(gyms||reroll||prepared);
-  const candies=rules.batchCandy && await candyBatchEdition(megaDex||gyms||reroll||prepared);
-  const final=candies||megaDex||gyms||reroll||prepared,compatibility=await baseCompatibilityEdition(final,starterReroll);
+  const abilities=await upgradeTripleAbilities(gyms||reroll||prepared,tripleAbilities);
+  const megaDex=await megaDexEdition(abilities||gyms||reroll||prepared,null,gigantamaxDex,!!abilities);
+  const candies=rules.batchCandy && await candyBatchEdition(megaDex||abilities||gyms||reroll||prepared);
+  const final=candies||megaDex||abilities||gyms||reroll||prepared,compatibility=await baseCompatibilityEdition(final,starterReroll);
   const upgradedNpc=await upgradeFormNpc(compatibility||final);
   const fossil=fossilNpc && await fossilNpcEdition(upgradedNpc||compatibility||final);
   const fossils=dynamicFossils && await dynamicFossilEdition(fossil||upgradedNpc||compatibility||final);
@@ -7181,24 +7316,25 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true,starterRero
   const category=romEditor(localized||fossils||fossil||upgradedNpc||compatibility||final);
   const rewards=(fieldTms||npcGifts)&&await categoryRewardEdition(category,{field:fieldTms,npc:npcGifts,shops:fieldTms,options:rules,cheapBalls:true});
   const moves=tmMoves && await randomizeTMMoves(category,rules);
-  if(rewards||moves){
+  const rivals=await installRivalRules(category,{trainerAI,trainerDamage});
+  if(rewards||moves||rivals){
     return {rom:category.result(),updated:base?.updated||0};
   }
-  return localized||fossils||fossil||upgradedNpc||compatibility||candies||megaDex||gyms||reroll||capture||mega||battleInfo||eggs||ban||changes||expedition||encounters||modern
+  return localized||fossils||fossil||upgradedNpc||compatibility||candies||megaDex||abilities||gyms||reroll||capture||mega||battleInfo||eggs||ban||changes||expedition||encounters||modern
     ?{rom:localized||fossils||fossil||upgradedNpc||compatibility||final,updated:base?.updated||0}:base;
 }
 
 const el=id=>document.getElementById(id),link=el("download");let url;
 function reset(){el("battleOptions").hidden=el("keep").checked;link.hidden=true;if(url)URL.revokeObjectURL(url);url=null;el("status").textContent="";el("apply").disabled=!el("rom").files[0];}
-for(const name of ["rom","npcGifts","tmMoves","fieldTms","starterReroll","fossilNpc","dynamicFossils","keep","species","items"])el(name).onchange=reset;
+for(const name of ["rom","npcGifts","trainerAI","trainerDamage","tripleAbilities","gigantamaxDex","tmMoves","fieldTms","starterReroll","fossilNpc","dynamicFossils","keep","species","items"])el(name).onchange=reset;
 el("apply").onclick=async()=>{
  reset();const file=el("rom").files[0];if(!file)return;
- for(const name of ["rom","npcGifts","tmMoves","fieldTms","starterReroll","fossilNpc","dynamicFossils","keep","species","items","apply"])el(name).disabled=true;
+ for(const name of ["rom","npcGifts","trainerAI","trainerDamage","tripleAbilities","gigantamaxDex","tmMoves","fieldTms","starterReroll","fossilNpc","dynamicFossils","keep","species","items","apply"])el(name).disabled=true;
  el("status").textContent=outputText("Preparando la copia…");
- try{const result=await updateEdition(file,el("keep").checked?null:{species:el("species").checked,items:el("items").checked},el("fieldTms").checked,el("npcGifts").checked,el("starterReroll").checked,el("fossilNpc").checked,el("dynamicFossils").checked,el("tmMoves").checked);
+ try{const result=await updateEdition(file,el("keep").checked?null:{species:el("species").checked,items:el("items").checked},el("fieldTms").checked,el("npcGifts").checked,el("starterReroll").checked,el("fossilNpc").checked,el("dynamicFossils").checked,el("tmMoves").checked,el("tripleAbilities").checked,el("gigantamaxDex").checked,el("trainerAI").checked,el("trainerDamage").checked);
  if(!result){el("status").textContent=outputText("Esta ROM ya tiene los ajustes seleccionados.");return;}
  url=URL.createObjectURL(result.rom);link.href=url;link.download=file.name.replace(/(?:-v1[.](?:4[.][345678]|5[.][0123456789]|6[.][0123456789]|7[.][0-9]+))?[.]nds$/i,"")+"-v"+ENGINE+".nds";link.hidden=false;
  el("status").textContent=outputText("ROM preparada para continuar la partida.");
- }catch(e){el("status").textContent=uiError(e);}finally{for(const name of ["rom","npcGifts","tmMoves","fieldTms","starterReroll","fossilNpc","dynamicFossils","keep","species","items","apply"])el(name).disabled=false;}
+ }catch(e){el("status").textContent=uiError(e);}finally{for(const name of ["rom","npcGifts","trainerAI","trainerDamage","tripleAbilities","gigantamaxDex","tmMoves","fieldTms","starterReroll","fossilNpc","dynamicFossils","keep","species","items","apply"])el(name).disabled=false;}
 };
 </script></html>

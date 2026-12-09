@@ -6,6 +6,9 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## Próxima versión
 
+- **Tres habilidades.** Con la casilla activada, todas las fichas compatibles, incluidas las Megas y los Gigantamax, tienen dos habilidades normales y una oculta. Las formas que dependen de sus habilidades propias conservan su repertorio. El actualizador puede completar las triples existentes y regenerar las fichas.
+- **Gigantamax en la Pokédex.** Activa la casilla para recorrer las fichas Gigantamax con **Y** en **INFO**, como las Megas.
+- **Combates rivales.** Dos opciones independientes reducen la repetición de movimientos de estado y garantizan dos ataques distintos de al menos 60 de potencia en cada Pokémon rival cuando ya tienes cuatro medallas. Ambas vienen desactivadas.
 - **Ataques de MT.** La casilla **Sortear qué ataque enseña cada MT** está desactivada en todos los perfiles y en el actualizador. Al activarla, las 119 MT existentes pueden enseñar ataques del catálogo de Boundless, incluidos los de novena generación. Las MO conservan sus ataques y el actualizador respeta los sorteos ya hechos. [Tarea #89](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/89).
 - **Habilidades.** Wimp Out pasa a ser Inner Focus (Foco Interno) en ROM nuevas y partidas existentes. Emergency Exit conserva su efecto. [Tarea #90](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/90).
 - **Pokémon de regalo y estáticos.** El sorteo de estáticos incluye los regalos de Alder y dos encuentros de nivel 1 de la Ruta 5. El requisito de amistad de Alder sigue aceptando un Kubfu recibido antes de actualizar la ROM. [Tarea #89](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/89).
