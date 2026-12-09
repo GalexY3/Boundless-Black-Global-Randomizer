@@ -21,7 +21,7 @@ Para compartir una partida, exporta los ajustes con la semilla. Usad el mismo ar
 ## Actualizar sin perder tu partida
 
 1. Guarda desde el menú del juego, cierra melonDS y guarda una copia de tu ROM (`.nds`) y del guardado normal (`.sav`).
-2. Abre [actualizar.html](actualizar.html) de la versión que quieras usar. Selecciona la ROM randomizada que ya juegas. Para actualizar también las megapiedras de la mochila, selecciona el guardado normal junto con la ROM.
+2. Abre [actualizar.html](actualizar.html) y selecciona la ROM randomizada que ya juegas. Puedes adjuntar el guardado normal para descargar una copia idéntica con el mismo nombre base que la ROM actualizada.
 3. Si seleccionaste ambos archivos, descarga las copias con el mismo nombre base y colócalas juntas. Si seleccionaste solo la ROM, copia el `.sav` con el mismo nombre que la ROM actualizada. También puedes usar la carpeta de guardados configurada en melonDS.
 4. Abre la ROM actualizada y elige **Continuar** desde el título. Comprueba el equipo y el PC antes de guardar. Usa el guardado normal del juego.
 
@@ -29,7 +29,7 @@ Las opciones de generación, como el NPC, las grutas, el reparto de habilidades,
 
 En el actualizador, **Sortear el Pokémon pendiente de Pokéstar Studios** permite activar ese regalo por separado. Se conserva la especie ya sorteada y se repara el envío al PC de las ROM antiguas que todavía entregaban a Pikachu Coqueta con el equipo lleno. Los Pokémon ya recibidos siguen en sus cajas.
 
-En el actualizador, **Sortear las megapiedras fijas del mapa** corrige las recogidas omitidas en versiones anteriores. Si ya recogiste alguna, adjunta el guardado original del juego junto con la ROM. El actualizador verifica las sumas de comprobación y las huellas de Boundless antes de ofrecer la descarga.
+En el actualizador, **Sortear las megapiedras fijas que quedan en el mapa** corrige las recogidas omitidas en versiones anteriores. El guardado adjunto se verifica y se copia byte por byte, con todas las megapiedras que ya obtuviste.
 
 ### Cambiar los ataques que enseñan las MT
 

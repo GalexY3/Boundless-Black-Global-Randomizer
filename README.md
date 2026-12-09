@@ -18,7 +18,7 @@ The three stalls in Driftveil Market keep their original stock. The updater rest
 2. Select your patched Boundless `.nds`, pick a preset, and review the options in **Pokémon**, **Battle**, **Items & TMs**, and **Rules**.
 3. Generate the `.nds` and open it in melonDS. The optional spoiler log lists the replacements. To share the same build, use the same base ROM, randomizer version and exported settings.
 
-To update, save in-game first. Open [actualizar.html](actualizar.html), select your current randomized ROM, and you can select the normal save at the same time to update Mega Stones in your Bag. Download the copies with matching base filenames. If you only selected the ROM, give a copy of your `.sav` the same base filename. Place both files together, start the game and choose **Continue**. Save states restore the code that was loaded when you saved them. The updater keeps existing generation settings. Use a clean base to start with a different set of generation options.
+To update, save in-game first. Open [actualizar.html](actualizar.html) and select your current randomized ROM. You can also select your normal save to download an identical copy with the same base filename as the updated ROM. If you only selected the ROM, give a copy of your `.sav` the same base filename. Place both files together, start the game and choose **Continue**. Save states restore the code that was loaded when you saved them. The updater keeps existing generation settings. Use a clean base to start with a different set of generation options.
 
 ### Playing again with different starters
 
@@ -34,7 +34,7 @@ The updater has its own unchecked box with the same name. Select it to randomize
 
 The updater can also randomize the pending Pokéstar Studios gift independently. It preserves any species the ROM already rolled for that gift and repairs older ROMs that sent Cosplay Pikachu to the PC when the party was full. Pokémon already received stay in their box.
 
-The updater can randomize fixed Mega Stone pickups missed by earlier versions. Select the original in-game save alongside the ROM to migrate eligible stones already in the Bag. The updater verifies Boundless's save checksums and fingerprints before offering the download.
+The updater can randomize fixed Mega Stone pickups missed by earlier versions. This affects the stones still on the map. Any save you select is verified and copied byte for byte, including all stones you already received.
 
 ## What each option changes
 
