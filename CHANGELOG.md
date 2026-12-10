@@ -4,6 +4,10 @@ Cambios del randomizador para Boundless Black 2. La última versión pública se
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
 
+## Próxima versión
+
+- **Cápsula y Parche Habilidad.** Ambos se venden por 15.000 ₽ cada uno en el mostrador especial de todos los Centros Pokémon, incluso con el sorteo de objetos por partida. El actualizador repone las dos entradas en las ROM que las tenían sorteadas.
+
 ## 1.7.12
 
 - **Mercado de Ciudad Fayenza.** El generador protege los tres inventarios que lee el juego y el actualizador restaura el surtido y los precios originales de los puestos de evolución, megapiedras y Memories.
