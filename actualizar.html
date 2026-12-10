@@ -4007,6 +4007,8 @@ const CITY_CLERKS=[
   [398,796,2,0],[407,814,3,11],[413,826,2,12],[425,850,2,13],
   [435,870,2,21],[443,886,2,24],[454,908,2,22],[460,920,5,25],[472,944,2,23]
 ];
+const CITY_SHOPS=new Set(CITY_CLERKS.map(([, , ,shop])=>shop+6));
+const CITY_ABILITY_ITEMS=[770,771];
 const CITY_PRICE_CODE="0949096801238b400849194209d0322e01d1012070470649711a012901d805487047054b184700bf3c842102c07f0ef802030000983a0000c1360102";
 const CITY_BALL_CODE="01220ce00388013b0f2b05d9f53bf63b082b01d9542b00d14260083001390029f0dc00207047";
 const CITY_BALL_STOCK="f8b5051c28880e1c7af628fa071c0024002e06dde000285a7af620fa641cb442f8db381cf8bd";
@@ -4061,15 +4063,24 @@ async function applyCityShops(editor,cheapBalls=true){
       }
     });
   }
-  if(hasRunRewards(arm))return changed;
-  const edits=new Map(),goods=[50,770,771];
+  const edits=new Map(),goods=[50,...CITY_ABILITY_ITEMS];
+  // Old ROMs stored the capsules as per-save reward tokens. Keep the token
+  // catalog intact so every other reward continues to resolve as before.
+  const runTokens=installedRunStoneTokens(arm);
+  const abilityTokens=new Map(CITY_ABILITY_ITEMS.filter(id=>runTokens?.has(id)).map(id=>[runTokens.get(id),id]));
   for(const id of stores){
     const row=rows[id],n=counts[id];insist(n>0 && 2*n<=row.length,"Inventario especial desconocido.");
     const old=Array.from({length:n},(_,i)=>word(row,2*i));
-    const kept=old.filter(item=>!goods.includes(item));
-    // The shop chooses its UI using only the *first* item's TM status.
-    // Lead mixed TM inventories with a non-TM so every item uses its own name.
-    const next=BB_TM_INDEX.has(kept[0])?[50,...kept,770,771]:[...kept,...goods];
+    let next;
+    if(runTokens){
+      const missing=new Set(CITY_ABILITY_ITEMS);
+      next=old.map(item=>abilityTokens.get(item)??item).filter(item=>!CITY_ABILITY_ITEMS.includes(item)||missing.delete(item));
+      next.push(...missing);
+    }else{
+      const kept=old.filter(item=>!goods.includes(item));
+      // The first item controls the shop UI. Keep mixed TM inventories in the regular UI.
+      next=BB_TM_INDEX.has(kept[0])?[50,...kept,...CITY_ABILITY_ITEMS]:[...kept,...goods];
+    }
     if(next.length===n && next.every((v,i)=>v===old[i]))continue;
     insist(next.length<=45 && (2*n+2>row.length || word(row,2*n)!==65535),"El formato de este mostrador requiere otra versión.");
     const bytes=new Uint8Array(Math.max(row.length,next.length*2));
@@ -6875,7 +6886,7 @@ async function restoreProtectedShopStock(editor){
   ]);
   const info=items.map((_,id)=>bbItemInfo(items,id));
   const cheap=word(items[4],0)===0;
-  const city=new Set(CITY_CLERKS.map(([, , ,shop])=>shop+6)),goods=new Set([50,770,771]);
+  const goods=new Set([50,...CITY_ABILITY_ITEMS]);
   let changed=false;
   for(const [i,baseline] of CATEGORY_SOURCES.stock.entries()){
     const n=counts[i],row=rows[i];
@@ -6893,7 +6904,7 @@ async function restoreProtectedShopStock(editor){
     if(!n)continue;
     const originalBalls=baseline.filter(bbIsBall),currentBalls=stock.map(item=>item.id).filter(bbIsBall);
     if(originalBalls.length===currentBalls.length&&originalBalls.every((id,j)=>id===currentBalls[j]))continue;
-    const cityStock=city.has(i)&&stock.some(({id})=>id===770)&&stock.some(({id})=>id===771);
+    const cityStock=CITY_SHOPS.has(i)&&CITY_ABILITY_ITEMS.every(ability=>stock.some(({id})=>id===ability));
     const categoryStock=cityStock?stock.filter(({id})=>!goods.has(id)):stock;
     const aligned=matchLegacyShop(baseline,categoryStock,info);
     if(aligned){
@@ -7254,7 +7265,7 @@ async function categoryRewardEdition(editor,{field=false,npc=false,shops=false,s
       for(let j=0;j<size[i];j++){
         const previous=word(row,j*2);
         const excluded=excludedLegendReward(previous,options);
-        if((!original.has(previous)&&!excluded)||bbIsBall(previous))continue;
+        if((!original.has(previous)&&!excluded)||bbIsBall(previous)||CITY_SHOPS.has(i)&&CITY_ABILITY_ITEMS.includes(previous))continue;
         const key="Tienda "+i+"/"+previous;
         const next=draw(previous,key,id=>!bbIsBall(id)&&!original.has(id)&&!current.has(id))||
           (excluded&&draw(previous,key,id=>!current.has(id)));
@@ -8006,6 +8017,7 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true,starterRero
       const localized=await englishGameEdition(megaDex||abilities||beforeDex||file);
       const prepared=localized||megaDex||abilities||beforeDex;
       const category=romEditor(prepared||file);
+      const cityShops=perRunRewards&&await applyCityShops(category,false);
       const changed=!perRunRewards&&(fieldTms||npcGifts||rules.noNonCombatBerries)&&await categoryRewardEdition(category,{field:fieldTms,npc:npcGifts,shops:fieldTms,options:rules});
       const fixedMega=fixStones&&await repairFixedMegaPickups(category,rules);
       const protectedStock=await restoreProtectedShopStock(category);
@@ -8015,7 +8027,7 @@ async function updateEdition(file,battle,fieldTms=true,npcGifts=true,starterRero
       const prizeMessages=await syncPrizeMessages(category);
       if(rules.replaceDuplicateTms)await installDuplicateTmRewards(category,rules);
       const evoCards=await installDexEvolution(category,dexEvolutions);
-      const rom=evoCards||rules.replaceDuplicateTms||changed||fixedMega||protectedStock||moves||presentation||rivals||prizeMessages?category.result():prepared;
+      const rom=evoCards||rules.replaceDuplicateTms||changed||fixedMega||cityShops||protectedStock||moves||presentation||rivals||prizeMessages?category.result():prepared;
       return rom?{rom,updated:0}:null;
     }
   }
