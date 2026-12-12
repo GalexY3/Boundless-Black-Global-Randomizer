@@ -1,8 +1,13 @@
 # Historial de cambios
 
-Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.15).
+Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.16).
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
+
+## 1.7.16
+
+- **Poción shiny.** Opción para venderla por 50.000 ₽ en los Centros Pokémon. Se consume al generar el siguiente Pokémon salvaje y garantiza que sea shiny.
+- **Megapiedras.** Filtro independiente para excluir 13 piedras de legendarios y singulares, también en premios por partida y sorteos de duplicados. Con el guardado adjunto, permite cambiar las de la mochila por piedras que faltan de la misma categoría.
 
 ## 1.7.15
 

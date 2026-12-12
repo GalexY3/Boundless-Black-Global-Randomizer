@@ -1,4 +1,4 @@
-Boundless Black 2 Randomizer 1.7.15
+Boundless Black 2 Randomizer 1.7.16
 
 En la Pokédex, Y recorre las Megas y vuelve a las habilidades de la forma normal. En Lucha, mantén SELECT para leer el ataque y pulsa Y para megaevolucionar.
 
@@ -126,6 +126,10 @@ Las 17 tablas de Arceus pueden salir al sortear objetos. Cualquier Pokémon pued
 
 VERSIÓN 1.4.7
 La Banda Focus vuelve a su portador al terminar el combate. Una gema se gasta si potencia un ataque. El sorteo excluye los objetos propios de legendarios y singulares. Se retiran los objetos de entrenamiento de EV, incluidas las seis bayas que los reducen.
+Activa Poción shiny en Centros Pokémon para comprarla por 50.000 ₽ en el mostrador especial. Se consume automáticamente desde la mochila al generar el siguiente Pokémon salvaje y garantiza que sea shiny. Si compras varias se usa una por Pokémon, incluso en encuentros dobles. No afecta a entrenadores, huevos ni regalos.
+
+Excluir megapiedras de legendarios y singulares retira 13 piedras del sorteo sin excluir a los Pokémon. En el actualizador, selecciona también el guardado normal para cambiar las piedras de la mochila por otras que te falten de la misma categoría. Se consultan el equipo y las 40 cajas. Para cambiar una piedra equipada, quítasela al Pokémon y guarda antes de actualizar. Ambas opciones están desactivadas por defecto.
+
 Por defecto se conserva la mochila. Activa Volver a sortear megapiedras repetidas en premios y en el guardado seleccionado y selecciona la ROM y el archivo .sav juntos. Se cuenta cada piedra equipada en el equipo y las 40 cajas del PC. Se conserva una copia en la mochila si ningún Pokémon lleva esa piedra y se sortean las copias sobrantes entre las que faltan de la misma categoría (Mega o Gigamax). La ROM comprueba mochila, equipo y PC al entregar recogidas y regalos compatibles. La opción viene desactivada. No modifica los Pokémon ni las tiendas. Si dos Pokémon llevan la misma piedra, quita una y guarda antes de actualizar para cambiar la copia de la mochila. Si se agota la categoría se conserva la piedra original.
 La Poké Ball básica se vende en el mostrador normal de los Centros Pokémon. El segundo vendedor conserva los demás artículos de su localidad, los Caramelos Raros y los objetos de habilidad.
 
