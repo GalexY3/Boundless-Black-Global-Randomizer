@@ -1,4 +1,4 @@
-Boundless Black 2 Randomizer 1.7.17
+Boundless Black 2 Randomizer 1.7.18
 
 En la Pokédex, Y recorre las Megas y vuelve a las habilidades de la forma normal. En Lucha, mantén SELECT para leer el ataque y pulsa Y para megaevolucionar.
 
