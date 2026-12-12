@@ -4,8 +4,8 @@
 
 Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El generador y el actualizador funcionan en el navegador con archivos locales.
 
-- **Último ZIP publicado.** [Descargar el randomizador 1.7.13](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.13/randomizador-1.7.13.zip).
-- **Cambios de la 1.7.13.** Sorteo opcional de megapiedras repetidas y restauración de la Cápsula y el Parche Habilidad en los Centros Pokémon.
+- **Último ZIP publicado.** [Descargar el randomizador 1.7.14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.14/randomizador-1.7.14.zip).
+- **Cambios de la 1.7.14.** La protección contra megapiedras repetidas ya cuenta las equipadas en el equipo y las 40 cajas del PC.
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
@@ -31,7 +31,7 @@ En el actualizador, **Sortear el Pokémon pendiente de Pokéstar Studios** permi
 
 En el actualizador, **Sortear las megapiedras fijas que quedan en el mapa** corrige las recogidas omitidas en versiones anteriores. Por defecto, el guardado adjunto se verifica y se copia byte por byte, con todas las megapiedras que ya obtuviste.
 
-Activa **Volver a sortear megapiedras repetidas en premios y en el guardado seleccionado** y selecciona la ROM y el archivo `.sav` juntos. Se conserva una de cada piedra de la mochila y se sortean las copias sobrantes entre las que faltan de la misma categoría (Mega o Gigamax). La ROM comprueba la mochila al entregar recogidas y regalos compatibles. La opción viene desactivada. No revisa piedras equipadas ni cambia las tiendas. Si se agota la categoría se conserva la piedra original.
+Activa **Volver a sortear megapiedras repetidas en premios y en el guardado seleccionado** y selecciona la ROM y el archivo `.sav` juntos. Se cuenta cada piedra equipada en el equipo y las 40 cajas del PC. Se conserva una copia en la mochila si ningún Pokémon lleva esa piedra y se sortean las copias sobrantes entre las que faltan de la misma categoría (Mega o Gigamax). La ROM comprueba mochila, equipo y PC al entregar recogidas y regalos compatibles. La opción viene desactivada. No modifica los Pokémon ni las tiendas. Si dos Pokémon llevan la misma piedra, quita una y guarda antes de actualizar para cambiar la copia de la mochila. Si se agota la categoría se conserva la piedra original.
 
 ### Cambiar los ataques que enseñan las MT
 
