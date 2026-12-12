@@ -1,4 +1,4 @@
-Boundless Black 2 Randomizer 1.7.12
+Boundless Black 2 Randomizer 1.7.13
 
 En la Pokédex, Y recorre las Megas y vuelve a las habilidades de la forma normal. En Lucha, mantén SELECT para leer el ataque y pulsa Y para megaevolucionar.
 
@@ -126,7 +126,7 @@ Las 17 tablas de Arceus pueden salir al sortear objetos. Cualquier Pokémon pued
 
 VERSIÓN 1.4.7
 La Banda Focus vuelve a su portador al terminar el combate. Una gema se gasta si potencia un ataque. El sorteo excluye los objetos propios de legendarios y singulares. Se retiran los objetos de entrenamiento de EV, incluidas las seis bayas que los reducen.
-La actualización conserva la mochila de la partida.
+Por defecto se conserva la mochila. Activa Volver a sortear megapiedras repetidas en premios y en el guardado seleccionado y selecciona la ROM y el archivo .sav juntos. Se conserva una de cada piedra de la mochila y se sortean las copias sobrantes entre las que faltan de la misma categoría (Mega o Gigamax). La ROM comprueba la mochila al entregar recogidas y regalos compatibles. La opción viene desactivada. No revisa piedras equipadas ni cambia las tiendas. Si se agota la categoría se conserva la piedra original.
 La Poké Ball básica se vende en el mostrador normal de los Centros Pokémon. El segundo vendedor conserva los demás artículos de su localidad, los Caramelos Raros y los objetos de habilidad.
 
 VERSIÓN 1.4.5

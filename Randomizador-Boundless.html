@@ -5502,7 +5502,7 @@ async function installUniqueStones(ed,options){
     return;
   }
   const banned=[...BANNED_SPECIES_REWARDS].filter(id=>bbMegaStone(id)&&excludedLegendReward(id,options));
-  const size=(code.length+2*banned.length+2+3&~3)+4;
+  const size=((code.length+2*banned.length+2+3)&~3)+4;
   const payload=new Uint8Array(size);
   payload.set(code);
   banned.forEach((id,i)=>putWord(payload,code.length+2*i,id));

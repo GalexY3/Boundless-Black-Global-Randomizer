@@ -1,10 +1,12 @@
 # Historial de cambios
 
-Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.12).
+Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.13).
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
 
-## Próxima versión
+## 1.7.13
+
+- **Megapiedras repetidas.** El randomizador y el actualizador permiten evitar duplicados en recogidas y regalos compatibles. Si adjuntas la partida y marcas la opción, el actualizador conserva una de cada piedra en la mochila y cambia las copias sobrantes por otras que faltan de la misma categoría.
 
 - **Cápsula y Parche Habilidad.** Ambos se venden por 15.000 ₽ cada uno en el mostrador especial de todos los Centros Pokémon, incluso con el sorteo de objetos por partida. El actualizador repone las dos entradas en las ROM que las tenían sorteadas.
 

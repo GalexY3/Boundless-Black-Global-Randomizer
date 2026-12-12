@@ -5454,7 +5454,7 @@ async function installUniqueStones(ed,options){
     return;
   }
   const banned=[...BANNED_SPECIES_REWARDS].filter(id=>bbMegaStone(id)&&excludedLegendReward(id,options));
-  const size=(code.length+2*banned.length+2+3&~3)+4;
+  const size=((code.length+2*banned.length+2+3)&~3)+4;
   const payload=new Uint8Array(size);
   payload.set(code);
   banned.forEach((id,i)=>putWord(payload,code.length+2*i,id));
@@ -7188,7 +7188,7 @@ async function repairStoneCopies(bytes,options){
       insist(target!==undefined,"Falta espacio en la mochila. Libera huecos antes de actualizar.");
       const next=choices[roll(choices.length)];
       occupied.add(next);
-      if(target!==at)putWord(copy,at+2,qty-i+keep-1);
+      if(target!==at)putWord(copy,at+2,word(copy,at+2)-1);
       putWord(copy,target,next);
       putWord(copy,target+2,1);
       changes.push(bbItemName(id)+" → "+bbItemName(next));
