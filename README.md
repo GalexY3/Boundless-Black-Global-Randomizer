@@ -1,6 +1,6 @@
 # Boundless Black Global Randomizer
 
-[Download v1.7.13](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.13) · [Guía en español](README.es.md) · [Changelog](CHANGELOG.md)
+[Download v1.7.14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.14) · [Guía en español](README.es.md) · [Changelog](CHANGELOG.md)
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
 
@@ -36,7 +36,7 @@ The updater can also randomize the pending Pokéstar Studios gift independently.
 
 The updater can randomize fixed Mega Stone pickups missed by earlier versions. This affects the stones still on the map. By default, any save you select is verified and copied byte for byte, including all stones you already received.
 
-Enable **Reroll duplicate Mega Stones in rewards and the selected save** and select both the ROM and the `.sav`. The updater keeps one of each stone in the Bag and exchanges extra copies for missing stones of the same kind (Mega or Gigantamax). The patched ROM checks the Bag before awarding supported pickups and gifts. This option is off by default. It ignores held items and leaves shops alone. When the pool is exhausted, the original stone is kept.
+Enable **Reroll duplicate Mega Stones in rewards and the selected save** and select both the ROM and the `.sav`. The updater counts stones held by the party and all 40 PC boxes, keeps one Bag copy of each stone that nobody holds and exchanges extra copies for missing stones of the same kind (Mega or Gigantamax). The patched ROM checks the Bag, party and PC before awarding supported pickups and gifts. This option is off by default. It leaves Pokémon and shops untouched. If two Pokémon hold the same stone, take one off and save before updating to exchange the extra copy in the Bag. When the pool is exhausted, the original stone is kept.
 
 ## What each option changes
 
