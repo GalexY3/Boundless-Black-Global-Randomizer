@@ -2,50 +2,36 @@
 .arch armv5te
 .thumb
 .text
-@ Overlay 36, FieldEncounter_GenPID + 0x46. r5 = EncounterManager.
+@ Hook at the final wild Pokémon creation call, outside the PID retry loop.
+@ The caller's stack argument at sp+8 contains the selected PID.
+push {r0,r1,r2,r3,r4,lr}
 ldr r0,[r5]
 bl 0x02017354
 movs r1,#114
-mov r8,r8
 movs r2,#1
 movs r3,#4
 bl 0x0200842c
 cmp r0,#0
-bne force
-ldrb r0,[r4,#6]
-movs r1,#2
-subs r1,r1,r0
-b normal
-force:
-movs r1,#1
-normal:
-str r1,[sp,#4]
-movs r0,#2
-str r0,[sp]
-ldrh r1,[r4]
-ldrb r2,[r4,#5]
-ldr r0,[r5,#32]
-movs r3,r6
-bl 0x02238000 @ relocated to the installed SHR1 handler
-ldr r1,[sp,#4]
-cmp r1,#0
-beq done
-ldr r2,[r5,#32]
-lsrs r3,r2,#16
-eors r2,r3
-eors r2,r0
-cmp r1,#2
-beq parity
-lsls r2,r2,#16
+beq create
+ldr r0,[sp,#12]
+ldr r1,[sp,#32]
+lsrs r2,r0,#16
+eors r0,r2
+eors r0,r1
 lsls r0,r0,#16
-lsrs r0,r0,#16
-orrs r0,r2
-b done
-parity:
-lsls r1,r2,#31
-lsls r0,r0,#1
-lsrs r0,r0,#1
+lsls r1,r1,#16
+lsrs r1,r1,#16
 orrs r0,r1
-done:
-add sp,#8
-pop {r4,r5,r6,pc}
+str r0,[sp,#32]
+create:
+ldr r0,[sp,#20]
+mov lr,r0
+pop {r0,r1,r2,r3,r4}
+add sp,#4
+push {r3}
+ldr r3,constructor
+mov r12,r3
+pop {r3}
+bx r12
+.balign 4
+constructor: .word 0x0201c465
