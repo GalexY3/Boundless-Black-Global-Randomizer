@@ -4,8 +4,8 @@
 
 Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El generador y el actualizador funcionan en el navegador con archivos locales.
 
-- **Último ZIP publicado.** [Descargar el randomizador 1.7.14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.14/randomizador-1.7.14.zip).
-- **Cambios de la 1.7.14.** La protección contra megapiedras repetidas ya cuenta las equipadas en el equipo y las 40 cajas del PC.
+- **Último ZIP publicado.** [Descargar el randomizador 1.7.15](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.15/randomizador-1.7.15.zip).
+- **Cambios de la 1.7.15.** Corregido el error de tabla ARM9 al combinar la protección de megapiedras y las fichas de evolución.
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 

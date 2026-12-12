@@ -1,8 +1,12 @@
 # Historial de cambios
 
-Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.14).
+Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.15).
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
+
+## 1.7.15
+
+- **Actualizador.** Corrige el error de tabla ARM9 al combinar fichas de evolución y protección de megapiedras en ROM con muchas opciones. Se aprovecha el espacio libre comprobado al final de la tabla de entrenadores sin ampliar los límites de arranque.
 
 ## 1.7.14
 
