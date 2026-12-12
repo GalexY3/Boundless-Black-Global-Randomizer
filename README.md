@@ -1,6 +1,6 @@
 # Boundless Black Global Randomizer
 
-[Download v1.7.15](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.15) · [Guía en español](README.es.md) · [Changelog](CHANGELOG.md)
+[Download v1.7.16](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.16) · [Guía en español](README.es.md) · [Changelog](CHANGELOG.md)
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
 
@@ -35,6 +35,10 @@ The updater has its own unchecked box with the same name. Select it to randomize
 The updater can also randomize the pending Pokéstar Studios gift independently. It preserves any species the ROM already rolled for that gift and repairs older ROMs that sent Cosplay Pikachu to the PC when the party was full. Pokémon already received stay in their box.
 
 The updater can randomize fixed Mega Stone pickups missed by earlier versions. This affects the stones still on the map. By default, any save you select is verified and copied byte for byte, including all stones you already received.
+
+Enable **Shiny Potion at Pokémon Centers** to buy it for ₽50,000 at the special counter. The next wild Pokémon generated automatically consumes one potion from the Bag and is guaranteed to be Shiny. Each Pokémon uses one dose, including in double encounters. Trainers, Eggs and gifts are unaffected.
+
+**Exclude Legendary and Mythical Mega Stones** removes 13 stones from the reward pool without excluding Pokémon. In the updater, select your normal save too to exchange excluded stones in the Bag for missing stones of the same kind. The party and all 40 PC boxes count toward ownership. To exchange a held stone, take it off and save before updating. Both options are off by default.
 
 Enable **Reroll duplicate Mega Stones in rewards and the selected save** and select both the ROM and the `.sav`. The updater counts stones held by the party and all 40 PC boxes, keeps one Bag copy of each stone that nobody holds and exchanges extra copies for missing stones of the same kind (Mega or Gigantamax). The patched ROM checks the Bag, party and PC before awarding supported pickups and gifts. This option is off by default. It leaves Pokémon and shops untouched. If two Pokémon hold the same stone, take one off and save before updating to exchange the extra copy in the Bag. When the pool is exhausted, the original stone is kept.
 

@@ -4,8 +4,8 @@
 
 Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El generador y el actualizador funcionan en el navegador con archivos locales.
 
-- **Último ZIP publicado.** [Descargar el randomizador 1.7.15](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.15/randomizador-1.7.15.zip).
-- **Cambios de la 1.7.15.** Corregido el error de tabla ARM9 al combinar la protección de megapiedras y las fichas de evolución.
+- **Último ZIP publicado.** [Descargar el randomizador 1.7.16](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.16/randomizador-1.7.16.zip).
+- **Cambios de la 1.7.16.** Poción shiny y filtro de megapiedras de legendarios y singulares.
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
@@ -30,6 +30,10 @@ Las opciones de generación, como el NPC, las grutas, el reparto de habilidades,
 En el actualizador, **Sortear el Pokémon pendiente de Pokéstar Studios** permite activar ese regalo por separado. Se conserva la especie ya sorteada y se repara el envío al PC de las ROM antiguas que todavía entregaban a Pikachu Coqueta con el equipo lleno. Los Pokémon ya recibidos siguen en sus cajas.
 
 En el actualizador, **Sortear las megapiedras fijas que quedan en el mapa** corrige las recogidas omitidas en versiones anteriores. Por defecto, el guardado adjunto se verifica y se copia byte por byte, con todas las megapiedras que ya obtuviste.
+
+Activa **Poción shiny en Centros Pokémon** para comprarla por 50.000 ₽ en el mostrador especial. Se consume automáticamente desde la mochila al generar el siguiente Pokémon salvaje y garantiza que sea shiny. Si compras varias se usa una por Pokémon, incluso en encuentros dobles. No afecta a entrenadores, huevos ni regalos.
+
+**Excluir megapiedras de legendarios y singulares** retira 13 piedras del sorteo sin excluir a los Pokémon. En el actualizador, selecciona también el guardado normal para cambiar las piedras de la mochila por otras que te falten de la misma categoría. Se consultan el equipo y las 40 cajas. Para cambiar una piedra equipada, quítasela al Pokémon y guarda antes de actualizar. Ambas opciones están desactivadas por defecto.
 
 Activa **Volver a sortear megapiedras repetidas en premios y en el guardado seleccionado** y selecciona la ROM y el archivo `.sav` juntos. Se cuenta cada piedra equipada en el equipo y las 40 cajas del PC. Se conserva una copia en la mochila si ningún Pokémon lleva esa piedra y se sortean las copias sobrantes entre las que faltan de la misma categoría (Mega o Gigamax). La ROM comprueba mochila, equipo y PC al entregar recogidas y regalos compatibles. La opción viene desactivada. No modifica los Pokémon ni las tiendas. Si dos Pokémon llevan la misma piedra, quita una y guarda antes de actualizar para cambiar la copia de la mochila. Si se agota la categoría se conserva la piedra original.
 
