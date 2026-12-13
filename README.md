@@ -4,6 +4,12 @@
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
 
+## 1.7.19
+
+- **Exclude Repels and Escape Ropes from rewards** removes all three Repel types and Escape Ropes from reward rolls.
+- **One reward per Ogerpon mask** reserves one event per type. Include your .sav when updating to count the Bag, party and PC. Spare copies in the Bag become missing masks, then Cheri Berries. Use Continue with the matching updated save.
+- **Randomize teams with alternate forms** removes whole-team protection in dynamic trainer ROMs. For new games leave alternate-form team protection unchecked.
+
 ## Start or update a run
 
 Excluding Legendary and Mythical Pokémon also excludes their exclusive gear and transformation stones from randomized rewards. Ogerpon’s masks, Genesect’s Drives and Silvally’s Memories remain eligible.

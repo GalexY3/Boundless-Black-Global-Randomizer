@@ -9,6 +9,12 @@ Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El g
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
+## 1.7.19
+
+- **Exclude Repels and Escape Ropes from rewards** excluye los tres repelentes y la Cuerda Huida de los sorteos.
+- **One reward per Ogerpon mask** reserva una entrega por tipo. Adjunta el .sav al actualizar para contar la mochila, el equipo y el PC. Las copias sobrantes de la mochila pasan a ser máscaras que falten o Bayas Zreza si ya tienes todas. Usa la ROM con su copia del guardado y pulsa Continuar.
+- **Randomize teams with alternate forms** quita la protección de equipos completos en ROM con entrenadores dinámicos. En partidas nuevas deja desmarcada la protección de equipos con formas alternativas.
+
 ## Empezar una partida
 
 1. Descomprime el ZIP y abre [Randomizador-Boundless.html](Randomizador-Boundless.html) en tu navegador.

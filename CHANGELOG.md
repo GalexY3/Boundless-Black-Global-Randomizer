@@ -4,6 +4,12 @@ Cambios del randomizador para Boundless Black 2. La última versión pública se
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
 
+## 1.7.19
+
+- El perfil base deja de proteger equipos completos por una forma alternativa. El actualizador permite retirar esa protección en equipos dinámicos sin cambiar la semilla.
+- Dos opciones independientes excluyen los tres repelentes y la Cuerda Huida de las recompensas o reservan cada máscara de Ogerpon para su evento original.
+- Al adjuntar el guardado, el actualizador cambia las máscaras sobrantes de la mochila por tipos que falten y después por Bayas Zreza. Cuenta las equipadas en el equipo y las cajas. No modifica los Pokémon.
+
 ## 1.7.18
 
 - **Tabla ARM9.** Se admiten tablas con más secciones cuando las direcciones, tamaños y límites coinciden con la distribución de memoria de Boundless.
