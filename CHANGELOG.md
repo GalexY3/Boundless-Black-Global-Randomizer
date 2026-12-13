@@ -4,6 +4,10 @@ Cambios del randomizador para Boundless Black 2. La última versión pública se
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
 
+## 1.7.23
+
+Corrige el bloqueo al cargar la IA de Reto. El actualizador repara automáticamente las ROM afectadas de la 1.7.22. Continúa desde el guardado normal y evita los estados antiguos del emulador.
+
 ## 1.7.22
 
 - **IA competitiva de Challenge.** En individuales y dobles, recuerda hasta 16 acciones consecutivas por enfrentamiento, busca ciclos de hasta seis turnos y ajusta la confianza según sus aciertos, errores y los PS de ambos Pokémon. Aprende durante el combate y descarta la memoria al terminar. Las ROM con esta IA de la 1.7.20 o 1.7.21 se actualizan automáticamente.

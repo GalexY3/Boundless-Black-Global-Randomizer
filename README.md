@@ -4,6 +4,10 @@
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
 
+## 1.7.23
+
+Fixes the Challenge AI load crash. Update affected 1.7.22 ROMs with the updater and resume from a regular save. Avoid old emulator states.
+
 ## 1.7.22
 
 - **Challenge trainer AI** tracks up to 16 consecutive observations per matchup in singles and doubles. It detects cycles up to six turns long and adjusts confidence based on recent successes, misses and HP. Memory lasts one battle. Existing 1.7.20 and 1.7.21 Challenge AI patches upgrade automatically.
