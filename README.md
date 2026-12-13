@@ -4,6 +4,12 @@
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
 
+## 1.7.21
+
+Competitive Challenge AI in singles can predict a repeated defensive switch after observing the same pivot twice against a move type. It compares available coverage, loses confidence on a missed read, and recognizes alternating Protect and attack turns. The tactical switch routine waits one turn before switching again. No queued player inputs are read.
+
+Updating a ROM with 1.7.20 Challenge AI upgrades these routines automatically. [Download the interactive turn comparison in Spanish](Simulacion-Challenge.html) and open it locally.
+
 ## 1.7.20
 
 Enable **Competitive trainer AI in Challenge Mode** in the randomizer or updater and select Challenge in-game. Off by default. Local trainer and facility battles use the extra scoring in Challenge only. Easy and Normal retain their previous behavior.

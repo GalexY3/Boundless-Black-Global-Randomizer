@@ -46,7 +46,7 @@ ENTRY u32 expertFlags(AI *ai,u32 flags){
 typedef struct {u16 moves[4];u32 types;u16 species,ability;u8 lastOut,form;} Seen;
 static __attribute__((noinline)) Seen *observe(P b){
     u32 id=ID(b);
-    Seen *s=&((Seen *)0x02183000)[id<24?id:24];
+    Seen *s=&((Seen *)0x02183c00)[id<24?id:24];
     u16 species=F(0x21bac44,u16,P)(b);
     u8 form=STAT(b,19);
     if(s->species!=species||s->form!=form){
@@ -74,6 +74,102 @@ static __attribute__((noinline)) int immune(u32 type,u32 ability){
         (type==12&&(ability==10||ability==31||ability==78))||
         (type==11&&ability==157);
 }
+// Match each observed switch to the previous turn, never to a queued action.
+// Each outgoing mon has independent confidence in one repeated defensive pivot.
+typedef struct {
+    u16 pair,turn,ability;
+    u8 incoming,type,count,stall;
+} Pattern;
+typedef struct {Pattern mon[24];u16 turn;u8 actor,foe,predicted;u16 previousPair,log[4],lastSwitch;u8 switched;} History;
+#define HISTORY ((History *)0x02183e00)
+#define MATCH(t,pair) F(0x21bd1b0,u32,u32,u32)(t,pair)
+static __attribute__((noinline)) Pattern *learn(AI *ai,Seen *seen){
+    History *h=HISTORY;
+    u16 turn=F(0x21abc78,u16,P)(ai->flow);
+    u32 actor=ID(ai->self)+1,foe=ID(ai->target)+1;
+    if(!foe||foe>24||ai->style!=0)return 0;
+    Pattern *p=&h->mon[foe-1];
+    if(h->actor&&h->turn==turn)return p;
+    if(h->actor==actor&&(u16)(turn-h->turn)==1){
+        Pattern *old=&h->mon[h->foe-1];
+        u16 move=LAST(ai->self);
+        u32 type=F(0x21bbfb0,u8,P)(ai->self);
+        if(h->foe!=foe&&move&&PARAM(move,2)&&type<18){
+            u16 pair=F(0x21baffc,u16,P)(ai->target);
+            if(old->incoming==foe&&h->predicted){
+                old->turn=turn;
+            }else if((MATCH(type,pair)<3&&MATCH(type,pair)<MATCH(type,h->previousPair))||immune(type,seen->ability)){
+                if(old->incoming!=foe||old->type!=type||(u16)(turn-old->turn)>8)old->count=0;
+                old->incoming=foe;old->type=type;old->turn=turn;
+                if(old->count<3)old->count++;
+            }else if(old->count)old->count--;
+            if(old->incoming==foe){old->pair=pair;old->ability=seen->ability;}
+        }else if(h->foe==foe){
+            if(old->count)old->count--;
+            u16 used=LAST(ai->target);
+            for(int i=0;i<3;i++)h->log[i]=h->log[i+1];
+            h->log[3]=used;
+            if(used&&!PARAM(used,2)){
+                if(p->stall<3)p->stall++;
+            }else p->stall=0;
+        }
+    }
+    if(h->foe!=foe||h->actor!=actor||(u16)(turn-h->turn)!=1){
+        p->stall=0;
+        for(int i=0;i<4;i++)h->log[i]=0;
+    }
+    if((u16)(turn-p->turn)>8)p->count=0;
+    h->previousPair=F(0x21baffc,u16,P)(ai->target);
+    h->turn=turn;h->foe=foe;h->actor=actor;h->predicted=0;
+    return p;
+}
+// A,B,A,B indicates a likely A next. Only use moves the user actually showed.
+static __attribute__((noinline)) void breakCycle(AI *ai,Pattern *p){
+    if(!p)return;
+    u16 *log=HISTORY->log;
+    u16 next=log[0]&&log[1]&&log[0]==log[2]&&log[1]==log[3]?log[0]:0;
+    if(p->stall<2&&(!next||PARAM(next,2)))return;
+    int guard=next==182||next==197||next==588||next==596||next==661;
+    int best=-1,score=0;
+    for(int i=0;i<4;i++){
+        if(ai->initial[i]<=0||ai->score[i]<=1)continue;
+        u16 m=MOVE(ai->self,i);
+        if(!m||!PP(ai->self,i))continue;
+        // Sucker Punch and damage counters fail on passive turns.
+        if(m==389||m==68||m==243||m==368){ai->score[i]=1;continue;}
+        if(ai->score[i]>score)score=ai->score[i];
+        if(ai->score[i]<88||m==LAST(ai->self))continue;
+        if(guard){
+            if(m==364){best=i;continue;} // Feint
+            if(m==14||m==347||m==349||m==417||m==483||m==504)best=i;
+        }else if(m==269||m==227)ai->score[i]+=20; // Taunt or Encore
+    }
+    if(guard&&best>=0&&(*(u32 *)((u8 *)ai+0xcc)&3)!=3)ai->score[best]=score+16;
+}
+static __attribute__((noinline)) void predict(AI *ai,Pattern *p){
+    if(!p||p->count<2)return;
+    int top=-1,best=0,value=0,choice=-1;
+    for(int i=0;i<4;i++){
+        if(ai->initial[i]<=0||ai->score[i]<=1)continue;
+        u16 m=MOVE(ai->self,i);
+        if(!m||!PP(ai->self,i))continue;
+        if(ai->score[i]>best){best=ai->score[i];top=i;}
+        if(!PARAM(m,2)||m==389||m==252||m==68||m==243||m==368)continue;
+        u32 type=PARAM(m,0);
+        if(type>=18||immune(type,p->ability))continue;
+        int eff=MATCH(type,p->pair);
+        if(eff<3)continue;
+        int power=PARAM(m,3),accuracy=PARAM(m,4);
+        if(power<2)continue;
+        int merit=(eff-2)*power*(accuracy?accuracy:100);
+        if(merit>value){value=merit;choice=i;}
+    }
+    if(top<0||choice<0||choice==top||PARAM(MOVE(ai->self,top),0)!=p->type)return;
+    // The native selector breaks ties. Occasionally keep the direct line.
+    if(p->count==3&&(*(u32 *)((u8 *)ai+0xcc)&3)==3)return;
+    ai->score[choice]=best+12;
+    HISTORY->predicted=1;
+}
 ENTRY void rankMoves(AI *ai){
     if(!(ai->selfPos&1)||!challenge(ai->type)){
         // Installer resolves this to the optional gentle AI, or zero.
@@ -88,6 +184,7 @@ ENTRY void rankMoves(AI *ai){
     Seen *seen=observe(b);
     u32 shown=F(0x21e04ec,u8,u8)(ai->targetPos);
     if(shown)seen->ability=shown;
+    Pattern *pattern=learn(ai,seen);
     u32 own=STAT(a,17);
     int bypass=own==104||own==163||own==164;
     P ally=0,other=0;
@@ -158,12 +255,16 @@ ENTRY void rankMoves(AI *ai){
             if(ai->score[i]<1)ai->score[i]=1;
         }
     }
+    breakCycle(ai,pattern);
+    predict(ai,pattern);
 }
 ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     if(ID(a)<12||!challenge(F(0x219bed4,u32,P)(*client)))
         return F(0x21b5514,int,P,P,P,u8 *)(client,a,b,slot);
     // Native trap, emergency and lock checks precede this discretionary switch.
     P flow=F(0x219e158,P,P)(*client);
+    u16 turn=F(0x21abc78,u16,P)(flow);
+    if(HISTORY->switched&&(u16)(turn-HISTORY->lastSwitch)<=1)return 0;
     u8 usable[4];
     F(0x21b4a24,u8,P,P,u8 *)(client,a,usable);
     u32 best=0;
@@ -198,7 +299,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
         u32 score=(3-eff)*4+(HP(c)*2>=STAT(c,14)?2:0)+(STAT(c,12)>STAT(b,12));
         if(score>high){*slot=j;high=score;}
     }
-    if(high)seen->lastOut=1+ID(a);
+    if(high){seen->lastOut=1+ID(a);HISTORY->lastSwitch=turn;HISTORY->switched=1;}
     return high!=0;
 }
 __attribute__((naked,used)) void setupHook(void){

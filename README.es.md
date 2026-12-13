@@ -9,6 +9,12 @@ Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El g
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
+## 1.7.21
+
+La opción de IA competitiva de Challenge aprende patrones en individuales. Si ve dos entradas defensivas del mismo Pokémon ante el mismo tipo de ataque, puede anticipar la siguiente con cobertura neutral o supereficaz. Pierde confianza si dejas de cambiar. También reconoce ciclos de cuatro acciones como Protección, ataque, Protección, ataque y penaliza contraataques ante turnos pasivos. Los cambios voluntarios de la capa táctica tienen un turno de espera. Las predicciones no consultan la acción que acabas de elegir.
+
+Las ROM que ya tienen la IA de la 1.7.20 reciben la mejora al actualizar. [Ver la comparación interactiva de cinco turnos](Simulacion-Challenge.html). Descarga el HTML y ábrelo en el navegador.
+
 ## 1.7.20
 
 Activa **IA competitiva de entrenadores en modo Reto** en el randomizador o en el actualizador y elige Challenge dentro del juego. La opción viene desmarcada. Se aplica a los entrenadores y combates de instalaciones que usan la IA local. Conserva las reglas normales en Fácil y Normal.
