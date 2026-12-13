@@ -1,0 +1,110 @@
+# Run the embedded Thumb code against controlled battle engine responses.
+import re,json,struct
+from pathlib import Path
+from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_HOOK_CODE
+from unicorn.arm_const import *
+text=Path('actualizar.html').read_text('utf8')
+code=bytes.fromhex(re.search('const CHALLENGE_CODE="(.*?)"',text)[1])
+sym=json.loads(re.search('const CHALLENGE_ENTRY=(.*);',text)[1])
+assert code.hex() in Path('Randomizador-Boundless.html').read_text('utf8')
+cpu=Uc(UC_ARCH_ARM,UC_MODE_THUMB)
+cpu.mem_map(0x2000000,0x400000)
+base=0x2181ee0
+ctx,a,b,c,d,client,stop=range(0x2220000,0x2227000,4096)
+def write(addr,*vals):cpu.mem_write(addr,struct.pack('<'+'I'*len(vals),*vals))
+def read(addr,n=1):return struct.unpack('<'+'I'*n,cpu.mem_read(addr,4*n))
+cpu.mem_write(base,code)
+write(base+sym['gentle'],0)
+write(0x22071dc,client)
+write(client,client+8)
+write(ctx+0xb4,client,0,a,b)
+write(ctx+0x9c,1)
+write(ctx+0x94,1)
+write(ctx+0x14,100,100,100,100)
+mode=2
+usable=[1]*4
+moves=[1,2,3,4]
+hits={1:30,2:100,3:110,4:0}
+priority={};accuracy={};last={};params={};powers={};ability=0;typeSeen=9;effects={};allyhit=0
+def mock(cpu,pc,size,user):
+ if base<=pc<base+len(code):return
+ x,y,z,t=[cpu.reg_read(UC_ARM_REG_R0+i) for i in range(4)]
+ if pc==0x20104a4:r=client
+ elif pc==0x2010528:r=mode
+ elif pc==0x21bb1b4:r=powers.get((x,y),{12:60,13:100,14:100,17:0,19:0}[y])
+ elif pc==0x21bac40:r={a:12,b:0,c:13,d:1}[x]
+ elif pc==0x21bac44:r=25
+ elif pc==0x21bbfa8:r=last.get(x,0)
+ elif pc==0x21bbfb0:r=typeSeen
+ elif pc==0x21e04ec:r=ability
+ elif pc==0x21bacc0:r=moves[y]
+ elif pc==0x21bad84:r=10
+ elif pc==0x2021280:r=params.get((x,y),{2:int(x not in (4,182)),4:accuracy.get(x,100),6:priority.get(x,0)}.get(y,0))
+ elif pc==0x21ab954:
+  assert read(cpu.reg_read(UC_ARM_REG_SP),2)==(1,0)
+  r=allyhit if z==13 else hits.get(t,30)
+ elif pc==0x21819fc:r=c if y==3 else d
+ elif pc==0x219bed4:r=1
+ elif pc==0x219e158:r=client
+ elif pc==0x21b4a24:cpu.mem_write(z,bytes(usable));r=0
+ elif pc==0x21baffc:r=x
+ elif pc==0x21bd1b0:r=effects.get((x,y),3)
+ elif pc==0x21b5bec:cpu.mem_write(y,bytes([2]));r=1
+ elif pc==0x21b4dc4:r=0
+ elif pc==0x219d4f4:r=c
+ elif pc==0x21b5880:r=1
+ elif pc==0x21b5514:r=7
+ else:raise AssertionError(hex(pc))
+ cpu.reg_write(UC_ARM_REG_R0,r)
+ cpu.reg_write(UC_ARM_REG_PC,cpu.reg_read(UC_ARM_REG_LR))
+cpu.hook_add(UC_HOOK_CODE,mock)
+def run(key,*args):
+ for i,v in enumerate(args):cpu.reg_write(UC_ARM_REG_R0+i,v)
+ cpu.reg_write(UC_ARM_REG_R4,ctx);cpu.reg_write(UC_ARM_REG_R5,ctx)
+ cpu.reg_write(UC_ARM_REG_LR,stop+1);cpu.reg_write(UC_ARM_REG_SP,0x23ff000)
+ cpu.emu_start(base+sym[key]+1,stop,count=30000)
+ assert cpu.reg_read(UC_ARM_REG_PC)==stop
+ return cpu.reg_read(UC_ARM_REG_R0)
+def rank():
+ write(ctx+4,100,100,100,100)
+ run('scoreHook')
+ return read(ctx+4,4)
+def switch():return run('switchChoice',client,a,b,client+0x300)
+mode=1
+assert rank()==(100,)*4 and switch()==7
+mode=2
+assert run('setupHook')==0x107
+accuracy[3]=75
+assert rank()[1]>rank()[2]>400
+priority[3]=1;accuracy[3]=100
+assert rank()[2]>rank()[1]
+write(ctx+0x18,0);assert rank()[1]==100
+write(ctx+0x18,100)
+last[a]=4
+assert rank()[3]<100
+moves[3]=182;powers[a,17]=3;last[a]=0
+assert rank()[3]>100
+write(ctx+0x98,1)
+assert run('setupHook')==0x187
+params[3,27]=4;allyhit=101
+assert rank()[2]==1
+powers[c,17]=140
+assert rank()[2]>400
+write(ctx+0x98,0)
+last[b]=10;effects[9,a]=4;effects[9,c]=2
+assert switch()==0
+usable=[1,0,0,1]
+assert switch()==1
+usable=[1]*4
+hits[2]=hits[3]=30
+assert switch()==1 and cpu.mem_read(client+0x300,1)==bytes([2])
+typeSeen=10;effects[10,c]=4
+rank();typeSeen=9
+assert switch()==0
+ability=26;hits[1]=0;params[1,0]=4
+assert rank()[0]==1
+ability=0
+assert rank()[0]==1
+write(ctx+0x9c,0)
+assert rank()==(100,)*4
+print('OK: Challenge ARM hooks, KO, accuracy, priority, legal slots, status, doubles, ability memory, switch coverage and fallback')

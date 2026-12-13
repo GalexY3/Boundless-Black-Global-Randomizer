@@ -4,6 +4,12 @@
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
 
+## 1.7.20
+
+Enable **Competitive trainer AI in Challenge Mode** in the randomizer or updater and select Challenge in-game. Off by default. Local trainer and facility battles use the extra scoring in Challenge only. Easy and Normal retain their previous behavior.
+
+The AI compares minimum estimated damage with remaining HP, weighs priority and accuracy, remembers revealed moves and displayed abilities during the battle, and considers bench resistances and coverage. In doubles it weighs spread damage against friendly fire. Native emergency switches still take precedence. Estimated KOs are not guaranteed.
+
 ## 1.7.19
 
 - **Exclude Repels and Escape Ropes from rewards** removes all three Repel types and Escape Ropes from reward rolls.

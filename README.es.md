@@ -9,6 +9,12 @@ Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El g
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
+## 1.7.20
+
+Activa **IA competitiva de entrenadores en modo Reto** en el randomizador o en el actualizador y elige Challenge dentro del juego. La opción viene desmarcada. Se aplica a los entrenadores y combates de instalaciones que usan la IA local. Conserva las reglas normales en Fácil y Normal.
+
+La IA compara el daño mínimo estimado con los PS restantes y valora la precisión y la prioridad. Recuerda ataques observados y habilidades anunciadas durante el combate. Al cambiar, busca reservas que resistan los ataques vistos y tengan una respuesta supereficaz. En dobles valora el daño al compañero. Las decisiones de emergencia siguen a cargo del juego. La estimación no garantiza el KO.
+
 ## 1.7.19
 
 - **Exclude Repels and Escape Ropes from rewards** excluye los tres repelentes y la Cuerda Huida de los sorteos.

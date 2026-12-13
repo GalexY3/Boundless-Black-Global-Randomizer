@@ -4,6 +4,12 @@ Cambios del randomizador para Boundless Black 2. La última versión pública se
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
 
+## 1.7.20
+
+Activa **IA competitiva de entrenadores en modo Reto** en el randomizador o en el actualizador y elige Challenge dentro del juego. La opción viene desmarcada. Se aplica a los entrenadores y combates de instalaciones que usan la IA local. Conserva las reglas normales en Fácil y Normal.
+
+La IA compara el daño mínimo estimado con los PS restantes y valora la precisión y la prioridad. Recuerda ataques observados y habilidades anunciadas durante el combate. Al cambiar, busca reservas que resistan los ataques vistos y tengan una respuesta supereficaz. En dobles valora el daño al compañero. Las decisiones de emergencia siguen a cargo del juego. La estimación no garantiza el KO.
+
 ## 1.7.19
 
 - El perfil base deja de proteger equipos completos por una forma alternativa. El actualizador permite retirar esa protección en equipos dinámicos sin cambiar la semilla.
