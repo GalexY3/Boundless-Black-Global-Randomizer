@@ -26,7 +26,7 @@ for s in secs:
 
 
 import re
-assert len(code)<=0x4600-0x28e0 and code.count(bytes.fromhex('efbecefa'))==1
+assert len(code)<=0x5800-0x28e0 and code.count(bytes.fromhex('efbecefa'))==1
 sym['gentle']=code.index(bytes.fromhex('efbecefa'))
 for name in ['Randomizador-Boundless.html','actualizar.html']:
  p=Path(name);s=p.read_text(encoding="utf-8")

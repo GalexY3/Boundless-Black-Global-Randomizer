@@ -12,6 +12,7 @@ typedef void *P;
 #define LAST F(0x21bbfa8,u16,P)
 #define ID F(0x21bac40,u8,P)
 #define EFFECT(t,m) F(0x21bd1b0,u32,u32,u32)(t,F(0x21baffc,u32,P)(m))
+#define LAYERS F(0x21abe10,u32,P,u8,u32)
 #define ENTRY __attribute__((used,noinline))
 typedef struct {
     u32 current;
@@ -46,7 +47,7 @@ ENTRY u32 expertFlags(AI *ai,u32 flags){
 typedef struct {u16 moves[4];u32 types;u16 species,ability;u8 lastOut,form;} Seen;
 static __attribute__((noinline)) Seen *observe(P b){
     u32 id=ID(b);
-    Seen *s=&((Seen *)0x02183c00)[id<24?id:24];
+    Seen *s=&((Seen *)0x02184e00)[id<24?id:24];
     u16 species=F(0x21bac44,u16,P)(b);
     u8 form=STAT(b,19);
     if(s->species!=species||s->form!=form){
@@ -80,22 +81,72 @@ typedef struct {
     u16 pair,turn,ability;
     u8 incoming,type,count,stall;
 } Pattern;
-typedef struct {Pattern mon[24];u16 turn;u8 actor,foe,predicted;u16 previousPair,log[4],lastSwitch;u8 switched;} History;
-#define HISTORY ((History *)0x02183e00)
+// Per attacker/defender lane. The two selectors in a double battle visit both
+// targets. Count the last completed action once, never a command in progress.
+typedef struct {
+    Pattern mon[24];
+    u16 turn,previousPair,log[16],forecast;
+    u8 actor,foe,predicted,confidence,success,miss,context[16],lastContext;
+    u8 passive,offense,retreat,commit;
+} History;
+typedef struct {History lane[4];u16 switchedAt[2];u8 switched[2];} Memory;
+#define MEMORY ((Memory *)0x02185000)
+_Static_assert(sizeof(Memory)<=0x800,"overlay memory");
 #define MATCH(t,pair) F(0x21bd1b0,u32,u32,u32)(t,pair)
-static __attribute__((noinline)) Pattern *learn(AI *ai,Seen *seen){
-    History *h=HISTORY;
-    u16 turn=F(0x21abc78,u16,P)(ai->flow);
-    u32 actor=ID(ai->self)+1,foe=ID(ai->target)+1;
-    if(!foe||foe>24||ai->style!=0)return 0;
+static History *lane(u32 self,u32 target){
+    return &MEMORY->lane[(self&2)+((target&2)>>1)];
+}
+static int guardMove(u16 m){
+    return m==182||m==197||m==588||m==596;
+}
+// Weighted suffix matching, including variable-length sequences and health
+// context. Require independent examples, reward successful recent forecasts.
+static __attribute__((noinline)) void forecast(History *h,u8 context){
+    int best=0,second=0,examples=0;
+    u16 next=0;
+    for(int i=15;i>=0&&h->log[i];i--){
+        u16 token=h->log[i];
+        int score=0,n=0,matched=0;
+        for(int j=15;j>=0&&h->log[j];j--){
+            if(h->log[j]!=token)continue;
+            int k=0;
+            while(k<5&&j>k&&h->log[j-1-k]==h->log[15-k])k++;
+            if(k)matched++;
+            if(!k&&h->context[j]!=context)continue;
+            n++;
+            score+=(j>=12?4:j>=8?3:1)+(h->context[j]==context?3:0)+k*5;
+        }
+        if(n<2||matched<2)continue;
+        if(score>best){
+            second=best;best=score;examples=n;next=token;
+        }else if(token!=next&&score>second)second=score;
+    }
+    // A twice repeated cycle is stronger evidence than raw popularity.
+    for(int len=1;len<=6;len++){
+        int k=0;
+        while(k<len&&h->log[15-k]&&h->log[15-k]==h->log[15-len-k])k++;
+        if(k==len){
+            next=h->log[16-len];best=32;second=0;examples=2;break;
+        }
+    }
+    int margin=best-second+h->success*2-h->miss*5;
+    if(guardMove(next)&&guardMove(h->log[15])&&!guardMove(h->log[14]))next=0;
+    h->forecast=examples>=2&&margin>=8?next:0;
+    h->confidence=margin<0?0:margin>100?100:margin;
+}
+static __attribute__((noinline)) Pattern *learn(History *h,P a,P b,u32 turn,u32 pos,int doubles,Seen *seen){
+    u32 actor=ID(a)+1,foe=ID(b)+1;
+    if(foe>24)return 0;
     Pattern *p=&h->mon[foe-1];
     if(h->actor&&h->turn==turn)return p;
-    if(h->actor==actor&&(u16)(turn-h->turn)==1){
+    int continuous=h->actor&&(u16)(turn-h->turn)==1;
+    if(continuous&&h->actor==actor){
         Pattern *old=&h->mon[h->foe-1];
-        u16 move=LAST(ai->self);
-        u32 type=F(0x21bbfb0,u8,P)(ai->self);
-        if(h->foe!=foe&&move&&PARAM(move,2)&&type<18){
-            u16 pair=F(0x21baffc,u16,P)(ai->target);
+        u16 move=LAST(a);
+        u32 type=F(0x21bbfb0,u8,P)(a);
+        if(h->foe!=foe&&move&&PARAM(move,2)&&type<18&&
+           (!doubles||F(0x21bbfc4,u8,P)(a)==pos||PARAM(move,27)==4||PARAM(move,27)==5)){
+            u16 pair=F(0x21baffc,u16,P)(b);
             if(old->incoming==foe&&h->predicted){
                 old->turn=turn;
             }else if((MATCH(type,pair)<3&&MATCH(type,pair)<MATCH(type,h->previousPair))||immune(type,seen->ability)){
@@ -104,32 +155,77 @@ static __attribute__((noinline)) Pattern *learn(AI *ai,Seen *seen){
                 if(old->count<3)old->count++;
             }else if(old->count)old->count--;
             if(old->incoming==foe){old->pair=pair;old->ability=seen->ability;}
-        }else if(h->foe==foe){
-            if(old->count)old->count--;
-            u16 used=LAST(ai->target);
-            for(int i=0;i<3;i++)h->log[i]=h->log[i+1];
-            h->log[3]=used;
-            if(used&&!PARAM(used,2)){
-                if(p->stall<3)p->stall++;
-            }else p->stall=0;
+        }else if(h->foe==foe&&old->count)old->count--;
+    }
+    // Recent play style across the whole opponent side of this lane. These
+    // are weak priors, never a free turn on their own.
+    if(continuous){
+        if(h->retreat+h->commit>=12){h->retreat>>=1;h->commit>>=1;}
+        if(h->foe!=foe)h->retreat++;
+        else{
+            h->commit++;
+            u16 m=LAST(b);
+            if(h->passive+h->offense>=12){h->passive>>=1;h->offense>>=1;}
+            if(m&&PARAM(m,2))h->offense++;
+            else if(m)h->passive++;
         }
     }
-    if(h->foe!=foe||h->actor!=actor||(u16)(turn-h->turn)!=1){
-        p->stall=0;
-        for(int i=0;i<4;i++)h->log[i]=0;
+    if(!continuous||h->foe!=foe){
+        p->stall=0;h->success=0;h->miss=0;h->forecast=0;
+        for(int i=0;i<16;i++)h->log[i]=0;
+    }else{
+        u16 used=LAST(b);
+        if(h->forecast&&used){
+            if(h->forecast==used){
+                if(h->success<4)h->success++;
+                if(h->miss)h->miss--;
+            }else{
+                h->success=0;
+                if(h->miss<4)h->miss++;
+            }
+        }
+        for(int i=0;i<15;i++){h->log[i]=h->log[i+1];h->context[i]=h->context[i+1];}
+        h->log[15]=used;h->context[15]=h->lastContext;
+        if(used&&!PARAM(used,2)){if(p->stall<3)p->stall++;}
+        else p->stall=0;
     }
+    u8 context=(HP(b)*2<=STAT(b,14))|((HP(a)*2<=STAT(a,14))<<1);
+    forecast(h,context);
     if((u16)(turn-p->turn)>8)p->count=0;
-    h->previousPair=F(0x21baffc,u16,P)(ai->target);
+    h->lastContext=context;
+    h->previousPair=F(0x21baffc,u16,P)(b);
     h->turn=turn;h->foe=foe;h->actor=actor;h->predicted=0;
     return p;
 }
-// A,B,A,B indicates a likely A next. Only use moves the user actually showed.
 static __attribute__((noinline)) void breakCycle(AI *ai,Pattern *p){
     if(!p)return;
-    u16 *log=HISTORY->log;
-    u16 next=log[0]&&log[1]&&log[0]==log[2]&&log[1]==log[3]?log[0]:0;
-    if(p->stall<2&&(!next||PARAM(next,2)))return;
-    int guard=next==182||next==197||next==588||next==596||next==661;
+    History *h=lane(ai->selfPos,ai->targetPos);
+    u16 next=h->forecast;
+    if(next&&PARAM(next,2)&&h->confidence>=15){
+        // Reward a priority finish or a defensive turn against observed lethal damage.
+        if(damage(ai->flow,ai->target,ai->self,next)>=HP(ai->self)){
+            for(int i=0;i<4;i++){
+                u16 m=MOVE(ai->self,i);
+                if(!m||ai->initial[i]<=0||ai->score[i]<80||!PP(ai->self,i))continue;
+                if(guardMove(m)&&LAST(ai->self)!=m)ai->score[i]+=8;
+                if(PARAM(m,2)&&(signed char)PARAM(m,6)>0)ai->score[i]+=8;
+            }
+        }
+        return;
+    }
+    // A defensive player tends to provide more opportunities for Taunt.
+    if(p->stall<2&&(!next||PARAM(next,2))&&
+       !(p->stall&&h->passive>=4&&h->passive>h->offense*2))return;
+    int guard=guardMove(next);
+    if(guard&&ai->style==1){
+        // Redirect attention to the other foe if one is likely to Protect.
+        P other=F(0x21819fc,P,P,u8)(ai,ai->targetPos^2);
+        if(other&&HP(other))for(int j=0;j<4;j++){
+            u16 m=MOVE(ai->self,j);
+            if(m&&m!=364&&PARAM(m,2)&&PARAM(m,27)<4&&ai->score[j]>1)
+                ai->score[j]=ai->score[j]>480?88:ai->score[j]/2;
+        }
+    }
     int best=-1,score=0;
     for(int i=0;i<4;i++){
         if(ai->initial[i]<=0||ai->score[i]<=1)continue;
@@ -168,7 +264,7 @@ static __attribute__((noinline)) void predict(AI *ai,Pattern *p){
     // The native selector breaks ties. Occasionally keep the direct line.
     if(p->count==3&&(*(u32 *)((u8 *)ai+0xcc)&3)==3)return;
     ai->score[choice]=best+12;
-    HISTORY->predicted=1;
+    lane(ai->selfPos,ai->targetPos)->predicted=1;
 }
 ENTRY void rankMoves(AI *ai){
     if(!(ai->selfPos&1)||!challenge(ai->type)){
@@ -184,7 +280,8 @@ ENTRY void rankMoves(AI *ai){
     Seen *seen=observe(b);
     u32 shown=F(0x21e04ec,u8,u8)(ai->targetPos);
     if(shown)seen->ability=shown;
-    Pattern *pattern=learn(ai,seen);
+    Pattern *pattern=ai->style<=1?learn(lane(ai->selfPos,ai->targetPos),a,b,
+        F(0x21abc78,u16,P)(ai->flow),ai->targetPos,ai->style==1,seen):0;
     u32 own=STAT(a,17);
     int bypass=own==104||own==163||own==164;
     P ally=0,other=0;
@@ -206,6 +303,17 @@ ENTRY void rankMoves(AI *ai){
         if(ai->initial[i]<=0||ai->score[i]<=0)continue;
         u16 move=MOVE(a,i);
         if(!move||!PP(a,i))continue;
+        History *style=lane(ai->selfPos,ai->targetPos);
+        if(pattern&&style->retreat>=4&&style->retreat>style->commit){
+            if(move==191||move==390||move==446||move==564){
+                int full=(move==191&&LAYERS(ai->flow,ai->targetPos,6)>=3)||
+                    (move==390&&LAYERS(ai->flow,ai->targetPos,7)>=2)||
+                    (move==446&&LAYERS(ai->flow,ai->targetPos,8));
+                if(full)ai->score[i]=1;
+                else if(move!=last&&ai->score[i]>=98)ai->score[i]+=11;
+            }
+            if(move==369||move==521||move==812)ai->score[i]+=4;
+        }
         if(!PARAM(move,2)){
             // Protect, Detect and King's Shield can buy a Speed Boost turn.
             if(move==182||move==197||move==588){
@@ -258,13 +366,41 @@ ENTRY void rankMoves(AI *ai){
     breakCycle(ai,pattern);
     predict(ai,pattern);
 }
+// Estimate entry damage before comparing a bench slot with the active mon.
+// Rock effectiveness ranges from 1 (quarter) through 5 (quadruple).
+static __attribute__((noinline)) u32 entryCost(P flow,u32 pos,P mon,u32 ability){
+    u32 item=F(0x21bb340,u16,P)(mon);
+    if(ability==98||item==814)return 0; // Magic Guard / Heavy-Duty Boots
+    u32 hp=STAT(mon,14),lost=0;
+    if(LAYERS(flow,pos,8)){
+        u32 rock=EFFECT(5,mon);
+        if(rock>=1&&rock<=5){
+            lost=hp>>(6-rock);
+            if(!lost)lost=1;
+        }
+    }
+    u32 spikes=LAYERS(flow,pos,6);
+    if(spikes&&item!=541&&ability!=26&&EFFECT(4,mon)){
+        u32 loss=spikes>=3?hp>>2:spikes==2?(hp*10923u)>>16:hp>>3;
+        lost+=loss?loss:1;
+    }
+    return lost;
+}
 ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     if(ID(a)<12||!challenge(F(0x219bed4,u32,P)(*client)))
         return F(0x21b5514,int,P,P,P,u8 *)(client,a,b,slot);
     // Native trap, emergency and lock checks precede this discretionary switch.
     P flow=F(0x219e158,P,P)(*client);
     u16 turn=F(0x21abc78,u16,P)(flow);
-    if(HISTORY->switched&&(u16)(turn-HISTORY->lastSwitch)<=1)return 0;
+    u32 style=F(0x219bd80,u32,P)(*client);
+    u32 self=1,target=0;
+    if(style==1){
+        self=F(0x219c5f8,u8,P,P,u8)(*client,client[1],ID(a));
+        target=F(0x219c5f8,u8,P,P,u8)(*client,client[1],ID(b));
+        if(self>3||target>3||!(self&1)||(target&1))return 0;
+    }
+    u32 index=(self&2)>>1;
+    if(MEMORY->switched[index]&&(u16)(turn-MEMORY->switchedAt[index])<=1)return 0;
     u8 usable[4];
     F(0x21b4a24,u8,P,P,u8 *)(client,a,usable);
     u32 best=0;
@@ -276,12 +412,34 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
         }
     }
     Seen *seen=observe(b);
+    History *h=lane(self,target);
+    if(style<=1)learn(h,a,b,turn,target,style==1,seen);
+    u16 expected=style<=1?h->forecast:0;
+    int window=expected&&h->confidence>=14&&!PARAM(expected,2)&&
+        (guardMove(expected)||PARAM(expected,27)==7);
+    Seen *second=0;
+    if(style==1){
+        P other=F(0x219d188,P,P,u8)(client[1],target^2);
+        if(other&&HP(other)){
+            second=observe(other);
+            History *partner=lane(self,target^2);
+            learn(partner,a,other,turn,target^2,1,second);
+            if(!partner->forecast||PARAM(partner->forecast,2))window=0;
+            for(u32 i=0;i<4;i++){
+                u16 m=MOVE(a,i);
+                if(usable[i]&&m&&PARAM(m,2)&&damage(flow,a,other,m)>=HP(other))return 0;
+            }
+        }
+    }
     u16 threat=LAST(b);
-    if(best>=HP(b)||!threat||!PARAM(threat,2))return 0;
-    u32 type=F(0x21bbfb0,u8,P)(b);
-    if(type>=18)return 0;
+    if(!window&&expected&&PARAM(expected,2)&&h->confidence>=14)threat=expected;
+    if(!window&&(best>=HP(b)||!threat||!PARAM(threat,2)))return 0;
+    if(window&&!guardMove(expected)&&best*2>=HP(b))return 0;
+    u32 type=threat!=LAST(b)?PARAM(threat,0):F(0x21bbfb0,u8,P)(b);
+    if(type>=18){if(!window)return 0;type=0;}
     u32 risk=EFFECT(type,a);
-    if(risk<3||(risk==3&&best*3>=HP(b)))return 0;
+    if(!window&&(risk<3||(risk==3&&best*3>=HP(b))))return 0;
+    if(window&&F(0x21b5880,int,P,P,P,u32)(client,a,b,4)&&STAT(a,12)>STAT(b,12))return 0;
     u8 slots[6];
     u32 n=F(0x21b5bec,u32,P,u8 *)(client,slots),high=0;
     for(u32 i=0;i<n;i++){
@@ -290,16 +448,19 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
         P c=F(0x219d4f4,P,P,u32)(client[0x120/4],j);
         u32 own=STAT(c,17);
         u32 eff=immune(type,own)?0:EFFECT(type,c);
-        if(eff>=3||HP(c)*4<=STAT(c,14))continue;
+        if(!window&&eff>=3)continue;
+        u32 entry=entryCost(flow,self,c,own);
+        if(HP(c)<=entry||(HP(c)-entry)*(window?2:4)<=STAT(c,14))continue;
         if(seen->lastOut==1+ID(c))continue;
         int exposed=0;
-        for(u32 t=0;t<18;t++)if((seen->types&(1u<<t))&&!immune(t,own)&&EFFECT(t,c)>3)exposed=1;
+        for(u32 t=0;t<18;t++)if(((seen->types|(second?second->types:0))&(1u<<t))&&!immune(t,own)&&EFFECT(t,c)>3)exposed=1;
         if(exposed)continue;
         if(!F(0x21b5880,int,P,P,P,u32)(client,c,b,4))continue;
-        u32 score=(3-eff)*4+(HP(c)*2>=STAT(c,14)?2:0)+(STAT(c,12)>STAT(b,12));
+        u32 score=(window?4:(3-eff)*4)+((HP(c)-entry)*2>=STAT(c,14)?2:0)+
+            (STAT(c,12)>STAT(b,12))+(entry==0?2:0);
         if(score>high){*slot=j;high=score;}
     }
-    if(high){seen->lastOut=1+ID(a);HISTORY->lastSwitch=turn;HISTORY->switched=1;}
+    if(high){seen->lastOut=1+ID(a);MEMORY->switchedAt[index]=turn;MEMORY->switched[index]=1;}
     return high!=0;
 }
 __attribute__((naked,used)) void setupHook(void){

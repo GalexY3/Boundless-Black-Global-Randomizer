@@ -9,6 +9,12 @@ Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El g
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
+## 1.7.22
+
+- **IA competitiva de Challenge.** En individuales y dobles, recuerda hasta 16 acciones consecutivas por enfrentamiento, busca ciclos de hasta seis turnos y ajusta la confianza según sus aciertos, errores y los PS de ambos Pokémon. Aprende durante el combate y descarta la memoria al terminar. Las ROM con esta IA de la 1.7.20 o 1.7.21 se actualizan automáticamente.
+- **Cambios.** Ante una Protección, recuperación o mejora prevista puede aprovechar para sacar una reserva con cobertura supereficaz. Considera los ataques vistos, la presión del segundo rival y una estimación del daño de Púas y Trampa Rocas. Si detecta muchos cambios, favorece colocar trampas o usar movimientos de relevo.
+- **Estados de 9.ª gen.** Opción independiente y desactivada por defecto. Colmillo Veneno pasa del 30 % al 50 % de intoxicación grave. Imagen ignora la reducción de daño físico por quemadura. Se mantienen los valores oficiales que ya usa Boundless, incluidos el 25 % de bloqueo por parálisis, el sueño de 1 a 3 turnos y la posibilidad de retroceso bajo parálisis.
+
 ## 1.7.21
 
 La opción de IA competitiva de Challenge aprende patrones en individuales. Si ve dos entradas defensivas del mismo Pokémon ante el mismo tipo de ataque, puede anticipar la siguiente con cobertura neutral o supereficaz. Pierde confianza si dejas de cambiar. También reconoce ciclos de cuatro acciones como Protección, ataque, Protección, ataque y penaliza contraataques ante turnos pasivos. Los cambios voluntarios de la capa táctica tienen un turno de espera. Las predicciones no consultan la acción que acabas de elegir.

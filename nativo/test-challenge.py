@@ -22,6 +22,7 @@ write(ctx+0x9c,1)
 write(ctx+0x94,1)
 write(ctx+0x14,100,100,100,100)
 turn=0;foe=0;attackType=1
+layers={};item=0
 mode=2
 usable=[1]*4
 moves=[1,2,3,4]
@@ -46,7 +47,13 @@ def mock(cpu,pc,size,user):
   assert read(cpu.reg_read(UC_ARM_REG_SP),2)==(1,0)
   r=allyhit if z==13 else hits.get(t,30)
  elif pc==0x21819fc:r=c if y==3 else d
+ elif pc==0x21abe10:r=layers.get(z,0)
+ elif pc==0x21bb340:r=item
  elif pc==0x219bed4:r=1
+ elif pc==0x219bd80:r=read(ctx+0x98)[0]
+ elif pc==0x219c5f8:r=1 if z==12 else 0
+ elif pc==0x21bbfc4:r=0
+ elif pc==0x219d188:r=d
  elif pc==0x219e158:r=client
  elif pc==0x21b4a24:cpu.mem_write(z,bytes(usable));r=0
  elif pc==0x21baffc:r=100+foe if x==b else x
@@ -54,7 +61,7 @@ def mock(cpu,pc,size,user):
  elif pc==0x21b5bec:cpu.mem_write(y,bytes([2]));r=1
  elif pc==0x21b4dc4:r=0
  elif pc==0x219d4f4:r=c
- elif pc==0x21b5880:r=1
+ elif pc==0x21b5880:r=int(y==c)
  elif pc==0x21b5514:r=7
  else:raise AssertionError(hex(pc))
  cpu.reg_write(UC_ARM_REG_R0,r)
@@ -64,7 +71,7 @@ def run(key,*args):
  for i,v in enumerate(args):cpu.reg_write(UC_ARM_REG_R0+i,v)
  cpu.reg_write(UC_ARM_REG_R4,ctx);cpu.reg_write(UC_ARM_REG_R5,ctx)
  cpu.reg_write(UC_ARM_REG_LR,stop+1);cpu.reg_write(UC_ARM_REG_SP,0x23ff000)
- cpu.emu_start(base+sym[key]+1,stop,count=30000)
+ cpu.emu_start(base+sym[key]+1,stop,count=100000)
  assert cpu.reg_read(UC_ARM_REG_PC)==stop
  return cpu.reg_read(UC_ARM_REG_R0)
 def rank():
@@ -116,15 +123,16 @@ print('OK: Challenge ARM hooks, KO, accuracy, priority, legal slots, status, dou
 # Identical starting scores isolate the patch from the native Expert scripts.
 def reset():
  global turn,foe,typeSeen,attackType,ability
- cpu.mem_write(0x2183c00,bytes(1024))
+ cpu.mem_write(0x2184e00,bytes(2560))
  write(ctx+0x9c,1);write(ctx+0x98,0);write(ctx+0xcc,0)
  write(ctx+0x14,100,100,100,100)
  last.clear();params.clear();priority.clear();accuracy.clear();powers.clear();effects.clear()
  turn=0;foe=0;attackType=1;typeSeen=0;ability=0
 
-def loop(attack,cover,resistance=0,disabled=False,breakPattern=False):
+def loop(attack,cover,resistance=0,disabled=False,breakPattern=False,double=False):
  global turn,foe,attackType,moves,hits
  reset()
+ write(ctx+0x98,int(double))
  moves=[370,242,157,182]
  for m,t in zip(moves,[attack,cover,5,0]):
   params[m,0]=t;params[m,3]=80
@@ -164,3 +172,47 @@ for turn in range(3):
  scores=rank()
 assert scores[3]>scores[0] and scores[1]==1,scores
 print('OK: repeated Protect/attack and recovery vs Sucker Punch')
+
+assert loop(1,16,double=True)[4][1]==242
+def passive(series, doubles=False, partner=182):
+ global turn,moves,hits
+ reset()
+ moves=[1,2,14,269];hits={1:23,2:15,14:0,269:0}
+ for m in [14,269,105,182,347]:
+  params[m,2]=0
+  params[m,27]=7
+ write(ctx+0x98,int(doubles))
+ for turn,m in enumerate([0]+series):
+  last[b]=m;last[d]=partner if turn else 0
+  if layers:effects[5,c]=5
+  decision=switch()
+  if turn<len(series):rank()
+ return decision
+assert passive([182,1,2,182,1,2])==1
+assert passive([182,1,2,182,1,2],True,1)==0
+assert passive([182,1,2,182,1,2],True,182)==1
+assert passive([105,105])==1
+assert passive([1,2,1,2])==0
+assert passive([182,1,2,182,1])==0
+assert passive([182,1,2,182,1,2,1])==0
+print('OK: doubles pivot, six-turn read, passive windows, partner threat and missed forecast')
+
+reset()
+layers[8]=1;layers[6]=3;effects[5,c]=5
+assert run('entryCost',client,1,c,0)==75
+assert run('entryCost',client,1,c,26)==50
+assert run('entryCost',client,1,c,98)==0
+item=814
+assert run('entryCost',client,1,c,0)==0
+item=0
+assert passive([105,105])==0
+item=814
+assert passive([105,105])==1
+layers.clear();item=0
+print('OK: Rocks and Spikes, Levitate, Magic Guard, Boots, costly switch rejected')
+
+for seq in ([182,1,2,3],[182,1,2,3,1],[182,1,2,3,2,1]):
+ assert passive(seq*2)==1
+ assert passive(seq*2,True,182)==1
+ assert passive(seq*2,True,1)==0
+print('OK: 4, 5 and 6 turn cycles in singles and doubles')

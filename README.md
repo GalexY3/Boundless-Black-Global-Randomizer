@@ -4,6 +4,12 @@
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
 
+## 1.7.22
+
+- **Challenge trainer AI** tracks up to 16 consecutive observations per matchup in singles and doubles. It detects cycles up to six turns long and adjusts confidence based on recent successes, misses and HP. Memory lasts one battle. Existing 1.7.20 and 1.7.21 Challenge AI patches upgrade automatically.
+- **Switches** can exploit predicted Protect, recovery or setup turns. The AI checks revealed coverage, the second opponent and estimated Stealth Rock and Spikes damage before switching. Frequent switches favor hazards and pivot moves.
+- **Gen 9 status rules** is a separate opt-in setting. Poison Fang now has a 50% chance of bad poison and Facade ignores the physical damage penalty from burns. Full paralysis stays at 25%, ordinary sleep at 1–3 turns and flinching remains possible while paralyzed.
+
 ## 1.7.21
 
 Competitive Challenge AI in singles can predict a repeated defensive switch after observing the same pivot twice against a move type. It compares available coverage, loses confidence on a missed read, and recognizes alternating Protect and attack turns. The tactical switch routine waits one turn before switching again. No queued player inputs are read.
