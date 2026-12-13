@@ -189,7 +189,7 @@ pokemon_param:
     ldr r3, get_pokemon_param
     bx r3
 
-.balign 4
+.balignw 4, 0xbf00
 set_key_item_id:       .word 0x0215b011
 get_key_item_action:   .word 0x0215b1ed
 boundless_bag_result:  .word 0x02213619

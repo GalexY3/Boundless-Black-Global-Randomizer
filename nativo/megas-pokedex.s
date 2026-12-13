@@ -75,7 +75,7 @@ mega_dex_input:
     movs r0, r4
     pop {r3, r4, r5, r6, r7, pc}
 
-.balign 4
+.balignw 4, 0xbf00
 .Loriginal_input: .word 0xc0dec001
 .Lcounts:         .word 0xc0dec002
 .Lcount_length:   .word 1086

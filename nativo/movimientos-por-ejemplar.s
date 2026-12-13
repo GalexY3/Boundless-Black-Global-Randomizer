@@ -105,7 +105,7 @@ advance:
     eors r7, r0
     bx lr
 
-.balign 4
+.balignw 4, 0xbf00
 learnset:      .word 0x02020261
 seed:          .word 0xdec01501
 nonzero:       .word 0x9e3779b9

@@ -38,7 +38,7 @@ level_only:
 read_done:
     pop {r3, r4, r5, pc}
 
-.balign 4
+.balignw 4, 0xbf00
 hud_place:
     /* r4 is GameData, r7 is the zone. r6 must retain Zone_GetPlace. */
     ldr r6, get_place
@@ -61,7 +61,7 @@ invalid_place:
 native_place:
     bx r6
 
-.balign 4
+.balignw 4, 0xbf00
 hud_encounter:
     ldr r3, grotto_zone
     cmp r7, r3
@@ -73,7 +73,7 @@ native_encounter:
     adds r6, #0x90
     bx r6
 
-.balign 4
+.balignw 4, 0xbf00
 hud_rescue:
     ldr r2, [sp, #0x30]
     ldr r3, save_first
@@ -95,7 +95,7 @@ capture_index:
     blx r3
     pop {r3, pc}
 
-.balign 4
+.balignw 4, 0xbf00
 static_read:    .word 0xcafe1001
 static_pending: .word 0xcafe1002
 wipe_record:    .word 0xcafe1003
@@ -125,7 +125,7 @@ radar_native_encounter:
     adds r6, #0x90
     bx r6
 
-.balign 4
+.balignw 4, 0xbf00
 radar_rescue:
     ldr r2, [sp, #0x3c]
     ldr r3, radar_grotto
@@ -137,7 +137,7 @@ radar_native_rescue:
     ldr r3, radar_wipe
     bx r3
 
-.balign 4
+.balignw 4, 0xbf00
 radar_capture:
     ldr r3, [sp, #0x3c]
     ldr r2, radar_grotto
@@ -161,7 +161,7 @@ radar_native_key:
     ands r1, r3
     bx lr
 
-.balign 4
+.balignw 4, 0xbf00
 radar_grotto: .word 518
 radar_wipe:   .word 0xcafe1004
 radar_first:  .word 1004

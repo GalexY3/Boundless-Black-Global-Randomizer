@@ -50,7 +50,7 @@ finished:
 
 /* The Bag's caller keeps the item ID in r4 and the decoded StringBuf in r5.
  * The slash moves by one character between "Cargas" and "Charges". */
-.balign 4
+.balignw 4, 0xbf00
 description:
     push {r3-r7, lr}
     ldr r3, free_message
@@ -100,10 +100,10 @@ write_counter:
 description_done:
     pop {r3-r7, pc}
 
-.balign 4
+.balignw 4, 0xbf00
 centers:
     .hword 1,8,20,41,65,99,109,115,122,398,407,413,425,435,443,454,460,472,0
-.balign 4
+.balignw 4, 0xbf00
 zone_on_load:   .word 0x0215ef29
 get_party:     .word 0x0201735d
 get_party_size:.word 0x0201fdf9
