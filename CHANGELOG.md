@@ -4,6 +4,10 @@ Cambios del randomizador para Boundless Black 2. La última versión pública se
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
 
+## 1.7.27
+
+En individuales, la IA de Reto valora los dos tipos visibles del rival antes de que revele sus ataques. Da más peso a los relevos rápidos y sanos con ventaja de tipo, evita volver enseguida al mismo compañero y distingue entre un KO que puede asegurar con prioridad y otro que podría perder por velocidad. Exige dos ejemplos antes de anticipar un cambio con un ataque de cobertura. El actualizador migra automáticamente la IA de Reto instalada.
+
 ## 1.7.26
 
 En individuales, la IA de Reto compara la precisión de sus ataques, prepara remates con prioridad y busca relevos cuando el rival resiste parte de sus movimientos. Puede responder a un cambio con otro y evita enviar a un compañero débil a una cobertura ya revelada. También valora potenciarse si puede rematar con prioridad y el daño esperado es bajo. El actualizador migra la IA instalada.
