@@ -464,7 +464,7 @@ static int exposure(P source,P target){
 static int typeEdge(P source,P target){return exposure(source,target)>3;}
 // Estimate which side gets the last hit using only visible stages, speed,
 // typing and the strongest revealed damage. Preserve Expert vetoes.
-static __attribute__((noinline)) int tempo(AI *ai,Route *ours,u32 danger){
+static __attribute__((noinline)) int tempo(AI *ai,Route *ours,u32 danger,int priorityRisk){
     P a=ai->self,b=ai->target;
     int fast=STAT(a,12)>STAT(b,12),risk=exposure(b,a);
     int advantage=typeEdge(a,b),off=stage(b,0xfc),sp=stage(b,0xfe);
@@ -483,17 +483,27 @@ static __attribute__((noinline)) int tempo(AI *ai,Route *ours,u32 danger){
         if(!hit)continue;
         if(hit>highest){highest=hit;category=PARAM(m,2);}
         u32 merit=hit*ours[i].accuracy;
-        if(ours[i].priority&&((!fast&&threatened)||hit>=hp||(!fast&&hit*10>=hp*9)))merit+=100000;
+        // Do not settle for chip solely on a type-based threat estimate.
+        int lastChance=!fast&&threatened&&(danger*6>=life*5||hit*3>=hp);
+        if(ours[i].priority&&(lastChance||hit>=hp||(!fast&&hit*10>=hp*9)))
+            merit+=100000;
         if(merit>best){best=merit;target=i;}
     }
     if(target<0)return 0;
     if(boost>=0&&!boostClass(LAST(b))&&(boostClass(MOVE(a,boost))&category)&&stage(a,category==2?0xfe:0xfc)<=6&&
        (highest<hp||advantage||risk<3||fast)&&life*100>=max*72&&
-       (highest*10<STAT(b,14)*7||advantage)&&danger*2<life&&risk<=3&&
+       (highest*10<STAT(b,14)*7||advantage)&&risk<=3&&
+       (danger*2<life||(fast&&!priorityRisk&&danger*5<life*4))&&
+       (fast||risk<3||advantage||!danger)&&
        !guardMove(LAST(b))){
         ai->score[boost]+=550;return 1;
     }
     // Never trade a secure finish for projected damage without a speed threat.
+    if(fast&&!priorityRisk&&life*100>max*35&&off<=6&&highest>=hp){
+        for(int i=0;i<4;i++)
+            if(ours[i].hit>=hp&&!ours[i].priority&&ours[i].accuracy==100&&ai->score[i]>370)
+                ai->score[i]+=30;
+    }
     if(highest<hp)ai->score[target]+=35;
     else if(!fast&&threatened&&ours[target].priority)ai->score[target]+=430;
     return 0;
@@ -669,7 +679,7 @@ ENTRY void rankMoves(AI *ai){
         }
     }
     if(!ai->style&&pressureType(b,a)<18){
-        if(tempo(ai,ours,danger))return;
+        if(tempo(ai,ours,danger,priorityRisk))return;
         strong=1;
     }
     breakCycle(ai,pattern);

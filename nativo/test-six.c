@@ -1,5 +1,5 @@
 // zig cc -O2 nativo/test-six.c -o local/six.exe
-// Run local/six.exe 10000 310000 for 140,000 paired synthetic singles.
+// Run local/six.exe 10000 310000 for 160,000 paired synthetic singles.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -30,14 +30,46 @@ static Mon *reserve(void){
     for(Mon *p=team;p<team+6;p++)if(p!=them&&p->hp&&(!best||quality(p)>quality(best)))best=p;
     return best;
 }
+// The mixed opponent knows its own team. Against an unseen attack it
+// estimates STAB from public typing instead of inspecting the enemy set.
+static int mixed,used[7],changes;
+static int forecastHit(Mon *x){
+    int e=chart[us->t][x->t];
+    int risk=e?44*(1+us->stage)*(1<<e)/8*2/(2+us->drop):0;
+    for(int j=0;j<3;j++)if(us->seen[j]){
+        int d=dmg(us,x,us->m[j]);if(d>risk)risk=d;
+    }
+    return risk;
+}
+static int value(Mon *x){
+    return peak(x,us,0)-forecastHit(x)+x->hp/4+16*(x->v>us->v);
+}
+static Mon *counter(void){
+    Mon *best=NULL;
+    for(Mon *p=team;p<team+6;p++)if(p!=them&&p->hp&&(!best||value(p)>value(best)))best=p;
+    return best;
+}
+static int chooseMode(int seed,int bluff,int recent,int risk,int hit,Mon *sub){
+    // Commit before switchChoice. React to previous pivots, chip and setup.
+    int patience=seed%19;
+    if(dmg(them,us,98)>=us->hp||(hit>=us->hp&&them->v>us->v))return 0;
+    if(sub&&value(sub)>value(them)+10+patience&&forecastHit(sub)<sub->hp&&
+       risk>=them->hp/2&&bluff>10)return 1;
+    if(recent&&bluff<55+patience)return 4;
+    if(them->m[3]==45&&!us->drop&&(us->stage||risk*2>=them->hp)&&hit<us->hp)return 5;
+    if(them->m[3]==14&&!them->stage&&risk*2<them->hp&&hit<us->hp)return 3;
+    if(them->stage||them->hp<=45||risk>=them->hp)return 6;
+    return 2;
+}
 static void leave(Mon *x){x->last=x->stage=x->drop=0;}
-static int play(int seed,int mirror,int style,int *s){
+static int play(int seed,int mirror,int policy,int *s){
+    mixed=policy==7;int lastMode=-1,lastPivot=-10;
     memset(team,0,sizeof team);memset(roster,0,sizeof roster);memset(&memory,0,sizeof memory);
     state=seed;
     for(int i=0;i<12;i++){
         int id=(i%6)+12*((i/6)^mirror);
         Mon *x=team+id;x->id=id;x->hp=100;x->t=rnd()%18;x->v=50+rnd()%65;
-        x->m[0]=270+x->t;x->m[1]=300+(x->t+1+rnd()%17)%18;x->m[2]=98;x->m[3]=(style==5&&id<6)?45:14;
+        x->m[0]=270+x->t;x->m[1]=300+(x->t+1+rnd()%17)%18;x->m[2]=98;x->m[3]=((policy==5||(mixed&&(id+seed)%3==0))&&id<6)?45:14;
         x->power[0]=34+rnd()%21;x->power[1]=23+rnd()%16;x->power[2]=13+rnd()%14;
     }
     us=team+12;them=team;
@@ -45,29 +77,36 @@ static int play(int seed,int mirror,int style,int *s){
     for(turn=1;turn<=100;turn++){
         s[3]++;roll=rnd();int bluff=rnd()%100,flip=rnd()%2;
         int rolls[2]={100+rnd()%18,100+rnd()%18};
-        Mon *sub=reserve();
+        Mon *sub=mixed?counter():reserve();
         int k=0;
         for(int j=1;j<3;j++)if(dmg(them,us,them->m[j])>dmg(them,us,them->m[k]))k=j;
-        int quick=dmg(them,us,98),hit=peak(them,us,0),risk=peak(us,them,1);
+        int quick=dmg(them,us,98),hit=peak(them,us,0),risk=mixed?forecastHit(them):peak(us,them,1);
+        int style=mixed?chooseMode(seed,bluff,prior&&prior->hp&&prior!=us&&(int)turn-lastPivot<=4,risk,hit,sub):policy;
+        if(mixed){used[style]++;changes+=lastMode>=0&&lastMode!=style;lastMode=style;}
         int safe=quick>=us->hp||(hit>=us->hp&&them->v>us->v);
         if(quick>=us->hp)k=2;
-        else if(!safe&&style&&sub&&(int)turn-swapped>=2&&quality(sub)>quality(them)+(style==1?35:12)
+        else if(mixed&&style==1&&turn-swapped>=2)k=-1;
+        else if(mixed&&style==4){
+            for(int j=0;j<3;j++)if(dmg(them,prior,them->m[j])+dmg(them,us,them->m[j])/2>
+                dmg(them,prior,them->m[k])+dmg(them,us,them->m[k])/2)k=j;
+        }
+        else if(!mixed&&!safe&&style&&sub&&(int)turn-swapped>=2&&quality(sub)>quality(them)+(style==1?35:12)
               &&peak(us,sub,1)<sub->hp&&bluff>12)k=-1;
         else if(!safe&&style==5&&us->drop<2&&risk<them->hp)k=3;
-        else if(!safe&&style>=2&&style!=5&&them->stage<2&&hit<us->hp&&risk*(style==3?2:3)<them->hp)k=3;
+        else if((!mixed||them->m[3]==14)&&!safe&&style>=2&&style!=5&&them->stage<2&&hit<us->hp&&risk*(style==3?2:3)<them->hp)k=3;
         else if(!safe&&style==4&&prior&&prior!=us&&prior->hp&&bluff<55){
             for(int j=0;j<3;j++)if(dmg(them,prior,them->m[j])>dmg(them,prior,them->m[k]))k=j;
         }else if(!safe&&style&&risk>=them->hp&&them->v<=us->v&&quick*2>=hit)k=2;
         // Stronger held-out opponent combines speed control and setup into
         // a priority finish. It chooses before any Challenge decision.
         if(style==6&&!safe&&k>=0){
-            if(!them->stage&&risk*5<them->hp*3&&hit<us->hp&&quick)k=3;
+            if((!mixed||them->m[3]==14)&&!them->stage&&risk*5<them->hp*3&&hit<us->hp&&quick)k=3;
             else if(risk>=them->hp&&them->v<=us->v&&quick)k=2;
         }
         int pick=-1;u8 slot=255;
         if(switchChoice(NULL,us,them,&slot)){
             if(slot>=6||!team[12+slot].hp||team+12+slot==us)abort();
-            s[4]++;leave(us);prior=us;us=team+12+slot;
+            lastPivot=turn;s[4]++;leave(us);prior=us;us=team+12+slot;
         }else{
             AI ai={.self=us,.target=them,.selfPos=1,.type=1};
             for(int i=0;i<4;i++)ai.score[i]=ai.initial[i]=100;
@@ -87,7 +126,7 @@ static int play(int seed,int mirror,int style,int *s){
             y->hp-=dmg(x,y,x->last)*rolls[side^mirror]/100;
             if(y->hp<=0){y->hp=0;if(!side&&x->stage)s[8]++;}
         }
-        if(!them->hp){them=reserve();if(!them)return 0;}
+        if(!them->hp){them=mixed?counter():reserve();if(!them)return 0;}
         if(!us->hp){
             u8 slots[6];int n=list(slots);if(!n)return 1;
             replacements(NULL,slots,n,them);
@@ -100,11 +139,16 @@ static int play(int seed,int mirror,int style,int *s){
 int main(int argc,char **argv){
     init();int n=argc>1?atoi(argv[1]):10000,start=argc>2?atoi(argv[2]):310000;
     puts("policy,wins,losses,draws,turns,switches,priority,nonlethal,enemy_setup,boosted_kos,won_both,lost_both");
-    for(int style=0;style<7;style++){
+    for(int style=0;style<8;style++){
         int s[11]={0};
         for(int i=start;i<start+n;i++){
             int x=play(i,0,style,s),y=play(i,1,style,s);s[x]++;s[y]++;
             if(x==y&&x<2)s[9+x]++;
+        }
+        if(style==7){
+            fprintf(stderr,"Mode changes: %d. Turns by mode:",changes);
+            for(int i=0;i<7;i++)fprintf(stderr," %d",used[i]);
+            fprintf(stderr,"\n");
         }
         printf("%d",style);for(int j=0;j<11;j++)printf(",%d",s[j]);puts("");
     }

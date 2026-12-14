@@ -675,3 +675,23 @@ for attack in range(18):
   turn=2;foe=0;last[a]=58;attackType=cover
   assert best(rank())==1,(attack,cover)
 print('OK: 306 one-pivot reads across all 18 attacking types with public types')
+
+# Two reliable KOs. Prefer the standard move only when ahead on speed
+# and the opponent has not revealed a priority attack.
+def priorityChoice(speed,reply,life,quick,normal):
+ global moves,hits
+ reset()
+ publicTypes[b]=(9,9)
+ moves=[33,98,4,182]
+ for m in moves[:2]:params[m,3]=60
+ priority[98]=1;priority[183]=1
+ hits={33:normal,98:quick,183:30,53:110}
+ powers[a,12]=speed;powers[a,13]=life
+ last[b]=reply
+ return best(rank())
+assert priorityChoice(90,0,100,105,125)==0
+assert priorityChoice(90,183,100,105,125)==1
+assert priorityChoice(40,0,100,105,125)==1
+assert priorityChoice(40,0,43,15,80)==0
+assert priorityChoice(40,53,43,15,80)==1
+print('OK: avoid unnecessary priority, preserve emergency damage and priority races')

@@ -1,5 +1,27 @@
 # Challenge en individuales 6 contra 6
 
+## Validación de la 1.7.30
+
+El mismo simulador ejecutó 1.600.000 combates por versión. Semillas nuevas del 5100000 al 5199999, con dos partidas por cruce intercambiando equipos. [Resultados completos](resultados-6v6-1.7.30.csv).
+
+| Política rival | 1.7.29 | 1.7.30 |
+|---|---:|---:|
+| 0 Daño directo | 70,98 % | 71,45 % |
+| 1 Presión y cambios | 70,51 % | 71,76 % |
+| 2 Equilibrada | 74,43 % | 75,82 % |
+| 3 Mejoras agresivas | 74,17 % | 75,87 % |
+| 4 Predicción del regreso de una reserva | 76,39 % | 77,66 % |
+| 5 Bajadas repetidas de Ataque | 95,53 % | 95,65 % |
+| 6 Mejoras y remate con prioridad | 71,22 % | 73,02 % |
+| 7 Mixta adaptativa | 74,99 % | 75,43 % |
+| Total | 76,03 % | 77,08 % |
+
+El rival mixto elige entre siete estrategias cada turno antes de que decida la IA. Estima el daño por tipo visible y ataques revelados. Considera PS, velocidad, cambios recientes y mejoras. Dos miembros de su equipo llevan una bajada de Ataque y cuatro llevan una mejora. En las 200.000 partidas contra la 1.7.30 cambió de estrategia 2.617.778 veces. Es un rival programado sin datos de jugadores humanos.
+
+Por cada 100 turnos, la IA eligió ataques de prioridad 19,81 veces frente a 23,69 antes. Las elecciones sin KO mínimo asegurado bajaron de 8,90 a 8,09. Contra el rival mixto la prioridad total bajó de 23,86 a 20,12. Estos recuentos se toman al decidir, antes de resolver los cambios.
+
+Para reproducir la comparación usa el simulador de la 1.7.30 con `local/six.exe 100000 5100000`. Para la referencia compila ese mismo simulador con challenge.c de c966739. Las políticas anteriores mantienen las mismas reglas. Las simplificaciones del modelo se detallan al final.
+
 ## Validación de la 1.7.29
 
 Se comparó la versión 1.7.28 (83845ff) con la 1.7.29 usando el mismo simulador, los mismos siete rivales y 100.000 semillas nuevas del 3200000 al 3299999. Cada cruce se jugó en ambos sentidos, con 200.000 partidas por fila y versión, sin empates. [Datos por estilo](resultados-6v6-1.7.29.csv).
