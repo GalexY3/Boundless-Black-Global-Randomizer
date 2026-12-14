@@ -234,3 +234,72 @@ cpu.mem_write(slots,bytes([1,2]))
 run('replacements',client,slots,2,b)
 assert cpu.mem_read(slots,2)==bytes([2,1])
 print('OK: Phantom Force immunity, interrupted Focus Punch, resisted coverage and direct replacement')
+
+def rotation(kind=1, threat=15, hp=100, series=(0,0,1,1,0,0), doubles=False):
+ global turn,foe,moves,hits
+ reset()
+ moves=[1,14,417,446]
+ params[1,3]=80
+ params[1,2]=kind
+ for m in moves[1:]:params[m,2]=0
+ hits={1:35,33:threat,14:0,417:0,446:0}
+ powers[a,13]=hp
+ write(ctx+0x98,int(doubles))
+ for turn,foe in enumerate(series):
+  last[b]=33 if turn%2 else 0
+  last[a]=1
+  scores=rank()
+ return scores
+def best(scores):return scores.index(max(scores))
+assert best(rotation())==1,rotation()
+assert best(rotation(2))==2
+assert best(rotation(threat=65))==0
+assert best(rotation(hp=28))==0
+assert best(rotation(series=(0,0,1,1,2,2)))==0
+assert best(rotation(doubles=True))==0
+rotation()
+for turn,foe in enumerate([0,1,1,0,0],6):
+ last[a]=14 if turn==6 else 1
+ scores=rank()
+ assert best(scores)==(1 if turn==10 else 0),(turn,scores)
+print('OK: rotation, physical/special setup, counter-read, renewed switch and unsafe windows')
+def finish(enemy_priority):
+ global moves,hits
+ reset()
+ moves=[1,2,3,4];hits={1:60,2:52,3:41,4:0,33:60}
+ last[b]=33;priority[3]=1;priority[33]=enemy_priority
+ for m in moves[:3]:params[m,3]=80
+ return rank()
+line=finish(0)
+assert line[0]>line[1],line
+blocked=finish(1)
+assert blocked[0]==blocked[1]<line[0],blocked
+print('OK: two-turn priority finish and opposing priority denial')
+
+reset()
+last[b]=33;typeSeen=9;effects[9,a]=2
+def replacement():
+ cpu.mem_write(slots,bytes([1,2]))
+ run('replacements',client,slots,2,b)
+ return cpu.mem_read(slots,1)[0]
+assert replacement()==1
+foe=1;typeSeen=10
+rank()
+foe=0;typeSeen=9;effects[10,a]=2
+assert replacement()==2
+effects[10,c]=2
+assert replacement()==1
+print('OK: preserve a unique resistance, retain original order with redundant coverage')
+
+def stalled(threat, disable=False):
+ global turn
+ first=rotation(threat=threat,series=(0,0))
+ assert best(first)==0
+ turn=2
+ if disable:write(ctx+0x18,0)
+ return best(rank())
+assert stalled(12)==1
+assert stalled(12,True)==3
+assert stalled(45)==0
+assert stalled(100)==0
+print('OK: punish repeated weak attacks, legal hazard fallback, no free turn after a dangerous miss')
