@@ -385,6 +385,9 @@ static __attribute__((noinline)) void plan(AI *ai,Route *ours,Route *theirs,u32 
             Route end=ours[j];
             if(first.hit+end.hit<hp||ai->score[j]<85||
                (i==j&&PP(ai->self,i)<2))continue;
+            // Unknown coverage: prefer a priority finish that needs just
+            // one exchange, without assuming the opponent has no attacks.
+            if(!danger&&end.priority<=0)continue;
             u32 before=0;
             for(int k=0;k<4;k++)
                 if(theirs[k].priority+slow>end.priority&&theirs[k].hit>before)
@@ -392,6 +395,7 @@ static __attribute__((noinline)) void plan(AI *ai,Route *ours,Route *theirs,u32 
             // The engine estimates minimum rolls. Budget for high rolls too.
             if((danger+before)*6>=life*5)continue;
             int merit=first.accuracy*end.accuracy;
+            if(end.priority>0&&!before)merit+=1200;
             if(merit>best)best=merit;
         }
         if(best>=6400)ai->score[i]+=6+((best-6400)>>8);
@@ -422,7 +426,7 @@ ENTRY void rankMoves(AI *ai){
         if(ally&&!HP(ally))ally=0;
         if(other&&!HP(other))other=0;
     }
-    int priorityRisk=0,lethal=0;
+    int priorityRisk=0,lethal=0,urgentTier=-8;
     Route ours[4],theirs[4];
     for(int k=0;k<4;k++){
         ours[k].hit=theirs[k].hit=0;
@@ -438,7 +442,11 @@ ENTRY void rankMoves(AI *ai){
         theirs[k].priority=(signed char)PARAM(m,6);
         if(incoming>danger)danger=incoming;
         if(incoming>=HP(a))lethal=1;
+        if(incoming*6>=HP(a)*5&&theirs[k].priority>urgentTier)
+            urgentTier=theirs[k].priority;
     }
+    int bestSlot=-1;
+    u32 pressure=0;
     u16 last=LAST(a);
     for(u32 i=0;i<4;i++){
         if(ai->initial[i]<=0||ai->score[i]<=0)continue;
@@ -520,14 +528,27 @@ ENTRY void rankMoves(AI *ai){
             if(ai->score[i]<70)continue; // Expert rejected a conditional move
             int urgent=priorityRisk||STAT(a,12)<=STAT(b,12);
             ai->score[i]+=300+acc+(priority>0?(urgent?24:3):priority<0?-40:0);
+            // A more accurate KO is worthless if it never gets to move.
+            if(!ai->style&&urgentTier!=-8&&
+               (priority>urgentTier||(priority==urgentTier&&STAT(a,12)>STAT(b,12))))
+                ai->score[i]+=65;
         }else{
             int reward=hit*2>=hp?7:hit*3>=hp?4:1;
             if(lethal&&priority>0)reward+=6;
+            if(!ai->style&&urgentTier>=0&&priority>urgentTier&&
+               STAT(a,12)<=STAT(b,12)&&move!=389)reward+=14;
+            if(!ai->style&&ours[i].hit&&ai->score[i]>=85){
+                // Prefer consistent damage across moves in the same KO band.
+                u32 value=hit*acc;
+                if(value>pressure){pressure=value;bestSlot=i;}
+                if(hit*100>=hp*86)reward+=8;
+            }
             ai->score[i]+=reward-(acc<80?3:0);
             if(ai->score[i]<1)ai->score[i]=1;
         }
     }
-    if(pattern&&!ai->style&&danger)plan(ai,ours,theirs,danger);
+    if(bestSlot>=0)ai->score[bestSlot]+=5;
+    if(pattern&&!ai->style)plan(ai,ours,theirs,danger);
     breakCycle(ai,pattern);
     if(pattern&&ai->style==0&&!pattern->calledBluff&&exploit(ai,lane(ai->selfPos,ai->targetPos),danger))return;
     History *reads=lane(ai->selfPos,ai->targetPos);
@@ -576,13 +597,14 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     F(0x21b4a24,u8,P,P,u8 *)(client,a,usable);
     u32 best=0;
     Seen *seen=observe(b);
-    int coverage=0;
+    int coverage=0,resisted=0;
     for(u32 i=0;i<4;i++){
         u16 move=MOVE(a,i);
         if(usable[i]&&move&&PARAM(move,2)){
             u32 hit=damage(flow,a,b,move);
             u32 mt=PARAM(move,0);
             if(hit&&(mt>=18||(EFFECT(mt,b)>=3&&!immune(mt,seen->ability))))coverage=1;
+            if(mt<18&&EFFECT(mt,b)<3)resisted=1;
             if(hit>best)best=hit;
         }
     }
@@ -626,7 +648,9 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     }
     u16 threat=LAST(b);
     if(!window&&expected&&PARAM(expected,2)&&h->confidence>=14)threat=expected;
-    int wall=!coverage&&best*2<HP(b);
+    // Even neutral chip can leave us unable to win the damage race.
+    int stalled=!style&&resisted&&best*5<HP(b)*2&&HP(a)*3>=STAT(a,14);
+    int wall=(!coverage&&best*2<HP(b))||stalled;
     if(!window&&best>=HP(b))return 0;
     if(!window&&(!threat||!PARAM(threat,2))){
         if(!wall)return 0;
@@ -652,6 +676,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
         u32 eff=type>=18?3:immune(type,own)?0:EFFECT(type,c);
         if(!window&&eff>=(wall?4:3))continue;
         if(wall&&eff==3&&STAT(c,12)<=STAT(b,12)&&HP(c)*2<=STAT(c,14))continue;
+        if(stalled&&type>=18&&HP(c)*3<STAT(c,14)*2)continue;
         u32 entry=entryCost(flow,self,c,own);
         if(HP(c)<=entry||(HP(c)-entry)*(window?2:4)<=STAT(c,14))continue;
         if(seen->lastOut==1+ID(c))continue;
@@ -673,7 +698,7 @@ ENTRY void replacements(P *client,u8 *slots,u32 n,P b){
     if(n<2||n>6||!b||ID(b)>=12||!challenge(F(0x219bed4,u32,P)(*client)))return;
     if(F(0x219bd80,u32,P)(*client)>1)return;
     Seen *seen=observe(b);
-    if(!seen->types)return;
+    if(!seen->types&&F(0x219bd80,u32,P)(*client))return;
     P flow=F(0x219e158,P,P)(*client);
     // Save a unique resistance to a different revealed opponent when
     // two replacements are otherwise close. Count only viable entries.
@@ -692,7 +717,7 @@ ENTRY void replacements(P *client,u8 *slots,u32 n,P b){
         u32 own=STAT(c,17),cost=entryCost(flow,1,c,own);
         if(HP(c)<=cost)continue;
         int score=F(0x21b5880,int,P,P,P,u32)(client,c,b,4)?6:0;
-        if(STAT(c,12)>STAT(b,12))score+=2;
+        if(STAT(c,12)>STAT(b,12))score+=3;
         if((HP(c)-cost)*2<STAT(c,14))score-=4;
         for(int t=0;t<18;t++)if(seen->types&(1u<<t)){
             u32 eff=immune(t,own)?0:EFFECT(t,c);
