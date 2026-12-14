@@ -4,6 +4,10 @@
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
 
+## 1.7.24
+
+Challenge considers switching when resisted, ranks legal replacements against revealed attacks and adapts after a failed switch prediction. Penalizes unsafe Focus Punch and Phantom Force against Ghost immunity. Existing Challenge ROMs migrate through the updater.
+
 ## 1.7.23
 
 Fixes the Challenge AI load crash. Update affected 1.7.22 ROMs with the updater and resume from a regular save. Avoid old emulator states.

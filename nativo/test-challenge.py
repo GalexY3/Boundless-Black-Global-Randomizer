@@ -60,7 +60,8 @@ def mock(cpu,pc,size,user):
  elif pc==0x21bd1b0:r=effects.get((x,y),3)
  elif pc==0x21b5bec:cpu.mem_write(y,bytes([2]));r=1
  elif pc==0x21b4dc4:r=0
- elif pc==0x219d4f4:r=c
+ elif pc==0x219d4f4:r=c if y==2 else a
+ elif pc==0x21b5c4c:r=0
  elif pc==0x21b5880:r=int(y==c)
  elif pc==0x21b5514:r=7
  else:raise AssertionError(hex(pc))
@@ -216,3 +217,20 @@ for seq in ([182,1,2,3],[182,1,2,3,1],[182,1,2,3,2,1]):
  assert passive(seq*2,True,182)==1
  assert passive(seq*2,True,1)==0
 print('OK: 4, 5 and 6 turn cycles in singles and doubles')
+reset()
+moves=[566,264,3,182];hits={566:200,264:200,3:32}
+params[566,0]=7;effects[7,100]=0
+last[b]=33;last[a]=264
+scores=rank()
+assert scores[0]==scores[1]==1 and scores[2]>1,scores
+reset()
+moves=[1,2,3,4];hits={1:15,2:20,3:30,4:0}
+effects[0,100]=2;last[b]=182
+assert switch()==1
+reset()
+last[b]=33;typeSeen=9;effects[9,a]=4;effects[9,c]=2
+slots=client+0x300
+cpu.mem_write(slots,bytes([1,2]))
+run('replacements',client,slots,2,b)
+assert cpu.mem_read(slots,2)==bytes([2,1])
+print('OK: Phantom Force immunity, interrupted Focus Punch, resisted coverage and direct replacement')

@@ -79,7 +79,7 @@ static __attribute__((noinline)) int immune(u32 type,u32 ability){
 // Each outgoing mon has independent confidence in one repeated defensive pivot.
 typedef struct {
     u16 pair,turn,ability;
-    u8 incoming,type,count,stall;
+    u8 incoming,type,count,stall,calledBluff;
 } Pattern;
 // Per attacker/defender lane. The two selectors in a double battle visit both
 // targets. Count the last completed action once, never a command in progress.
@@ -150,12 +150,16 @@ static __attribute__((noinline)) Pattern *learn(History *h,P a,P b,u32 turn,u32 
             if(old->incoming==foe&&h->predicted){
                 old->turn=turn;
             }else if((MATCH(type,pair)<3&&MATCH(type,pair)<MATCH(type,h->previousPair))||immune(type,seen->ability)){
-                if(old->incoming!=foe||old->type!=type||(u16)(turn-old->turn)>8)old->count=0;
+                if(old->incoming!=foe||old->type!=type||(u16)(turn-old->turn)>8){old->count=0;old->calledBluff=0;}
                 old->incoming=foe;old->type=type;old->turn=turn;
                 if(old->count<3)old->count++;
             }else if(old->count)old->count--;
             if(old->incoming==foe){old->pair=pair;old->ability=seen->ability;}
-        }else if(h->foe==foe&&old->count)old->count--;
+        }else if(h->foe==foe&&old->count){
+            // A stay on our coverage read is evidence for a counter-read.
+            if(h->predicted)old->calledBluff=1;
+            else old->count--;
+        }
     }
     // Recent play style across the whole opponent side of this lane. These
     // are weak priors, never a free turn on their own.
@@ -191,7 +195,7 @@ static __attribute__((noinline)) Pattern *learn(History *h,P a,P b,u32 turn,u32 
     }
     u8 context=(HP(b)*2<=STAT(b,14))|((HP(a)*2<=STAT(a,14))<<1);
     forecast(h,context);
-    if((u16)(turn-p->turn)>8)p->count=0;
+    if((u16)(turn-p->turn)>8){p->count=0;p->calledBluff=0;}
     h->lastContext=context;
     h->previousPair=F(0x21baffc,u16,P)(b);
     h->turn=turn;h->foe=foe;h->actor=actor;h->predicted=0;
@@ -244,6 +248,11 @@ static __attribute__((noinline)) void breakCycle(AI *ai,Pattern *p){
 }
 static __attribute__((noinline)) void predict(AI *ai,Pattern *p){
     if(!p||p->count<2)return;
+    if(p->calledBluff){
+        // Keep the direct attack on the next repeat, then reassess.
+        p->calledBluff=0;
+        return;
+    }
     int top=-1,best=0,value=0,choice=-1;
     for(int i=0;i<4;i++){
         if(ai->initial[i]<=0||ai->score[i]<=1)continue;
@@ -329,9 +338,24 @@ ENTRY void rankMoves(AI *ai){
             }
             continue;
         }
+        u32 mt=PARAM(move,0);
+        // Phantom Force spends a turn even when the target is immune.
+        if((move==566 && !EFFECT(7,b))||
+           (!bypass&&mt<18&&immune(mt,seen->ability))){
+            ai->score[i]=1;continue;
+        }
+        if(move==264){
+            int danger=LAST(b)&&PARAM(LAST(b),2);
+            if(pattern&&style->forecast&&style->confidence>=14)
+                danger=PARAM(style->forecast,2);
+            if(other&&LAST(other)&&PARAM(LAST(other),2))danger=1;
+            if(danger||last==264||!seen->moves[0]){
+                ai->score[i]=1;continue;
+            }
+        }
         u32 hit=damage(ai->flow,a,b,move);
         if(!hit){
-            if(!bypass&&immune(PARAM(move,0),seen->ability))ai->score[i]=1;
+            if((!other||(PARAM(move,27)!=4&&PARAM(move,27)!=5))&&mt<18&&!EFFECT(mt,b))ai->score[i]=1;
             continue;
         }
         int target=PARAM(move,27);
@@ -404,14 +428,17 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     u8 usable[4];
     F(0x21b4a24,u8,P,P,u8 *)(client,a,usable);
     u32 best=0;
+    Seen *seen=observe(b);
+    int coverage=0;
     for(u32 i=0;i<4;i++){
         u16 move=MOVE(a,i);
         if(usable[i]&&move&&PARAM(move,2)){
             u32 hit=damage(flow,a,b,move);
+            u32 mt=PARAM(move,0);
+            if(hit&&(mt>=18||(EFFECT(mt,b)>=3&&!immune(mt,seen->ability))))coverage=1;
             if(hit>best)best=hit;
         }
     }
-    Seen *seen=observe(b);
     History *h=lane(self,target);
     if(style<=1)learn(h,a,b,turn,target,style==1,seen);
     u16 expected=style<=1?h->forecast:0;
@@ -433,22 +460,32 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     }
     u16 threat=LAST(b);
     if(!window&&expected&&PARAM(expected,2)&&h->confidence>=14)threat=expected;
-    if(!window&&(best>=HP(b)||!threat||!PARAM(threat,2)))return 0;
+    int wall=!coverage&&best*2<HP(b);
+    if(!window&&best>=HP(b))return 0;
+    if(!window&&(!threat||!PARAM(threat,2))){
+        if(!wall)return 0;
+        threat=0;
+        for(int k=0;k<4&&seen->moves[k];k++)
+            if(PARAM(seen->moves[k],2)){threat=seen->moves[k];break;}
+    }
     if(window&&!guardMove(expected)&&best*2>=HP(b))return 0;
-    u32 type=threat!=LAST(b)?PARAM(threat,0):F(0x21bbfb0,u8,P)(b);
-    if(type>=18){if(!window)return 0;type=0;}
-    u32 risk=EFFECT(type,a);
-    if(!window&&(risk<3||(risk==3&&best*3>=HP(b))))return 0;
+    u32 type=!threat?18:threat!=LAST(b)?PARAM(threat,0):F(0x21bbfb0,u8,P)(b);
+    if(type>=18&&!window&&!wall)return 0;
+    u32 risk=type<18?EFFECT(type,a):3;
+    if(!window&&!wall&&(risk<3||(risk==3&&best*3>=HP(b))))return 0;
     if(window&&F(0x21b5880,int,P,P,P,u32)(client,a,b,4)&&STAT(a,12)>STAT(b,12))return 0;
     u8 slots[6];
     u32 n=F(0x21b5bec,u32,P,u8 *)(client,slots),high=0;
+    if(n>6)return 0;
     for(u32 i=0;i<n;i++){
         u32 j=slots[i];
         if(F(0x21b4dc4,int,P,u32)(client,j))continue;
         P c=F(0x219d4f4,P,P,u32)(client[0x120/4],j);
+        if(!c||!HP(c))continue;
         u32 own=STAT(c,17);
-        u32 eff=immune(type,own)?0:EFFECT(type,c);
-        if(!window&&eff>=3)continue;
+        u32 eff=type>=18?3:immune(type,own)?0:EFFECT(type,c);
+        if(!window&&eff>=(wall?4:3))continue;
+        if(wall&&eff==3&&STAT(c,12)<=STAT(b,12)&&HP(c)*2<=STAT(c,14))continue;
         u32 entry=entryCost(flow,self,c,own);
         if(HP(c)<=entry||(HP(c)-entry)*(window?2:4)<=STAT(c,14))continue;
         if(seen->lastOut==1+ID(c))continue;
@@ -462,6 +499,33 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     }
     if(high){seen->lastOut=1+ID(a);MEMORY->switchedAt[index]=turn;MEMORY->switched[index]=1;}
     return high!=0;
+}
+// The native replacement sorter has already filtered out unavailable slots.
+// Reorder only its legal list, preserving original ties and the active lead.
+ENTRY void replacements(P *client,u8 *slots,u32 n,P b){
+    F(0x21b5c4c,void,P,u8*,u32,P)(client,slots,n,b);
+    if(n<2||n>6||!b||ID(b)>=12||!challenge(F(0x219bed4,u32,P)(*client)))return;
+    if(F(0x219bd80,u32,P)(*client)>1)return;
+    Seen *seen=observe(b);
+    if(!seen->types)return;
+    P flow=F(0x219e158,P,P)(*client);
+    int best=-1000;u32 pick=0;
+    for(u32 i=0;i<n;i++){
+        P c=F(0x219d4f4,P,P,u32)(client[0x120/4],slots[i]);
+        if(!c||!HP(c))continue;
+        u32 own=STAT(c,17),cost=entryCost(flow,1,c,own);
+        if(HP(c)<=cost)continue;
+        int score=F(0x21b5880,int,P,P,P,u32)(client,c,b,4)?6:0;
+        if(STAT(c,12)>STAT(b,12))score+=2;
+        if((HP(c)-cost)*2<STAT(c,14))score-=4;
+        for(int t=0;t<18;t++)if(seen->types&(1u<<t)){
+            u32 eff=immune(t,own)?0:EFFECT(t,c);
+            int weight=LAST(b)&&F(0x21bbfb0,u8,P)(b)==t?2:1;
+            score+=weight*(eff>3?-7:eff==3?0:eff?3:5);
+        }
+        if(score>best){best=score;pick=i;}
+    }
+    u8 tmp=slots[0];slots[0]=slots[pick];slots[pick]=tmp;
 }
 __attribute__((naked,used)) void setupHook(void){
     __asm__ volatile("push {r2,r3,r5,lr}\nmovs r0,r4\nldr r1,[r4,#64]\nbl expertFlags\nstr r0,[r4,#64]\nmovs r1,#4\npop {r2,r3,r5,pc}");
