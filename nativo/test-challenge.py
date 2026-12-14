@@ -1,6 +1,6 @@
 # Run the embedded Thumb code against controlled battle engine responses.
 # python nativo/test-challenge.py --league 10000 1500 [previous.html]
-# python nativo/test-challenge.py --teams 30000 500 [previous.html]
+# python nativo/test-challenge.py --teams 61000 500 [previous.html]
 # --league uses 4 policies per seed. --teams plays both sides of each pairing.
 # Keep the tuning and validation seed ranges separate. A 40-turn team cap
 # counts as a draw. No items, critical hits, PP depletion or secondary effects.
@@ -518,3 +518,40 @@ assert switch()==0
 hits[53]=34
 assert switch()==1
 print('OK: keep a clean KO and reject an unsafe blind switch to an injured reserve')
+
+# Fighting (1) is resisted by Poison (3). An already revealed Psychic
+# attack (13) makes that same bench slot unsafe.
+def defensivePivot(attack,eff,cover=None):
+ global turn,typeSeen,moves,hits
+ reset()
+ moves=[33,53,98,14];hits={33:44,53:40,98:23,14:0,67:75,94:60}
+ params[14,2]=0
+ params[67,0]=attack;params[94,0]=cover
+ effects[attack,a]=4;effects[attack,c]=eff
+ if cover is not None:
+  effects[cover,c]=4
+  last[b]=94;typeSeen=cover
+  rank()
+  turn=1
+ last[b]=67;typeSeen=attack
+ return switch()
+assert defensivePivot(1,2)==1
+assert defensivePivot(1,2,13)==0
+# Mock the engine's effectiveness, independent of the randomized type chart.
+for attack in range(18):
+ for eff in range(6):
+  assert defensivePivot(attack,eff)==int(eff<3),(attack,eff)
+ for cover in range(18):
+  if cover!=attack:
+   assert defensivePivot(attack,2,cover)==0,(attack,cover)
+print('OK: 414 defensive pivot decisions across 18 types and revealed coverage')
+
+reset()
+moves=[33,53,98,14];hits={33:120,53:35,98:25,14:0,67:110}
+params[14,2]=0
+for m in moves[:3]:params[m,3]=70
+powers[a,12]=50;last[b]=67;priority[98]=1
+assert best(rank())==2
+write(ctx+0x1c,0)
+assert best(rank())==0
+print('OK: use priority before a lethal hit, retain KO with priority disabled')
