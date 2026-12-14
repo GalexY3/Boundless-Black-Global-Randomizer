@@ -1,6 +1,7 @@
 # Run the embedded Thumb code against controlled battle engine responses.
 # python nativo/test-challenge.py --league 10000 1500 [previous.html]
-# python nativo/test-challenge.py --teams 61000 500 [previous.html]
+# python nativo/test-challenge.py --teams 83000 1000 [previous.html]
+# Add --style pressure or --style scout to --teams to test other policies.
 # --league uses 4 policies per seed. --teams plays both sides of each pairing.
 # Keep the tuning and validation seed ranges separate. A 40-turn team cap
 # counts as a draw. No items, critical hits, PP depletion or secondary effects.
@@ -9,6 +10,12 @@ from pathlib import Path
 from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_HOOK_CODE
 from unicorn.arm_const import *
 import sys
+style='balanced'
+if '--style' in sys.argv:
+ index=sys.argv.index('--style')
+ style=sys.argv[index+1]
+ if style not in ('balanced','pressure','scout'):raise ValueError(style)
+ del sys.argv[index:index+2]
 teams='--teams' in sys.argv
 archive=Path(sys.argv[4]) if len(sys.argv)>4 and sys.argv[1] in ('--teams','--league') else None
 text=(archive or Path('actualizar.html')).read_text('utf8')
@@ -30,6 +37,7 @@ write(ctx+0x9c,1)
 write(ctx+0x94,1)
 write(ctx+0x14,100,100,100,100)
 turn=0;foe=0;attackType=1
+publicTypes={}
 layers={};item=0
 mode=2
 usable=[1]*4
@@ -51,6 +59,13 @@ def mock(cpu,pc,size,user):
  elif teams and pc==0x219d4f4:r=party[y]
  elif teams and pc==0x21b5880:r=int(any(damage(12+party.index(y),foe,m)>=45 for m in sets[12+party.index(y)]))
  elif pc==0x21bac40:r={a:12,b:foe,c:13,d:1}[x]
+ elif pc==0x21bafa8:
+  pair=publicTypes.get(x,(18,18))
+  if teams:
+   # Public typing is separate from the battle engine's opaque type-pair handle.
+   i=foe if x==b else 12+party.index(x)
+   pair=(typing[i],)*2
+  cpu.mem_write(y,bytes([pair[0]]));cpu.mem_write(z,bytes([pair[1]]));r=0
  elif pc==0x21bac44:r=25
  elif pc==0x21bbfa8:r=last.get(x,0)
  elif pc==0x21bbfb0:r=typeSeen if x==b else attackType
@@ -102,7 +117,7 @@ def reset():
  cpu.mem_write(0x2184e00,bytes(2560))
  write(ctx+0x9c,1);write(ctx+0x98,0);write(ctx+0xcc,0)
  write(ctx+0x14,100,100,100,100)
- last.clear();params.clear();priority.clear();accuracy.clear();powers.clear();effects.clear()
+ publicTypes.clear();last.clear();params.clear();priority.clear();accuracy.clear();powers.clear();effects.clear()
  turn=0;foe=0;attackType=1;typeSeen=0;ability=0
 
 
@@ -156,7 +171,7 @@ def damage(src,dst,m):
  return strength[src,m]*(1+boost[src])*(1<<eff)//8
 
 def match(seed,mirror):
- global turn,foe,moves,bench,sets,boost,strength,typeSeen,attackType
+ global turn,foe,moves,bench,sets,boost,strength,typeSeen,attackType,typing
  import random
  rng=random.Random(seed)
  reset()
@@ -169,10 +184,10 @@ def match(seed,mirror):
            rng.randint(55,95)+(25 if i==2 else 0),rng.choice(types)) for i,t in enumerate(order)]
  sides=[team(),team()]
  if mirror:sides.reverse()
- sets={};strength={};speed={};boost=dict.fromkeys(ids,0);hp=dict.fromkeys(ids,100)
+ typing={};sets={};strength={};speed={};boost=dict.fromkeys(ids,0);hp=dict.fromkeys(ids,100)
  known={i:[] for i in ids}
  for i,(t,p,q,r,v,cov) in zip(ids,sides[0]+sides[1]):
-  speed[i]=v
+  typing[i]=t;speed[i]=v
   slot=100+i if i<12 else party[i-12]
   for j,mt in enumerate(types):effects[mt,slot]=[2,4,2][(j-types.index(t))%3]
   effects[0,slot]=3
@@ -211,15 +226,40 @@ def match(seed,mirror):
   hit=max(sets[foe][:3],key=lambda m:damage(foe,actor,m))
   if finish:hit=98
   pivot=None
-  if reserves and not finish and not (faster and offense(foe,actor)>=hp[actor]):
+  if style=='balanced' and reserves and not finish and not (faster and offense(foe,actor)>=hp[actor]):
    target=max(reserves,key=quality)
    if (turn-swapped>=2 and quality(target)>quality(foe)+15 and
        threat(target)<hp[target] and bluff>0.18):
     pivot=target
-  if pivot is None and not finish:
+  if style=='balanced' and pivot is None and not finish:
    if previous and hp[previous]>0 and previous!=actor and bluff<0.33 and offense(foe,actor)>60:
     hit=max(sets[foe][:3],key=lambda m:damage(foe,previous,m));reads+=1
    elif not boost[foe] and threat(foe)*3<hp[foe] and offense(foe,actor)<hp[actor]:hit=14
+  if style!='balanced':
+   # Both variants commit before the CPU acts and use the same teams and
+   # random rolls. Pressure values tempo. Scout anticipates a repeat pivot.
+   pivot=None
+   hit=max(sets[foe][:3],key=lambda m:damage(foe,actor,m))
+   if finish:hit=98
+   risk=threat(foe)
+   kill=offense(foe,actor)>=hp[actor]
+   if not finish and not (kill and faster):
+    if reserves:
+     target=max(reserves,key=quality)
+     gap=quality(target)-quality(foe)
+     if (gap>(34 if style=='pressure' else 10) and
+         turn-swapped>=2 and threat(target)<hp[target] and
+         (not kill or risk>=hp[foe]) and bluff>0.15):
+      pivot=target
+    if pivot is None:
+     if (style=='scout' and previous and previous!=actor and hp[previous] and
+         offense(foe,actor)>55 and bluff<0.6):
+      hit=max(sets[foe][:3],key=lambda m:damage(foe,actor,m)+2*damage(foe,previous,m))
+      reads+=1
+     elif not faster and risk>=hp[foe] and damage(foe,actor,98)*2>=offense(foe,actor):
+      hit=98
+     elif not boost[foe] and risk*2<hp[foe] and not kill and (faster or risk*3<hp[foe]):
+      hit=14
   change=run('switchChoice',client,active,b,client+0x300)
   if change:
    slot=cpu.mem_read(client+0x300,1)[0]
@@ -555,3 +595,21 @@ assert best(rank())==2
 write(ctx+0x1c,0)
 assert best(rank())==0
 print('OK: use priority before a lethal hit, retain KO with priority disabled')
+
+# A slower attacker can lose before its nominal KO. Use either revealed
+# type as a prior, unless priority already secures the finish.
+def openingPivot(pair,quick=22):
+ global hits,moves
+ reset()
+ moves=[33,53,98,14];hits={33:24,53:68,98:quick,14:0}
+ powers[b,13]=60;powers[b,12]=80
+ powers[c,12]=95
+ params[33,0]=9;params[53,0]=10;params[14,2]=0
+ effects[9,100]=2;priority[98]=1
+ publicTypes[b]=pair
+ effects[1,a]=4;effects[3,a]=2
+ return switch()
+assert openingPivot((3,3))==0
+assert openingPivot((1,3))==openingPivot((3,1))==1
+assert openingPivot((1,3),60)==0
+print('OK: both public types, slower attacker, guaranteed priority KO')
