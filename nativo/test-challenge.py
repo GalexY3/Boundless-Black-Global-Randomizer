@@ -115,7 +115,7 @@ def rank():
 def switch():return run('switchChoice',client,a,b,client+0x300)
 def reset():
  global turn,foe,typeSeen,attackType,ability
- cpu.mem_write(0x2185600,bytes(2560))
+ cpu.mem_write(0x2185e00,bytes(2560))
  for mon in (a,b,c,d):cpu.mem_write(mon+0xfc,bytes([6]*7))
  write(ctx+0x9c,1);write(ctx+0x98,0);write(ctx+0xcc,0)
  write(ctx+0x14,100,100,100,100)
@@ -656,3 +656,22 @@ def dragon(roll):
  return best(rank())
 assert {dragon(i) for i in range(4)}=={0,1}
 print('OK: vary Inferno vs Ice Beam after one revealed Dragon pivot')
+
+# Exercise the early read with public types present and a synthetic chart.
+# Every attack type gets every distinct alternative coverage type.
+for attack in range(18):
+ for cover in range(18):
+  if attack==cover:continue
+  reset()
+  moves=[517,58,98,4];hits={517:90,58:28,98:10}
+  for m,t,p in [(517,attack,100),(58,cover,90),(98,attack,40)]:
+   params[m,0]=t;params[m,3]=p
+  accuracy[517]=50
+  effects[attack,100]=4;effects[attack,101]=2;effects[cover,101]=4
+  publicTypes[b]=(attack,attack);publicTypes[a]=(cover,cover)
+  write(ctx+0xcc,1)
+  rank()
+  turn=1;foe=1;last[a]=517;attackType=attack;rank()
+  turn=2;foe=0;last[a]=58;attackType=cover
+  assert best(rank())==1,(attack,cover)
+print('OK: 306 one-pivot reads across all 18 attacking types with public types')

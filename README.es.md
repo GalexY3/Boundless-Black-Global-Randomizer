@@ -9,6 +9,10 @@ Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El g
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
+## 1.7.29
+
+En individuales, la IA de Reto estima la presión de ambos tipos visibles y de los movimientos revelados. Busca relevos que resistan y puedan contraatacar, reserva a los más rápidos para el final y valora potenciarse ante posibles cambios. Usa prioridad con más frecuencia si estima que puede caer antes de actuar. El actualizador migra automáticamente la IA instalada. [Comparación 6 contra 6](nativo/pruebas-6v6.md).
+
 ## 1.7.28
 
 En individuales, Reto recuerda cambios defensivos hasta 32 turnos, considera una primera lectura con cobertura y usa menos prioridad cuando no remata. Valora retirar a un atacante debilitado por bajadas de estadísticas, responder a mejoras del rival y elegir un relevo rápido con cobertura. La IA de Reto instalada se actualiza automáticamente. [Pruebas de individuales 6 contra 6](nativo/pruebas-6v6.md).

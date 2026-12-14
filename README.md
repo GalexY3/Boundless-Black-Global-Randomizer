@@ -4,6 +4,10 @@
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
 
+## 1.7.29
+
+Challenge singles now consider both visible types and revealed damage, favor resistant pivots and save faster teammates for late turns. The AI uses more priority when it expects to be knocked out before acting. Existing Challenge installations upgrade automatically. [6v6 benchmark](nativo/pruebas-6v6.md).
+
 ## 1.7.28
 
 Challenge singles remember defensive switches for up to 32 turns, use priority more selectively and reassess switches after stat drops or opposing setup. Existing Challenge AI installations upgrade automatically. [6v6 benchmark](nativo/pruebas-6v6.md).

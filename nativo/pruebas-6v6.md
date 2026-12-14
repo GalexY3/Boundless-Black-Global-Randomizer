@@ -1,5 +1,26 @@
 # Challenge en individuales 6 contra 6
 
+## Validación de la 1.7.29
+
+Se comparó la versión 1.7.28 (83845ff) con la 1.7.29 usando el mismo simulador, los mismos siete rivales y 100.000 semillas nuevas del 3200000 al 3299999. Cada cruce se jugó en ambos sentidos, con 200.000 partidas por fila y versión, sin empates. [Datos por estilo](resultados-6v6-1.7.29.csv).
+
+| Política rival | 1.7.28 | 1.7.29 |
+|---|---:|---:|
+| 0 Daño directo | 60,18 % | 71,09 % |
+| 1 Presión y cambios | 52,81 % | 70,55 % |
+| 2 Equilibrada | 58,12 % | 74,43 % |
+| 3 Mejoras agresivas | 59,23 % | 74,10 % |
+| 4 Predicción del regreso de una reserva | 62,27 % | 76,33 % |
+| 5 Bajadas repetidas de Ataque | 94,14 % | 95,51 % |
+| 6 Mejoras y remate con prioridad | 53,88 % | 71,33 % |
+| Total | 62,95 % | 76,19 % |
+
+Para repetir esta comparación compila test-six.c en cada revisión y ejecuta `local/six.exe 100000 3200000`. La prueba ARM cubre además las 306 combinaciones de tipo atacante y cobertura distinta después de un primer cambio defensivo, con efectividades simuladas y la rama de predicción activa.
+
+Los cambios voluntarios de la IA contra presión bajaron de 171.546 a 90.687. Las decisiones de prioridad sin KO asegurado subieron de 6,37 a 8,89 por cada 100 turnos en el conjunto. El estilo 1 es el que menos margen tiene sobre el objetivo. Los porcentajes solo describen estas políticas y el modelo simplificado que se detalla abajo.
+
+## Validación anterior
+
 Comparación de 1.7.27 (1108da6) con 1.7.28. Se jugaron 50.000 parejas de equipos por estilo, dos veces cada una intercambiando equipos. Semillas 1700000 a 1749999, separadas de las de ajuste. Cada columna recoge 700.000 partidas sin empates al límite de 100 turnos. [Datos completos](resultados-6v6.csv).
 
 | Política rival | 1.7.27 | 1.7.28 |
