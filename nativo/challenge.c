@@ -293,8 +293,8 @@ static __attribute__((noinline)) void breakCycle(AI *ai,Pattern *p){
     if(guard&&best>=0&&(*(u32 *)((u8 *)ai+0xcc)&3)!=3)ai->score[best]=score+16;
 }
 static __attribute__((noinline)) void predict(AI *ai,Pattern *p){
-    if(!p||!p->count)return;
-    if(p->count==1&&(ai->style||lane(ai->selfPos,ai->targetPos)->retreat<3))return;
+    // Require two independent examples before committing to coverage.
+    if(!p||p->count<2)return;
     if(p->calledBluff){
         // Keep the direct attack on the next repeat, then reassess.
         p->calledBluff=0;
@@ -310,7 +310,7 @@ static __attribute__((noinline)) void predict(AI *ai,Pattern *p){
         u32 type=PARAM(m,0);
         if(type>=18||immune(type,p->ability))continue;
         int eff=MATCH(type,p->pair);
-        if(eff<3||(p->count==1&&eff==3))continue;
+        if(eff<3)continue;
         int power=PARAM(m,3),accuracy=PARAM(m,4);
         if(power<2)continue;
         int merit=(eff-2)*power*(accuracy?accuracy:100);
@@ -342,11 +342,11 @@ static __attribute__((noinline)) int exploit(AI *ai,History *h,u32 danger,u32 fo
     // When trapped in a poor matchup, consider boosting into priority.
     int probe=!confidence;
     if(probe){
-        if(!force||h->penalty||h->caution||HP(a)*5<STAT(a,14)*2)return 0;
+        if(!force||h->penalty||h->caution||HP(a)*3<STAT(a,14)*2)return 0;
         confidence=2;
     }
     if(confidence==1&&danger*5>HP(a))return 0;
-    if(!confidence||danger*12>=HP(a)*5||HP(a)*3<=STAT(a,14))return 0;
+    if(!confidence||danger*5>=HP(a)*3||HP(a)*3<=STAT(a,14))return 0;
     int attacks=0,top=0,best=-1,value=0;
     for(int i=0;i<4;i++){
         u16 m=MOVE(a,i);
@@ -531,7 +531,7 @@ ENTRY void rankMoves(AI *ai){
            move!=566&&move!=91&&move!=19&&move!=340&&move!=291&&
            move!=38&&move!=528&&move!=344&&move!=36&&move!=457&&move!=452){
             if(priority>0)quick|=PARAM(move,2);
-            if(hit*5>=STAT(b,14)*2)strong=1;
+            if(hit*10>=STAT(b,14)*3)strong=1;
             ours[i].hit=hit;ours[i].priority=priority;ours[i].accuracy=acc;
         }
         if(hit>=hp){
@@ -545,9 +545,10 @@ ENTRY void rankMoves(AI *ai){
         }else{
             int reward=hit*2>=hp?7:hit*3>=hp?4:1;
             if(lethal&&priority>0)reward+=6;
-            if(!ai->style&&priority>0&&move!=389&&
+            // A real priority hit can be the last chance to deal damage.
+            if(!ai->style&&priority>0&&move!=389&&ai->score[i]>=85&&
                ((priority>urgentTier&&STAT(a,12)<=STAT(b,12)&&
-                 (urgentTier>=0||HP(a)*2<=STAT(a,14)))||HP(a)*4<=STAT(a,14)))reward+=28;
+                 (urgentTier>=0||HP(a)*5<=STAT(a,14)))||(HP(a)*4<=STAT(a,14)&&(priorityRisk||STAT(a,12)<=STAT(b,12)))))reward+=500;
             if(!ai->style&&ours[i].hit&&ai->score[i]>=85){
                 // Prefer consistent damage across moves in the same KO band.
                 u32 value=hit*acc;
@@ -595,6 +596,14 @@ static __attribute__((noinline)) u32 entryCost(P flow,u32 pos,P mon,u32 ability)
     }
     return lost;
 }
+// Use both public types as a prior for same-type attacks. The native
+// type-pair getter also handles temporarily suppressed Flying types.
+static __attribute__((noinline)) int typeEdge(P source,P target){
+    u8 t,s;
+    F(0x21bafa8,void,P,u8*,u8*)(source,&t,&s);
+    u32 pair=F(0x21baffc,u16,P)(target);
+    return (t<18&&MATCH(t,pair)>3)||(s!=t&&s<18&&MATCH(s,pair)>3);
+}
 ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     if(ID(a)<12||!challenge(F(0x219bed4,u32,P)(*client)))
         return F(0x21b5514,int,P,P,P,u8 *)(client,a,b,slot);
@@ -615,14 +624,16 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     F(0x21b4a24,u8,P,P,u8 *)(client,a,usable);
     u32 best=0;
     Seen *seen=observe(b);
-    int coverage=0,resisted=0;
+    int coverage=0,matchup=0;
+    u32 fin=0;
     for(u32 i=0;i<4;i++){
         u16 move=MOVE(a,i);
         if(usable[i]&&move&&PARAM(move,2)){
             u32 hit=damage(flow,a,b,move);
             u32 mt=PARAM(move,0);
             if(hit&&(mt>=18||(EFFECT(mt,b)>=3&&!immune(mt,seen->ability))))coverage=1;
-            if(mt<18&&EFFECT(mt,b)<3)resisted=1;
+            if(mt<18&&EFFECT(mt,b)!=3)matchup=1;
+            if((signed char)PARAM(move,6)>0&&hit>fin)fin=hit;
             if(hit>best)best=hit;
         }
     }
@@ -666,12 +677,17 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     }
     u16 threat=LAST(b);
     if(!window&&expected&&PARAM(expected,2)&&h->confidence>=14)threat=expected;
-    // A weak neutral move alone shouldn't prevent an offensive pivot
-    // when other attacks are resisted. Preserve immediate knockouts.
-    int stalled=!style&&resisted&&best*4<STAT(b,14)*3;
+    // A nominal KO is not secure when the opponent can act first.
+    int slower=STAT(a,12)<STAT(b,12),faster=STAT(a,12)>STAT(b,12);
+    int weak=!style&&typeEdge(b,a);
+    int stalled=!style&&matchup&&best*10<STAT(b,14)*(weak?(faster?7:15):(faster?4:6));
     int wall=(!coverage&&best*2<HP(b))||stalled;
-    if(!window&&best>=HP(b))return 0;
-    if(stalled&&HP(a)*4<=STAT(a,14)&&best*2>=HP(b))return 0;
+    if(!window&&best>=HP(b)&&(!stalled||!slower||fin>=HP(b)))return 0;
+    if(stalled){
+        // Keep pressure after setup. Don't hand the opponent a second boost.
+        if(HP(a)*10<=STAT(a,14)*(weak?3:5)||boostClass(LAST(b)))return 0;
+        if(boostClass(LAST(a))&&best*20>=HP(b)*13)return 0;
+    }
     if(!window&&(!threat||!PARAM(threat,2))){
         if(!wall)return 0;
         threat=0;
@@ -695,17 +711,20 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
         u32 own=STAT(c,17);
         u32 eff=type>=18?3:immune(type,own)?0:EFFECT(type,c);
         if(!window&&eff>=(wall?4:3))continue;
-        if(wall&&eff==3&&HP(c)*2<=STAT(c,14)&&(!stalled||STAT(c,12)<=STAT(b,12)))continue;
-
         u32 entry=entryCost(flow,self,c,own);
-        if(HP(c)<=entry||(HP(c)-entry)*(window?2:stalled?6:4)<=STAT(c,14))continue;
-        if(!stalled&&seen->lastOut==1+ID(c))continue;
+        if(HP(c)<=entry||(HP(c)-entry)*(window||stalled?2:4)<=STAT(c,14))continue;
+        if(seen->lastOut==1+ID(c))continue;
         int exposed=0;
         for(u32 t=0;t<18;t++)if(((seen->types|(second?second->types:0))&(1u<<t))&&!immune(t,own)&&EFFECT(t,c)>3)exposed=1;
         if(exposed)continue;
-        if(!F(0x21b5880,int,P,P,P,u32)(client,c,b,4))continue;
-        u32 score=(window?4:(3-eff)*4)+((HP(c)-entry)*2>=STAT(c,14)?2:0)+
-            (STAT(c,12)>STAT(b,12))+(entry==0?2:0);
+        // Rank a fast resistance as a fallback if no counter can enter.
+        int fast=STAT(c,12)>STAT(b,12);
+        int good=F(0x21b5880,int,P,P,P,u32)(client,c,b,4);
+        if(!good&&(!stalled||eff>=3||!fast))continue;
+        u32 score=good?(window?4:(3-eff)*4)+((HP(c)-entry)*2>=STAT(c,14))+
+            fast*8+(entry==0?2:0)+(eff<3?15:0):1;
+        if((HP(c)-entry)*4>=STAT(c,14)*3)score+=10;
+        if(!style&&good&&typeEdge(c,b))score+=15;
         if(score>high){*slot=j;high=score;}
     }
     if(high){seen->lastOut=1+ID(a);MEMORY->switchedAt[index]=turn;MEMORY->switched[index]=1;}
@@ -736,9 +755,10 @@ ENTRY void replacements(P *client,u8 *slots,u32 n,P b){
         if(!c||!HP(c))continue;
         u32 own=STAT(c,17),cost=entryCost(flow,1,c,own);
         if(HP(c)<=cost)continue;
-        int score=F(0x21b5880,int,P,P,P,u32)(client,c,b,4)?6:0;
-        if(STAT(c,12)>STAT(b,12))score+=3;
-        if((HP(c)-cost)*2<STAT(c,14))score-=4;
+        int score=F(0x21b5880,int,P,P,P,u32)(client,c,b,4)?4:0;
+        if(STAT(c,12)>STAT(b,12))score++;
+        if(typeEdge(b,c))score-=5;
+        if((HP(c)-cost)*4<STAT(c,14))score-=2;
         for(int t=0;t<18;t++)if(seen->types&(1u<<t)){
             u32 eff=immune(t,own)?0:EFFECT(t,c);
             int weight=LAST(b)&&F(0x21bbfb0,u8,P)(b)==t?2:1;
