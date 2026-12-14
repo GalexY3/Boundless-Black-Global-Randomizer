@@ -88,6 +88,9 @@ typedef struct {
     u16 turn,previousPair,log[16],forecast;
     u8 actor,foe,predicted,confidence,success,miss,context[16],lastContext;
     u8 passive,offense,retreat,commit;
+    u8 switches[4],stays[4],age,weak,penalty,invested,rotations,caution,dry;
+    u32 visited;
+    u16 previousHP;
 } History;
 typedef struct {History lane[4];u16 switchedAt[2];u8 switched[2];} Memory;
 #define MEMORY ((Memory *)0x02185000)
@@ -140,6 +143,49 @@ static __attribute__((noinline)) Pattern *learn(History *h,P a,P b,u32 turn,u32 
     Pattern *p=&h->mon[foe-1];
     if(h->actor&&h->turn==turn)return p;
     int continuous=h->actor&&(u16)(turn-h->turn)==1;
+    // Learn the timing of exits across opponents. Age 1 means they took
+    // one action after entering. Don't learn a forced replacement as a read
+    // until a previously seen opponent has actually returned.
+    u32 lost=h->previousHP>HP(a)?h->previousHP-HP(a):0;
+    h->previousHP=HP(a);
+    if(!continuous||h->actor!=actor){
+        for(int i=0;i<4;i++)h->switches[i]=h->stays[i]=0;
+        h->visited=0;
+        h->age=h->weak=h->penalty=h->rotations=h->caution=h->dry=0;
+    }else{
+        u8 age=h->age;
+        if(h->switches[age]+h->stays[age]>=7){
+            h->switches[age]>>=1;
+            h->stays[age]>>=1;
+        }
+        if(h->foe!=foe){
+            h->switches[age]++;
+            h->dry=0;
+            // A switch after our conservative reply reopens this timing.
+            h->caution&=~(1u<<age);
+            if((h->visited&(1u<<foe))&&h->rotations<5)h->rotations++;
+            h->age=0;
+            if(h->penalty)h->penalty--;
+        }else{
+            h->stays[age]++;
+            if(age<3)h->age++;
+            if(h->invested||h->predicted){
+                h->penalty=3;
+                h->caution|=1u<<age;
+            }
+            else if(h->penalty)h->penalty--;
+            if(age>=2&&h->rotations)h->rotations--;
+            // Net HP alone cannot distinguish a miss from a weak hit.
+            // Require repeated low pressure and recheck revealed damage.
+            if(LAST(b)&&PARAM(LAST(b),2)&&lost*8<=STAT(a,14)&&!guardMove(LAST(a))){
+                if(h->dry<3)h->dry++;
+            }else h->dry=0;
+            if(LAST(b)&&PARAM(LAST(b),2)&&lost*4<=STAT(a,14)&&h->weak<4)h->weak++;
+        }
+        if(lost*3>=STAT(a,14)){h->weak=0;h->penalty=3;}
+    }
+    h->visited|=1u<<foe;
+    h->invested=0;
     if(continuous&&h->actor==actor){
         Pattern *old=&h->mon[h->foe-1];
         u16 move=LAST(a);
@@ -275,6 +321,82 @@ static __attribute__((noinline)) void predict(AI *ai,Pattern *p){
     ai->score[choice]=best+12;
     lane(ai->selfPos,ai->targetPos)->predicted=1;
 }
+// A returning opponent and repeated exits at the same point in the
+// sequence matter more than the overall switch rate.
+static int opening(History *h){
+    int exits=h->switches[h->age],stays=h->stays[h->age];
+    if((h->caution&(1u<<h->age))||h->penalty)return 0;
+    if(!h->rotations||exits<2||exits<=stays)return h->dry>=2?1:0;
+    return exits*3-stays*2+h->rotations+h->weak;
+}
+static int boostClass(u16 m){
+    if(m==14||m==349||m==339||m==468||m==489)return 1;
+    if(m==347||m==417||m==483||m==294)return 2;
+    if(m==504||m==526)return 3;
+    return 0;
+}
+static __attribute__((noinline)) int exploit(AI *ai,History *h,u32 danger){
+    int confidence=opening(h);
+    P a=ai->self;
+    if(confidence==1&&danger*5>HP(a))return 0;
+    if(!confidence||danger*12>=HP(a)*5||HP(a)*3<=STAT(a,14))return 0;
+    int attacks=0,top=0,best=-1,value=0;
+    for(int i=0;i<4;i++){
+        u16 m=MOVE(a,i);
+        if(!m||ai->initial[i]<=0||!PP(a,i))continue;
+        if(ai->score[i]>top)top=ai->score[i];
+        if(ai->score[i]>1&&PARAM(m,3)>1)attacks|=PARAM(m,2);
+    }
+    // A likely KO takes precedence except against a very reliable loop.
+    if(top>=370&&(confidence<11||!h->weak))return 0;
+    for(int i=0;i<4;i++){
+        u16 m=MOVE(a,i);
+        if(!m||ai->initial[i]<=0||ai->score[i]<88||!PP(a,i)||PARAM(m,2)||m==LAST(a))continue;
+        int merit=0;
+        if(boostClass(m)&attacks){
+            if(LAST(a)&&boostClass(LAST(a)))continue;
+            merit=32+(m==504||m==483||m==349?6:0);
+        }else if(m==191||m==390||m==446||m==564){
+            if((m==191&&LAYERS(ai->flow,ai->targetPos,6)>=3)||
+               (m==390&&LAYERS(ai->flow,ai->targetPos,7)>=2)||
+               (m==446&&LAYERS(ai->flow,ai->targetPos,8)))continue;
+            merit=m==446?29:19;
+        }else if(PARAM(m,26)>0&&PARAM(m,27)==7&&HP(a)*5<STAT(a,14)*3)merit=41;
+        if(merit&&merit+ai->score[i]>value){best=i;value=merit+ai->score[i];}
+    }
+    if(best<0)return 0;
+    ai->score[best]=top+18;
+    h->invested=1;
+    return 1;
+}
+// For each opener try every finish against the strongest observed first
+// reply, then the worst reply that can beat the finisher. Ties are unsafe.
+typedef struct {u32 hit; int priority,accuracy;} Route;
+static __attribute__((noinline)) void plan(AI *ai,Route *ours,Route *theirs,u32 danger){
+    u32 hp=HP(ai->target),life=HP(ai->self);
+    int slow=STAT(ai->self,12)<=STAT(ai->target,12);
+    for(int i=0;i<4;i++){
+        if(!ours[i].hit)continue;
+        Route first=ours[i];
+        if(first.hit>=hp||ai->score[i]<85)continue;
+        int best=0;
+        for(int j=0;j<4;j++){
+            if(!ours[j].hit)continue;
+            Route end=ours[j];
+            if(first.hit+end.hit<hp||ai->score[j]<85||
+               (i==j&&PP(ai->self,i)<2))continue;
+            u32 before=0;
+            for(int k=0;k<4;k++)
+                if(theirs[k].priority+slow>end.priority&&theirs[k].hit>before)
+                    before=theirs[k].hit;
+            // The engine estimates minimum rolls. Budget for high rolls too.
+            if((danger+before)*6>=life*5)continue;
+            int merit=first.accuracy*end.accuracy;
+            if(merit>best)best=merit;
+        }
+        if(best>=6400)ai->score[i]+=6+((best-6400)>>8);
+    }
+}
 ENTRY void rankMoves(AI *ai){
     if(!(ai->selfPos&1)||!challenge(ai->type)){
         // Installer resolves this to the optional gentle AI, or zero.
@@ -301,11 +423,21 @@ ENTRY void rankMoves(AI *ai){
         if(other&&!HP(other))other=0;
     }
     int priorityRisk=0,lethal=0;
+    Route ours[4],theirs[4];
+    for(int k=0;k<4;k++){
+        ours[k].hit=theirs[k].hit=0;
+        theirs[k].priority=0;
+    }
+    u32 danger=0;
     for(int k=0;k<4&&seen->moves[k];k++){
         u16 m=seen->moves[k];
         if(!PARAM(m,2))continue;
         if((signed char)PARAM(m,6)>0)priorityRisk=1;
-        if(damage(ai->flow,b,a,m)>=HP(a))lethal=1;
+        u32 incoming=damage(ai->flow,b,a,m);
+        theirs[k].hit=incoming;
+        theirs[k].priority=(signed char)PARAM(m,6);
+        if(incoming>danger)danger=incoming;
+        if(incoming>=HP(a))lethal=1;
     }
     u16 last=LAST(a);
     for(u32 i=0;i<4;i++){
@@ -376,6 +508,14 @@ ENTRY void rankMoves(AI *ai){
         int acc=PARAM(move,4);
         if(!acc||acc>100)acc=100;
         int priority=(signed char)PARAM(move,6);
+        // Only ordinary repeatable attacks. Exclude recharge, wind-up,
+        // lock-in, pivot, recoil and conditional priority moves.
+        if(PARAM(move,3)>1&&PARAM(move,3)<=110&&priority>=0&&move!=389&&
+           move!=252&&move!=369&&move!=521&&move!=812&&move!=264&&
+           move!=566&&move!=91&&move!=19&&move!=340&&move!=291&&
+           move!=38&&move!=528&&move!=344&&move!=36&&move!=457&&move!=452){
+            ours[i].hit=hit;ours[i].priority=priority;ours[i].accuracy=acc;
+        }
         if(hit>=hp){
             if(ai->score[i]<70)continue; // Expert rejected a conditional move
             int urgent=priorityRisk||STAT(a,12)<=STAT(b,12);
@@ -387,7 +527,14 @@ ENTRY void rankMoves(AI *ai){
             if(ai->score[i]<1)ai->score[i]=1;
         }
     }
+    if(pattern&&!ai->style&&danger)plan(ai,ours,theirs,danger);
     breakCycle(ai,pattern);
+    if(pattern&&ai->style==0&&!pattern->calledBluff&&exploit(ai,lane(ai->selfPos,ai->targetPos),danger))return;
+    History *reads=lane(ai->selfPos,ai->targetPos);
+    if(!ai->style&&(reads->caution&(1u<<reads->age))){
+        if(pattern)pattern->calledBluff=0;
+        return;
+    }
     predict(ai,pattern);
 }
 // Estimate entry damage before comparing a bench slot with the active mon.
@@ -441,6 +588,25 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     }
     History *h=lane(self,target);
     if(style<=1)learn(h,a,b,turn,target,style==1,seen);
+    if(style==0&&best<HP(b)&&opening(h)&&HP(a)*2>STAT(a,14)){
+        int safe=1;
+        for(int k=0;k<4&&seen->moves[k];k++){
+            u16 m=seen->moves[k];
+            if(PARAM(m,2)){
+                u32 hit=damage(flow,b,a,m);
+                if(hit*12>=HP(a)*5||(opening(h)==1&&hit*5>HP(a)))safe=0;
+            }
+        }
+        int attacks=0;
+        for(int i=0;i<4;i++){
+            u16 m=MOVE(a,i);
+            if(usable[i]&&m&&PP(a,i)&&PARAM(m,3)>1)attacks|=PARAM(m,2);
+        }
+        if(safe&&!boostClass(LAST(a)))for(int i=0;i<4;i++){
+            u16 m=MOVE(a,i);
+            if(usable[i]&&m&&PP(a,i)&&(boostClass(m)&attacks))return 0;
+        }
+    }
     u16 expected=style<=1?h->forecast:0;
     int window=expected&&h->confidence>=14&&!PARAM(expected,2)&&
         (guardMove(expected)||PARAM(expected,27)==7);
@@ -509,8 +675,18 @@ ENTRY void replacements(P *client,u8 *slots,u32 n,P b){
     Seen *seen=observe(b);
     if(!seen->types)return;
     P flow=F(0x219e158,P,P)(*client);
+    // Save a unique resistance to a different revealed opponent when
+    // two replacements are otherwise close. Count only viable entries.
+    u32 future=0,covered=0,shared=0,masks[6];
+    int scores[6];
+    if(!F(0x219bd80,u32,P)(*client)){
+        for(int k=0;k<12;k++)if(k!=ID(b))future|=((Seen *)0x02184e00)[k].types;
+        future&=~seen->types;
+    }
     int best=-1000;u32 pick=0;
     for(u32 i=0;i<n;i++){
+        scores[i]=-1000;
+        masks[i]=0;
         P c=F(0x219d4f4,P,P,u32)(client[0x120/4],slots[i]);
         if(!c||!HP(c))continue;
         u32 own=STAT(c,17),cost=entryCost(flow,1,c,own);
@@ -523,6 +699,14 @@ ENTRY void replacements(P *client,u8 *slots,u32 n,P b){
             int weight=LAST(b)&&F(0x21bbfb0,u8,P)(b)==t?2:1;
             score+=weight*(eff>3?-7:eff==3?0:eff?3:5);
         }
+        scores[i]=score;
+        for(int t=0;t<18;t++)if((future&(1u<<t))&&(immune(t,own)||EFFECT(t,c)<3))
+            masks[i]|=1u<<t;
+        shared|=covered&masks[i];
+        covered|=masks[i];
+    }
+    for(u32 i=0;i<n;i++){
+        int score=scores[i]-((masks[i]&~shared)?3:0);
         if(score>best){best=score;pick=i;}
     }
     u8 tmp=slots[0];slots[0]=slots[pick];slots[pick]=tmp;
