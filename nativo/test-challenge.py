@@ -1,12 +1,20 @@
 # Run the embedded Thumb code against controlled battle engine responses.
+# python nativo/test-challenge.py --league 10000 1500 [previous.html]
+# python nativo/test-challenge.py --teams 61000 500 [previous.html]
+# --league uses 4 policies per seed. --teams plays both sides of each pairing.
+# Keep the tuning and validation seed ranges separate. A 40-turn team cap
+# counts as a draw. No items, critical hits, PP depletion or secondary effects.
 import re,json,struct
 from pathlib import Path
 from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_HOOK_CODE
 from unicorn.arm_const import *
-text=Path('actualizar.html').read_text('utf8')
+import sys
+teams='--teams' in sys.argv
+archive=Path(sys.argv[4]) if len(sys.argv)>4 and sys.argv[1] in ('--teams','--league') else None
+text=(archive or Path('actualizar.html')).read_text('utf8')
 code=bytes.fromhex(re.search('const CHALLENGE_CODE="(.*?)"',text)[1])
 sym=json.loads(re.search('const CHALLENGE_ENTRY=(.*);',text)[1])
-assert code.hex() in Path('Randomizador-Boundless.html').read_text('utf8')
+assert archive or code.hex() in Path('Randomizador-Boundless.html').read_text('utf8')
 cpu=Uc(UC_ARCH_ARM,UC_MODE_THUMB)
 cpu.mem_map(0x2000000,0x400000)
 base=0x2181ee0
@@ -35,6 +43,13 @@ def mock(cpu,pc,size,user):
  elif pc==0x2010528:r=mode
  elif pc==0x21bb1b4:r=powers.get((x,y),{12:60,13:100,14:100,17:0,19:0}[y])
  elif pc==0x21abc78:r=turn
+ elif teams and pc==0x21bac40:r=foe if x==b else 12+party.index(x)
+ elif teams and pc==0x21ab954:r=damage(y,z,t)
+ elif teams and pc==0x21b5bec:
+  if bench:cpu.mem_write(y,bytes(bench))
+  r=len(bench)
+ elif teams and pc==0x219d4f4:r=party[y]
+ elif teams and pc==0x21b5880:r=int(any(damage(12+party.index(y),foe,m)>=45 for m in sets[12+party.index(y)]))
  elif pc==0x21bac40:r={a:12,b:foe,c:13,d:1}[x]
  elif pc==0x21bac44:r=25
  elif pc==0x21bbfa8:r=last.get(x,0)
@@ -67,7 +82,9 @@ def mock(cpu,pc,size,user):
  else:raise AssertionError(hex(pc))
  cpu.reg_write(UC_ARM_REG_R0,r)
  cpu.reg_write(UC_ARM_REG_PC,cpu.reg_read(UC_ARM_REG_LR))
-cpu.hook_add(UC_HOOK_CODE,mock)
+# Skip instruction callbacks inside the patch, intercept only engine calls.
+cpu.hook_add(UC_HOOK_CODE,mock,begin=0x2000000,end=base-1)
+cpu.hook_add(UC_HOOK_CODE,mock,begin=base+len(code),end=0x23ffffff)
 def run(key,*args):
  for i,v in enumerate(args):cpu.reg_write(UC_ARM_REG_R0+i,v)
  cpu.reg_write(UC_ARM_REG_R4,ctx);cpu.reg_write(UC_ARM_REG_R5,ctx)
@@ -80,6 +97,184 @@ def rank():
  run('scoreHook')
  return read(ctx+4,4)
 def switch():return run('switchChoice',client,a,b,client+0x300)
+def reset():
+ global turn,foe,typeSeen,attackType,ability
+ cpu.mem_write(0x2184e00,bytes(2560))
+ write(ctx+0x9c,1);write(ctx+0x98,0);write(ctx+0xcc,0)
+ write(ctx+0x14,100,100,100,100)
+ last.clear();params.clear();priority.clear();accuracy.clear();powers.clear();effects.clear()
+ turn=0;foe=0;attackType=1;typeSeen=0;ability=0
+
+
+# Optional quick league. Both sides start with full HP. Simulated damage,
+# speeds and enemy policies are controlled inputs, not full game mechanics.
+def duel(seed,style):
+ global moves,hits,turn,foe
+ import random
+ rng=random.Random(seed)
+ reset()
+ moves=[33,53,98,245]
+ speed=rng.choice([50,90])
+ powers[a,12]=speed
+ priority.update({98:1,245:2,183:1})
+ for m in moves:params[m,3]=80
+ accuracy.update({33:rng.choice([70,80,90]),53:100,98:100,245:rng.choice([85,100])})
+ hits={33:rng.randint(48,102),53:rng.randint(30,75),98:rng.randint(18,45),
+       245:rng.randint(15,38),89:rng.randint(36,85),183:rng.randint(16,43)}
+ hp=100
+ team=[100,100] if style=='pivot' else [100]
+ # Fixed random rolls per side and turn for paired comparisons.
+ rolls=[(rng.randrange(100),rng.randint(100,117),rng.randint(100,117)) for _ in range(12)]
+ for turn,(chance,our_roll,their_roll) in enumerate(rolls):
+  powers[a,13]=hp;powers[b,13]=team[foe]
+  scores=rank()
+  move=moves[max(range(4),key=scores.__getitem__)]
+  reply=89
+  if style=='priority' and hp<=hits[183]:reply=183
+  if style=='alternate' and turn%2:reply=183
+  if style=='pivot' and turn%2 and team[1-foe]>0:
+   foe=1-foe
+   reply=0
+  first=not reply or (priority.get(move,0),speed)>(priority.get(reply,0),60)
+  last[a]=move;last[b]=reply
+  if not first:hp-=hits[reply]*their_roll//100
+  if hp<=0:return 0
+  if chance<accuracy[move]:team[foe]-=hits[move]*our_roll//100
+  if team[foe]<=0:
+   if len(team)==1 or team[1-foe]<=0:return 1
+   foe=1-foe;last[b]=0
+  elif first and reply:hp-=hits[reply]*their_roll//100
+  if hp<=0:return 0
+ return 0
+
+# Synthetic 3v3 with simultaneous choices. The opponent sees public types,
+# HP, speed estimates and revealed attacks, never the pending CPU action.
+party=[a,c,d]
+def damage(src,dst,m):
+ if m==14:return 0
+ eff=effects[params[m,0],100+dst if dst<12 else party[dst-12]]
+ return strength[src,m]*(1+boost[src])*(1<<eff)//8
+
+def match(seed,mirror):
+ global turn,foe,moves,bench,sets,boost,strength,typeSeen,attackType
+ import random
+ rng=random.Random(seed)
+ reset()
+ ids=[0,1,2,12,13,14]
+ types=[9,10,11]
+ # Each side has a lead, defensive pivot and fast priority cleaner.
+ def team():
+  order=rng.sample(types,3)
+  return [(t,rng.randint(35,55),rng.randint(23,38),rng.randint(15,28),
+           rng.randint(55,95)+(25 if i==2 else 0),rng.choice(types)) for i,t in enumerate(order)]
+ sides=[team(),team()]
+ if mirror:sides.reverse()
+ sets={};strength={};speed={};boost=dict.fromkeys(ids,0);hp=dict.fromkeys(ids,100)
+ known={i:[] for i in ids}
+ for i,(t,p,q,r,v,cov) in zip(ids,sides[0]+sides[1]):
+  speed[i]=v
+  slot=100+i if i<12 else party[i-12]
+  for j,mt in enumerate(types):effects[mt,slot]=[2,4,2][(j-types.index(t))%3]
+  effects[0,slot]=3
+  main=[7,127,75][types.index(t)]
+  alt=[424,401,402][types.index(cov)]
+  sets[i]=[main,alt,98,14]
+  for m,ty,power in [(main,t,p),(alt,cov,q),(98,0,r),(14,0,0)]:
+   params[m,0]=ty;params[m,2]=int(m!=14);params[m,3]=int(m!=14)*70
+   strength[i,m]=power
+ priority[98]=1
+ actor=12;foe=0
+ swapped=-5;previous=None;switches=0;reads=0;aiSwitches=0;setups=0
+ for turn in range(40):
+  # Randomness indexed by turn rather than how often a side switches.
+  roll1,roll2,bluff=rng.randint(100,117),rng.randint(100,117),rng.random()
+  active=party[actor-12]
+  for i in ids[3:]:
+   mon=party[i-12]
+   powers[mon,13]=hp[i];powers[mon,12]=speed[i]
+  powers[b,13]=hp[foe];powers[b,12]=speed[foe]
+  write(ctx+0xbc,active,b)
+  moves=sets[actor]
+  bench=[i-12 for i in ids[3:] if i!=actor and hp[i]>0]
+  typeSeen=params[last.get(b,0),0] if last.get(b) else 0
+  attackType=params[last.get(active,0),0] if last.get(active) else 0
+  # The player scouts with resistances, keeps the closer healthy,
+  # and sometimes stays in or predicts the previously observed pivot.
+  reserves=[i for i in ids[:3] if hp[i]>0 and i!=foe]
+  def threat(i):
+   seen=known[actor] or [sets[actor][0]]
+   return max(damage(actor,i,m) for m in seen)
+  def offense(i,dst):return max(damage(i,dst,m) for m in sets[i])
+  def quality(i):return offense(i,actor)-threat(i)+hp[i]//4-(15 if i==2 else 0)
+  faster=speed[foe]>speed[actor]
+  finish=damage(foe,actor,98)>=hp[actor]
+  hit=max(sets[foe][:3],key=lambda m:damage(foe,actor,m))
+  if finish:hit=98
+  pivot=None
+  if reserves and not finish and not (faster and offense(foe,actor)>=hp[actor]):
+   target=max(reserves,key=quality)
+   if (turn-swapped>=2 and quality(target)>quality(foe)+15 and
+       threat(target)<hp[target] and bluff>0.18):
+    pivot=target
+  if pivot is None and not finish:
+   if previous and hp[previous]>0 and previous!=actor and bluff<0.33 and offense(foe,actor)>60:
+    hit=max(sets[foe][:3],key=lambda m:damage(foe,previous,m));reads+=1
+   elif not boost[foe] and threat(foe)*3<hp[foe] and offense(foe,actor)<hp[actor]:hit=14
+  change=run('switchChoice',client,active,b,client+0x300)
+  if change:
+   slot=cpu.mem_read(client+0x300,1)[0]
+   assert slot in bench
+   previous=actor;boost[actor]=0;actor=12+slot
+   aiSwitches+=1;last[party[slot]]=0;move=None
+  else:
+   scores=rank()
+   move=moves[max(range(4),key=scores.__getitem__)]
+  if pivot is not None:
+   boost[foe]=0;foe=pivot;last[b]=0;swapped=turn;switches+=1;hit=None
+  actions=[(actor,foe,move,roll1),(foe,actor,hit,roll2)]
+  if (seed+turn)%2:actions.reverse()
+  for src,dst,m,roll in sorted(actions,key=lambda x:(priority.get(x[2],0),speed[x[0]]),reverse=True):
+   if not m or hp[src]<=0:continue
+   last[b if src<12 else party[src-12]]=m
+   if m==14:
+    boost[src]=min(3,boost[src]+1)
+    if src>=12:setups+=1
+   else:
+    if m not in known[src]:known[src].append(m)
+    hp[dst]=max(0,hp[dst]-damage(src,dst,m)*roll//100)
+  result=(switches,reads,aiSwitches,setups)
+  if not hp[foe]:
+   alive=[i for i in ids[:3] if hp[i]]
+   if not alive:return (1,0,0)+result
+   foe=max(alive,key=quality);last[b]=0
+  if not hp[actor]:
+   # A switch-in can faint on the same turn. Refresh both sides before
+   # asking the native replacement selector for a legal surviving slot.
+   bench=[i-12 for i in ids[3:] if hp[i]]
+   for i in ids[3:]:powers[party[i-12],13]=hp[i]
+   powers[b,13]=hp[foe]
+   typeSeen=params[last.get(b,0),0] if last.get(b) else 0
+   if not bench:return (0,1,0)+result
+   slots=client+0x300
+   cpu.mem_write(slots,bytes(bench))
+   run('replacements',client,slots,len(bench),b)
+   actor=12+cpu.mem_read(slots,1)[0]
+   assert hp[actor]
+   last[party[actor-12]]=0
+ return (0,0,1)+result
+
+if teams:
+ start,count=map(int,sys.argv[2:4])
+ stats=[match(seed,mirror) for seed in range(start,start+count) for mirror in (False,True)]
+ print('wins losses draws player_switches predictions cpu_switches cpu_boosts')
+ print(*map(sum,zip(*stats)))
+ sys.exit()
+if len(sys.argv)>1 and sys.argv[1]=='--league':
+ start,count=map(int,sys.argv[2:4])
+ for style in ['attack','priority','alternate','pivot']:
+  print(style,sum(duel(seed,style) for seed in range(start,start+count)), '/',count,flush=True)
+ sys.exit()
+
 mode=1
 assert rank()==(100,)*4 and switch()==7
 mode=2
@@ -122,14 +317,6 @@ assert rank()==(100,)*4
 print('OK: Challenge ARM hooks, KO, accuracy, priority, legal slots, status, doubles, ability memory, switch coverage and fallback')
 
 # Identical starting scores isolate the patch from the native Expert scripts.
-def reset():
- global turn,foe,typeSeen,attackType,ability
- cpu.mem_write(0x2184e00,bytes(2560))
- write(ctx+0x9c,1);write(ctx+0x98,0);write(ctx+0xcc,0)
- write(ctx+0x14,100,100,100,100)
- last.clear();params.clear();priority.clear();accuracy.clear();powers.clear();effects.clear()
- turn=0;foe=0;attackType=1;typeSeen=0;ability=0
-
 def loop(attack,cover,resistance=0,disabled=False,breakPattern=False,double=False):
  global turn,foe,attackType,moves,hits
  reset()
@@ -267,13 +454,16 @@ def finish(enemy_priority):
  global moves,hits
  reset()
  moves=[1,2,3,4];hits={1:60,2:52,3:41,4:0,33:60}
+ # Give the stronger opener slightly lower expected damage so that
+ # only a viable priority route can put it ahead of the reliable hit.
+ accuracy[1]=85
  last[b]=33;priority[3]=1;priority[33]=enemy_priority
  for m in moves[:3]:params[m,3]=80
  return rank()
 line=finish(0)
 assert line[0]>line[1],line
 blocked=finish(1)
-assert blocked[0]==blocked[1]<line[0],blocked
+assert blocked[0]<blocked[1] and blocked[0]<line[0],blocked
 print('OK: two-turn priority finish and opposing priority denial')
 
 reset()
@@ -303,3 +493,65 @@ assert stalled(12,True)==3
 assert stalled(45)==0
 assert stalled(100)==0
 print('OK: punish repeated weak attacks, legal hazard fallback, no free turn after a dangerous miss')
+
+reset()
+moves=[33,53,98,245];hits={33:102,53:80,98:101,245:100,183:90}
+priority.update({98:1,245:2,183:1})
+powers[a,13]=80;last[b]=183;accuracy[245]=75
+assert best(rank())==3
+reset()
+hits={33:52,53:60,98:10,245:15}
+for m in moves:params[m,3]=80
+accuracy[33]=85
+assert best(rank())==1
+print('OK: outrun lethal priority and break damage ties by accuracy')
+
+reset()
+moves=[33,53,98,14];hits={33:21,53:34,98:24,14:0}
+params[33,0]=9;params[53,0]=10;params[14,2]=0
+effects[9,100]=2
+powers[c,13]=45
+assert switch()==0
+powers[c,13]=100
+hits[53]=100
+assert switch()==0
+hits[53]=34
+assert switch()==1
+print('OK: keep a clean KO and reject an unsafe blind switch to an injured reserve')
+
+# Fighting (1) is resisted by Poison (3). An already revealed Psychic
+# attack (13) makes that same bench slot unsafe.
+def defensivePivot(attack,eff,cover=None):
+ global turn,typeSeen,moves,hits
+ reset()
+ moves=[33,53,98,14];hits={33:44,53:40,98:23,14:0,67:75,94:60}
+ params[14,2]=0
+ params[67,0]=attack;params[94,0]=cover
+ effects[attack,a]=4;effects[attack,c]=eff
+ if cover is not None:
+  effects[cover,c]=4
+  last[b]=94;typeSeen=cover
+  rank()
+  turn=1
+ last[b]=67;typeSeen=attack
+ return switch()
+assert defensivePivot(1,2)==1
+assert defensivePivot(1,2,13)==0
+# Mock the engine's effectiveness, independent of the randomized type chart.
+for attack in range(18):
+ for eff in range(6):
+  assert defensivePivot(attack,eff)==int(eff<3),(attack,eff)
+ for cover in range(18):
+  if cover!=attack:
+   assert defensivePivot(attack,2,cover)==0,(attack,cover)
+print('OK: 414 defensive pivot decisions across 18 types and revealed coverage')
+
+reset()
+moves=[33,53,98,14];hits={33:120,53:35,98:25,14:0,67:110}
+params[14,2]=0
+for m in moves[:3]:params[m,3]=70
+powers[a,12]=50;last[b]=67;priority[98]=1
+assert best(rank())==2
+write(ctx+0x1c,0)
+assert best(rank())==0
+print('OK: use priority before a lethal hit, retain KO with priority disabled')
