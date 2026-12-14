@@ -37,6 +37,7 @@ write(ctx+0x9c,1)
 write(ctx+0x94,1)
 write(ctx+0x14,100,100,100,100)
 turn=0;foe=0;attackType=1
+for mon in (a,b,c,d):cpu.mem_write(mon+0xfc,bytes([6]*7))
 publicTypes={}
 layers={};item=0
 mode=2
@@ -114,7 +115,8 @@ def rank():
 def switch():return run('switchChoice',client,a,b,client+0x300)
 def reset():
  global turn,foe,typeSeen,attackType,ability
- cpu.mem_write(0x2184e00,bytes(2560))
+ cpu.mem_write(0x2185600,bytes(2560))
+ for mon in (a,b,c,d):cpu.mem_write(mon+0xfc,bytes([6]*7))
  write(ctx+0x9c,1);write(ctx+0x98,0);write(ctx+0xcc,0)
  write(ctx+0x14,100,100,100,100)
  publicTypes.clear();last.clear();params.clear();priority.clear();accuracy.clear();powers.clear();effects.clear()
@@ -613,3 +615,44 @@ assert openingPivot((3,3))==0
 assert openingPivot((1,3))==openingPivot((3,1))==1
 assert openingPivot((1,3),60)==0
 print('OK: both public types, slower attacker, guaranteed priority KO')
+
+# Native stage bytes are neutral at 6. A fast healthy bench with coverage
+# exists, but an ordinary neutral matchup should not trigger a reset.
+def weakened(stage,category,move,slow=True):
+ global moves,hits
+ reset()
+ moves=[33,53,98,4];hits={33:38,53:34,98:18,4:0}
+ for m in moves[:3]:params[m,2]=category
+ params[move,2]=0;last[b]=move
+ powers[a,12]=25 if slow else 90;powers[c,12]=95
+ cpu.mem_write(a+0xfc,bytes([stage]))
+ return switch()
+assert weakened(6,1,182)==0
+assert weakened(4,1,182)==1 and weakened(4,2,182)==0
+assert weakened(5,1,45)==1 and weakened(5,2,45)==0
+assert weakened(6,1,14)==1
+reset()
+moves=[33,98,114,4];hits={33:38,98:15}
+priority[98]=1;params[114,2]=params[14,2]=0;last[b]=14
+assert best(rank())==2
+reset()
+powers[a,13]=19;powers[a,12]=40
+moves=[33,98,4,182];hits={33:70,98:15}
+priority[98]=1
+assert best(rank())==0
+print('OK: stage drops, reduced speed, opposing setup, Haze and nonlethal priority')
+
+def dragon(roll):
+ global moves,hits,turn,foe,attackType
+ reset()
+ moves=[517,58,98,4];hits={517:90,58:28,98:10}
+ for m,t,p in [(517,9,100),(58,14,90),(98,0,40)]:
+  params[m,0]=t;params[m,3]=p
+ accuracy[517]=50;effects[9,100]=4;effects[9,101]=2;effects[14,101]=4
+ write(ctx+0xcc,roll)
+ rank()
+ turn=1;foe=1;last[a]=517;attackType=9;rank()
+ turn=2;foe=0;last[a]=58;attackType=14
+ return best(rank())
+assert {dragon(i) for i in range(4)}=={0,1}
+print('OK: vary Inferno vs Ice Beam after one revealed Dragon pivot')

@@ -3,7 +3,11 @@ typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned int u32;
 typedef void *P;
+#ifdef SIX_TEST
+#include "six-engine.h"
+#else
 #define F(x,t,...) ((t(*)(__VA_ARGS__))((x)|1))
+#endif
 #define STAT F(0x21bb1b4,u32,P,u32)
 #define HP(m) STAT(m,13)
 #define PARAM F(0x2021280,int,u16,u32)
@@ -22,6 +26,7 @@ typedef struct {
     u8 pad3[0x14];
     P flow,party,self,target;
 } AI;
+#ifndef SIX_TEST
 _Static_assert(__builtin_offsetof(AI,self)==0xbc,"AI layout");
 
 static __attribute__((noinline)) int challenge(u32 type){
@@ -31,6 +36,9 @@ static __attribute__((noinline)) int challenge(u32 type){
     P keys=F(0x20104a4,P,P)(*game);
     return keys&&F(0x2010528,u32,P)(keys)==2;
 }
+#else
+static int challenge(u32 type){return type==1;}
+#endif
 static __attribute__((noinline)) u32 damage(P flow,P a,P b,u16 move){
     // Native AI KO command, effectiveness enabled and minimum roll.
     return F(0x21ab954,u32,P,u8,u8,u16,u32,u32)(flow,ID(a),ID(b),move,1,0);
@@ -45,9 +53,15 @@ ENTRY u32 expertFlags(AI *ai,u32 flags){
 // The installer appends zero-initialized memory to overlay 170, reloaded per battle.
 // Keep only revealed moves, indexed by battle mon ID rather than field position.
 typedef struct {u16 moves[4];u32 types;u16 species,ability;u8 lastOut,form;} Seen;
+#ifdef SIX_TEST
+static Seen roster[25];
+#define SEEN roster
+#else
+#define SEEN ((Seen *)0x02185600)
+#endif
 static __attribute__((noinline)) Seen *observe(P b){
     u32 id=ID(b);
-    Seen *s=&((Seen *)0x02184e00)[id<24?id:24];
+    Seen *s=&SEEN[id<24?id:24];
     u16 species=F(0x21bac44,u16,P)(b);
     u8 form=STAT(b,19);
     if(s->species!=species||s->form!=form){
@@ -93,7 +107,14 @@ typedef struct {
     u16 previousHP;
 } History;
 typedef struct {History lane[4];u16 switchedAt[2];u8 switched[2];} Memory;
-#define MEMORY ((Memory *)0x02185000)
+#ifdef SIX_TEST
+static Memory memory;
+#define MEMORY (&memory)
+#define ROLL(ai) roll
+#else
+#define MEMORY ((Memory *)0x02185800)
+#define ROLL(ai) (*(u32 *)((u8 *)ai+0xcc))
+#endif
 _Static_assert(sizeof(Memory)<=0x800,"overlay memory");
 #define MATCH(t,pair) F(0x21bd1b0,u32,u32,u32)(t,pair)
 static History *lane(u32 self,u32 target){
@@ -196,7 +217,7 @@ static __attribute__((noinline)) Pattern *learn(History *h,P a,P b,u32 turn,u32 
             if(old->incoming==foe&&h->predicted){
                 old->turn=turn;
             }else if((MATCH(type,pair)<3&&MATCH(type,pair)<MATCH(type,h->previousPair))||immune(type,seen->ability)){
-                if(old->incoming!=foe||old->type!=type||(u16)(turn-old->turn)>8){old->count=0;old->calledBluff=0;}
+                if(old->incoming!=foe||old->type!=type||(u16)(turn-old->turn)>32){old->count=0;old->calledBluff=0;}
                 old->incoming=foe;old->type=type;old->turn=turn;
                 if(old->count<3)old->count++;
             }else if(old->count)old->count--;
@@ -241,7 +262,7 @@ static __attribute__((noinline)) Pattern *learn(History *h,P a,P b,u32 turn,u32 
     }
     u8 context=(HP(b)*2<=STAT(b,14))|((HP(a)*2<=STAT(a,14))<<1);
     forecast(h,context);
-    if((u16)(turn-p->turn)>8){p->count=0;p->calledBluff=0;}
+    if((u16)(turn-p->turn)>32){p->count=0;p->calledBluff=0;}
     h->lastContext=context;
     h->previousPair=F(0x21baffc,u16,P)(b);
     h->turn=turn;h->foe=foe;h->actor=actor;h->predicted=0;
@@ -290,11 +311,14 @@ static __attribute__((noinline)) void breakCycle(AI *ai,Pattern *p){
             if(m==14||m==347||m==349||m==417||m==483||m==504)best=i;
         }else if(m==269||m==227)ai->score[i]+=20; // Taunt or Encore
     }
-    if(guard&&best>=0&&(*(u32 *)((u8 *)ai+0xcc)&3)!=3)ai->score[best]=score+16;
+    if(guard&&best>=0&&(ROLL(ai)&3)!=3)ai->score[best]=score+16;
 }
 static __attribute__((noinline)) void predict(AI *ai,Pattern *p){
     // Require two independent examples before committing to coverage.
-    if(!p||p->count<2)return;
+    if(!p||!p->count)return;
+    // A single scouted switch is a soft read, never a reason to throw a KO.
+    int probe=p->count==1;
+    if(probe&&(ai->style||!(ROLL(ai)&1)))return;
     if(p->calledBluff){
         // Keep the direct attack on the next repeat, then reassess.
         p->calledBluff=0;
@@ -313,12 +337,17 @@ static __attribute__((noinline)) void predict(AI *ai,Pattern *p){
         if(eff<3)continue;
         int power=PARAM(m,3),accuracy=PARAM(m,4);
         if(power<2)continue;
+        if(probe&&(ai->score[i]<90||(eff==3&&accuracy&&accuracy<90)))continue;
         int merit=(eff-2)*power*(accuracy?accuracy:100);
         if(merit>value){value=merit;choice=i;}
     }
     if(top<0||choice<0||choice==top||PARAM(MOVE(ai->self,top),0)!=p->type)return;
     // The native selector breaks ties. Occasionally keep the direct line.
-    if(p->count==3&&(*(u32 *)((u8 *)ai+0xcc)&3)==3)return;
+    if(probe&&best>=400){
+        int acc=PARAM(MOVE(ai->self,top),4);
+        if(!acc||acc>=80)return;
+    }
+    if(p->count==3&&(ROLL(ai)&3)==3)return;
     ai->score[choice]=best+12;
     lane(ai->selfPos,ai->targetPos)->predicted=1;
 }
@@ -531,7 +560,7 @@ ENTRY void rankMoves(AI *ai){
            move!=566&&move!=91&&move!=19&&move!=340&&move!=291&&
            move!=38&&move!=528&&move!=344&&move!=36&&move!=457&&move!=452){
             if(priority>0)quick|=PARAM(move,2);
-            if(hit*10>=STAT(b,14)*3)strong=1;
+            if(hit*10>=STAT(b,14)*6)strong=1;
             ours[i].hit=hit;ours[i].priority=priority;ours[i].accuracy=acc;
         }
         if(hit>=hp){
@@ -544,11 +573,11 @@ ENTRY void rankMoves(AI *ai){
                 ai->score[i]+=65;
         }else{
             int reward=hit*2>=hp?7:hit*3>=hp?4:1;
-            if(lethal&&priority>0)reward+=6;
+            if(lethal&&priority>0&&STAT(a,12)<=STAT(b,12))reward+=3;
             // A real priority hit can be the last chance to deal damage.
             if(!ai->style&&priority>0&&move!=389&&ai->score[i]>=85&&
-               ((priority>urgentTier&&STAT(a,12)<=STAT(b,12)&&
-                 (urgentTier>=0||HP(a)*5<=STAT(a,14)))||(HP(a)*4<=STAT(a,14)&&(priorityRisk||STAT(a,12)<=STAT(b,12)))))reward+=500;
+               urgentTier>=0&&priority>urgentTier&&STAT(a,12)<=STAT(b,12))
+                reward+=lethal?45:7;
             if(!ai->style&&ours[i].hit&&ai->score[i]>=85){
                 // Prefer consistent damage across moves in the same KO band.
                 u32 value=hit*acc;
@@ -559,7 +588,12 @@ ENTRY void rankMoves(AI *ai){
             if(ai->score[i]<1)ai->score[i]=1;
         }
     }
-    if(bestSlot>=0)ai->score[bestSlot]+=5;
+    if(bestSlot>=0){
+        ai->score[bestSlot]+=5;
+        for(int i=0;i<4;i++)if(ours[i].hit&&ours[i].priority&&ours[i].hit<hp&&
+            ours[i].hit*ours[i].accuracy*2<pressure&&!lethal&&ai->score[i]>24)
+            ai->score[i]-=20;
+    }
     // Keep an immediate KO unless a legal faster action can pre-empt
     // an observed lethal threat. Never discard all our damaging moves.
     if(!ai->style&&lethal&&quick&&STAT(a,12)<STAT(b,12)&&urgentTier==0){
@@ -567,8 +601,15 @@ ENTRY void rankMoves(AI *ai){
             ai->score[i]+=430;
     }
     if(pattern&&!ai->style)plan(ai,ours,theirs,danger);
+    if(!ai->style&&boostClass(LAST(b))){
+        for(int i=0;i<4;i++)if(ai->initial[i]>0&&ai->score[i]>=85&&PP(a,i)){
+            u16 m=MOVE(a,i);
+            if(m==114||m==46||m==18||m==269||m==227||m==499||m==244)
+                ai->score[i]+=38;
+        }
+    }
     breakCycle(ai,pattern);
-    if(pattern&&ai->style==0&&!pattern->calledBluff&&exploit(ai,lane(ai->selfPos,ai->targetPos),danger,strong?0:quick))return;
+    if(pattern&&ai->style==0&&!boostClass(LAST(b))&&!pattern->calledBluff&&exploit(ai,lane(ai->selfPos,ai->targetPos),danger,strong&&(!danger||danger*3>=HP(a))?0:quick))return;
     History *reads=lane(ai->selfPos,ai->targetPos);
     if(!ai->style&&(reads->caution&(1u<<reads->age))){
         if(pattern)pattern->calledBluff=0;
@@ -604,6 +645,19 @@ static __attribute__((noinline)) int typeEdge(P source,P target){
     u32 pair=F(0x21baffc,u16,P)(target);
     return (t<18&&MATCH(t,pair)>3)||(s!=t&&s<18&&MATCH(s,pair)>3);
 }
+// BattleMon stage bytes used by 0x21bb1b4. Neutral = 6. Ignore drops
+// to the unused attacking stat and keep the option to secure a KO.
+static int stage(P mon,int offset){
+#ifdef SIX_TEST
+    return offset==0xfc?6-M(mon)->drop+2*M(mon)->stage:6;
+#else
+    return ((u8*)mon)[offset];
+#endif
+}
+static int lastDrop(P b){
+    u16 m=LAST(b);
+    return m==45||m==204||m==297||m==608||m==555||m==568;
+}
 ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     if(ID(a)<12||!challenge(F(0x219bed4,u32,P)(*client)))
         return F(0x21b5514,int,P,P,P,u8 *)(client,a,b,slot);
@@ -624,7 +678,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     F(0x21b4a24,u8,P,P,u8 *)(client,a,usable);
     u32 best=0;
     Seen *seen=observe(b);
-    int coverage=0,matchup=0;
+    int coverage=0,matchup=0,category=0;
     u32 fin=0;
     for(u32 i=0;i<4;i++){
         u16 move=MOVE(a,i);
@@ -634,12 +688,17 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
             if(hit&&(mt>=18||(EFFECT(mt,b)>=3&&!immune(mt,seen->ability))))coverage=1;
             if(mt<18&&EFFECT(mt,b)!=3)matchup=1;
             if((signed char)PARAM(move,6)>0&&hit>fin)fin=hit;
-            if(hit>best)best=hit;
+            if(hit>best){best=hit;category=PARAM(move,2);}
         }
     }
     History *h=lane(self,target);
     if(style<=1)learn(h,a,b,turn,target,style==1,seen);
-    if(style==0&&best<HP(b)&&opening(h)&&HP(a)*2>STAT(a,14)){
+    int drop=stage(a,category==2?0xfe:0xfc);
+    int setup=boostClass(LAST(b))||stage(b,0xfc)>=8||stage(b,0xfe)>=8;
+    int reset=!style&&best*2<HP(b)&&
+        (drop<=4||(drop==5&&lastDrop(b))||stage(a,0xfd)<=4||stage(a,0xff)<=4||
+         stage(a,0x100)<=4||stage(a,0x101)<=4||setup);
+    if(!reset&&!setup&&style==0&&best<HP(b)&&opening(h)&&HP(a)*2>STAT(a,14)){
         int safe=1;
         for(int k=0;k<4&&seen->moves[k];k++){
             u16 m=seen->moves[k];
@@ -681,9 +740,9 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     int slower=STAT(a,12)<STAT(b,12),faster=STAT(a,12)>STAT(b,12);
     int weak=!style&&typeEdge(b,a);
     int stalled=!style&&matchup&&best*10<STAT(b,14)*(weak?(faster?7:15):(faster?4:6));
-    int wall=(!coverage&&best*2<HP(b))||stalled;
+    int wall=reset||(!coverage&&best*2<HP(b))||stalled;
     if(!window&&best>=HP(b)&&(!stalled||!slower||fin>=HP(b)))return 0;
-    if(stalled){
+    if(stalled&&!reset){
         // Keep pressure after setup. Don't hand the opponent a second boost.
         if(HP(a)*10<=STAT(a,14)*(weak?3:5)||boostClass(LAST(b)))return 0;
         if(boostClass(LAST(a))&&best*20>=HP(b)*13)return 0;
@@ -710,7 +769,8 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
         if(!c||!HP(c))continue;
         u32 own=STAT(c,17);
         u32 eff=type>=18?3:immune(type,own)?0:EFFECT(type,c);
-        if(!window&&eff>=(wall?4:3))continue;
+        if(eff>=(wall||window?4:3))continue;
+        if(reset&&setup&&STAT(c,12)<=STAT(b,12)&&eff>=3)continue;
         u32 entry=entryCost(flow,self,c,own);
         if(HP(c)<=entry||(HP(c)-entry)*(window||stalled?2:4)<=STAT(c,14))continue;
         if(seen->lastOut==1+ID(c))continue;
@@ -725,6 +785,8 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
             fast*8+(entry==0?2:0)+(eff<3?15:0):1;
         if((HP(c)-entry)*4>=STAT(c,14)*3)score+=10;
         if(!style&&good&&typeEdge(c,b))score+=15;
+        if(!style&&typeEdge(b,c)&&eff>=3)continue;
+        if(!style&&HP(c)*3<STAT(c,14)&&!fast&&eff)continue;
         if(score>high){*slot=j;high=score;}
     }
     if(high){seen->lastOut=1+ID(a);MEMORY->switchedAt[index]=turn;MEMORY->switched[index]=1;}
@@ -744,7 +806,7 @@ ENTRY void replacements(P *client,u8 *slots,u32 n,P b){
     u32 future=0,covered=0,shared=0,masks[6];
     int scores[6];
     if(!F(0x219bd80,u32,P)(*client)){
-        for(int k=0;k<12;k++)if(k!=ID(b))future|=((Seen *)0x02184e00)[k].types;
+        for(int k=0;k<12;k++)if(k!=ID(b))future|=SEEN[k].types;
         future&=~seen->types;
     }
     int best=-1000;u32 pick=0;
@@ -756,7 +818,23 @@ ENTRY void replacements(P *client,u8 *slots,u32 n,P b){
         u32 own=STAT(c,17),cost=entryCost(flow,1,c,own);
         if(HP(c)<=cost)continue;
         int score=F(0x21b5880,int,P,P,P,u32)(client,c,b,4)?4:0;
-        if(STAT(c,12)>STAT(b,12))score++;
+        if(STAT(c,12)>STAT(b,12))score+=6;
+        if(typeEdge(c,b))score+=4;
+        if(!F(0x219bd80,u32,P)(*client)){
+            // Look at our actual available coverage, not just STAB.
+            int pressure=0;
+            for(int j=0;j<4;j++){
+                u16 m=MOVE(c,j);
+                if(!m||!PP(c,j)||PARAM(m,3)<2)continue;
+                u32 mt=PARAM(m,0);
+                if(mt>=18||immune(mt,seen->ability))continue;
+                int e=EFFECT(mt,b);
+                int power=PARAM(m,3);
+                int merit=e>=4?(power>=70?9:5):e==3?2:0;
+                if(merit>pressure)pressure=merit;
+            }
+            score+=pressure;
+        }
         if(typeEdge(b,c))score-=5;
         if((HP(c)-cost)*4<STAT(c,14))score-=2;
         for(int t=0;t<18;t++)if(seen->types&(1u<<t)){
@@ -776,9 +854,12 @@ ENTRY void replacements(P *client,u8 *slots,u32 n,P b){
     }
     u8 tmp=slots[0];slots[0]=slots[pick];slots[pick]=tmp;
 }
+#ifndef SIX_TEST
 __attribute__((naked,used)) void setupHook(void){
     __asm__ volatile("push {r2,r3,r5,lr}\nmovs r0,r4\nldr r1,[r4,#64]\nbl expertFlags\nstr r0,[r4,#64]\nmovs r1,#4\npop {r2,r3,r5,pc}");
 }
 __attribute__((naked,used)) void scoreHook(void){
     __asm__ volatile("push {r2,r3,r4,lr}\nmovs r0,r5\nbl rankMoves\nldr r0,[r5,#4]\nmovs r1,#0\npop {r2,r3,r4,pc}");
 }
+
+#endif
