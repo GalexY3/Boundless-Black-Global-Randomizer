@@ -6,7 +6,7 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## 1.7.26
 
-En individuales, la IA de Reto tiene en cuenta la precisión al comparar ataques de daño parecido. Puede preparar un remate con prioridad desde el primer turno y distinguir entre distintos niveles de prioridad si ya conoce un ataque peligroso. También busca un relevo cuando el rival resiste parte de sus ataques y ninguno le quita el 40 % de sus PS actuales. Si desconoce la amenaza, evita arriesgar un relevo herido. El actualizador migra la IA instalada.
+En individuales, la IA de Reto compara la precisión de sus ataques, prepara remates con prioridad y busca relevos cuando el rival resiste parte de sus movimientos. Puede responder a un cambio con otro y evita enviar a un compañero débil a una cobertura ya revelada. También valora potenciarse si puede rematar con prioridad y el daño esperado es bajo. El actualizador migra la IA instalada.
 
 ## 1.7.25
 
