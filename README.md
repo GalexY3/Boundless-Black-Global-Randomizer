@@ -4,6 +4,10 @@
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
 
+## 1.7.37
+
+After an Attack or Special Attack boost, Challenge scans the ROM move table for plausible damaging priority. Species does not limit the search. Once all four moves are revealed, only observed moves count.
+
 ## 1.7.36
 
 In Challenge singles, the AI checks priority before committing to a knockout. Against a boosted opponent it can look for a resistance to plausible physical priority, including moves outside the species' usual learnset.

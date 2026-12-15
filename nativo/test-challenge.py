@@ -128,24 +128,32 @@ def reset():
  turn=0;foe=0;attackType=1;typeSeen=0;ability=0
 
 if priority_switch:
- def case(revealed=False,boost=False,damage=115,resist=True,ours=0,theirs=1):
+ def case(revealed=False,boost=False,damage=115,resist=True,ours=0,theirs=1,attack=183,kind=1,move_type=1,full=False):
   global moves,hits,typeSeen
   reset()
   moves=[33,98,4,182]
-  hits={33:120,98:105,183:damage,4:0,182:0}
-  priority[98]=ours;priority[183]=theirs
-  params[183,0]=1;typeSeen=1
+  hits={33:120,98:105,attack:damage,4:0,182:0}
+  priority[98]=ours;priority[attack]=theirs
+  params[attack,0]=move_type;params[attack,2]=kind;params[attack,3]=40
+  typeSeen=move_type
   powers[a,12]=80
   publicTypes[b]=(9,9)
-  effects[1,a]=4;effects[1,c]=2 if resist else 3
-  if boost:cpu.mem_write(b+0xfc,bytes([8]))
-  if revealed:last[b]=183
+  effects[move_type,a]=4;effects[move_type,c]=2 if resist else 3
+  if boost:cpu.mem_write(b+(0xfc if kind==1 else 0xfe),bytes([8]))
+  if full:
+   for move in (14,33,53,182):
+    last[b]=move
+    rank()
+  if revealed:last[b]=attack
   return switch()
  results=[case(revealed=True),case(boost=True),case(),case(boost=True,damage=30),
           case(boost=True,resist=False),case(revealed=True,ours=1),
-          case(revealed=True,ours=1,theirs=2)]
+          case(revealed=True,ours=1,theirs=2),
+          case(boost=True,attack=425,move_type=7),
+          case(boost=True,attack=909,kind=2,move_type=12),
+          case(boost=True,attack=425,move_type=7,full=True)]
  print('Priority switch decisions:',results)
- if not archive:assert results==[1,1,0,0,0,0,1]
+ if not archive:assert results==[1,1,0,0,0,0,1,1,1,0]
  sys.exit()
 
 

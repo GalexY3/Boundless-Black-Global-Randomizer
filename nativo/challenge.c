@@ -795,8 +795,8 @@ static __attribute__((noinline)) int benchPressure(P c,P b,Seen *seen){
     }
     return pressure;
 }
-// Use revealed attacks first. After a boost, consider common physical
-// priority as a possibility when its type threatens an immediate KO.
+// Boundless v1.0.1 has 920 move records, including the empty record 0.
+// An unknown slot can carry any move in that table, regardless of species.
 static __attribute__((noinline)) u16 priorityThreat(P flow,P a,P b,Seen *seen,int finishTier){
     int faster=STAT(a,12)>STAT(b,12);
     for(int i=0;i<4;i++){
@@ -806,14 +806,21 @@ static __attribute__((noinline)) u16 priorityThreat(P flow,P a,P b,Seen *seen,in
         if(tier>0&&(tier>finishTier||(tier==finishTier&&!faster))&&
            damage(flow,b,a,move)*6>=HP(a)*5)return move;
     }
-    if(stage(b,0xfc)<8||finishTier>1||(finishTier==1&&faster))return 0;
-    u16 move=183; // Mach Punch
-    for(int i=0;i<3;i++){
-        if((signed char)PARAM(move,6)>0&&EFFECT(PARAM(move,0),a)>3&&
-           damage(flow,b,a,move)*6>=HP(a)*5)return move;
-        move=i?453:420; // Ice Shard, Aqua Jet
+    int physical=stage(b,0xfc)>=8,special=stage(b,0xfe)>=8;
+    if((!physical&&!special)||seen->moves[3])return 0;
+    u16 threat=0;
+    u32 worst=HP(a)*5;
+    for(u16 move=1;move<920;move++){
+        int tier=(signed char)PARAM(move,6);
+        if(tier<=0||tier<finishTier||(tier==finishTier&&faster))continue;
+        int kind=PARAM(move,2);
+        if((kind==1?!physical:kind!=2||!special)||PARAM(move,3)<2)continue;
+        if((move==252||move==660)&&LAST(b))continue; // First turn only.
+        if(EFFECT(PARAM(move,0),a)<=3)continue;
+        u32 hit=damage(flow,b,a,move)*6;
+        if(hit>=worst){worst=hit;threat=move;}
     }
-    return 0;
+    return threat;
 }
 ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     if(ID(a)<12||!challenge(F(0x219bed4,u32,P)(*client)))
