@@ -97,6 +97,11 @@ function terrainDamage(p,m,d,publicOnly=false){
   ?Math.floor(d*1.3):d;
 }
 function fails(p,q,m){
+ if(m.status==='slp'&&m.target==='normal'){
+  if(q.status||['insomnia','vitalspirit','sweetveil','comatose'].includes(q.shown))return 'No puede dormirse';
+  if(m.flags.powder&&(q.hasType('Grass')||q.shown==='overcoat'))return 'Inmune al polvo';
+ }
+ if(m.id==='poltergeist'&&q.itemGone)return 'Objeto perdido';
  if((m.id==='fakeout'||m.id==='firstimpression')&&p.activeMoveActions>0)return 'Solo al entrar';
  if(m.id==='synchronoise'&&!p.getTypes().some(t=>q.hasType(t)))return 'Sin tipo compartido';
  return '';

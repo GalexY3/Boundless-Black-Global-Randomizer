@@ -986,3 +986,19 @@ assert leadRocks(90,35,1)!=1
 assert leadRocks(90,35,now=3)!=1
 assert leadRocks(90,120)==0
 print('OK: fast lead, existing rocks, later turns and immediate KO')
+
+def sleepOpening(types,speed):
+ global moves,hits,turn
+ reset()
+ turn=1
+ moves=[33,79,4,182]
+ params[33,3]=70
+ params[79,2]=0
+ publicTypes[b]=types
+ powers[a,12]=speed
+ hits={33:35,79:0,4:0,182:0}
+ return best(rank())
+assert sleepOpening((9,9),90)==1
+assert sleepOpening((9,11),90)!=1
+assert sleepOpening((9,9),10)!=1
+print('OK: fast sleep opportunity, secondary Grass type and slower attacker')

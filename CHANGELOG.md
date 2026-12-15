@@ -4,6 +4,10 @@ Cambios del randomizador para Boundless Black 2. La última versión pública se
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
 
+## 1.7.46
+
+En individuales, Reto valora dormir al rival cuando es más rápido y sus ataques directos hacen poco daño. No bonifica Somnífero ni Espora contra tipos Planta. El simulador descarta Poltergeist tras observar la pérdida del objeto rival.
+
 ## 1.7.45
 
 En individuales, Reto valora abrir con Trampa Rocas cuando es más rápido, estima poco daño directo y no detecta peligro inmediato. Respeta las rocas ya puestas y los remates disponibles.

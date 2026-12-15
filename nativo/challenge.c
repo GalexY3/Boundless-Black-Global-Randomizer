@@ -581,6 +581,11 @@ static __attribute__((noinline)) int exposure(P source,P target){
 static __attribute__((noinline)) int typeEdge(P source,P target){return exposure(source,target)>3;}
 // Estimate which side gets the last hit using only visible stages, speed,
 // typing and the strongest revealed damage. Preserve Expert vetoes.
+static int powderTarget(P b){
+    u8 t,s;
+    F(0x21bafa8,void,P,u8*,u8*)(b,&t,&s);
+    return t!=11&&s!=11;
+}
 static __attribute__((noinline)) int tempo(AI *ai,Route *ours,u32 danger,int priorityRisk){
     P a=ai->self,b=ai->target;
     int fast=STAT(a,12)>STAT(b,12),risk=exposure(b,a);
@@ -597,7 +602,7 @@ static __attribute__((noinline)) int tempo(AI *ai,Route *ours,u32 danger,int pri
         if(!m)continue;
         if(boostClass(m)&&m!=LAST(a))boost=i;
         if(ai->score[i]>=95&&LAST(a)!=m&&
-           ((m==86&&!fast)||
+           ((m==86&&!fast)||(fast&&(m==95||((m==79||m==147)&&powderTarget(b))))||
             (life*2<max&&PARAM(m,26)>0&&PARAM(m,27)==7)||
             // A fast lead can punish later switches if direct damage is low.
             ((m==115||m==113||m==564||(m==446&&fast&&!LAYERS(ai->flow,ai->targetPos,8)))&&
@@ -667,6 +672,7 @@ ENTRY void rankMoves(AI *ai){
     if(shown)seen->ability=shown;
     Pattern *pattern=ai->style<=1?learn(lane(ai->selfPos,ai->targetPos),ai->flow,a,b,
         F(0x21abc78,u16,P)(ai->flow),ai->targetPos,ai->style==1,seen):0;
+    u32 speedA=STAT(a,12),speedB=STAT(b,12);
     u32 own=STAT(a,17);
     int bypass=own==104||own==163||own==164;
     P ally=0,other=0;
@@ -717,7 +723,7 @@ ENTRY void rankMoves(AI *ai){
             // Protect, Detect and King's Shield can buy a Speed Boost turn.
             if(move==182||move==197||move==588){
                 if(move==last)ai->score[i]=1;
-                else if(own==3&&STAT(a,12)<=STAT(b,12))ai->score[i]+=12;
+                else if(own==3&&speedA<=speedB)ai->score[i]+=12;
             }else if(PARAM(move,26)>0&&PARAM(move,27)==7){
                 if(HP(a)*4>=STAT(a,14)*3)ai->score[i]=1;
                 else if(!lethal&&HP(a)*2<STAT(a,14))ai->score[i]+=9;
@@ -790,20 +796,20 @@ ENTRY void rankMoves(AI *ai){
             // A two-turn attack is not a guaranteed immediate finish.
             if(!ai->style&&charge){ai->score[i]+=16;continue;}
             if(!ai->style&&immediate&&acc==100&&ours[i].hit&&priority==0)ai->score[i]+=6;
-            int urgent=priorityRisk||STAT(a,12)<=STAT(b,12);
+            int urgent=priorityRisk||speedA<=speedB;
             ai->score[i]+=300+acc+(priority>0?(urgent?24:3):priority<0?-40:0);
             // A more accurate KO is worthless if it never gets to move.
             if(!ai->style&&urgentTier!=-8&&
-               (priority>urgentTier||(priority==urgentTier&&STAT(a,12)>STAT(b,12))))
+               (priority>urgentTier||(priority==urgentTier&&speedA>speedB)))
                 ai->score[i]+=65;
         }else{
             int reward=hit*2>=hp?7:hit*3>=hp?4:1;
             // Fake Out buys chip on entry. Retain the native veto and known flinch immunities.
             if(!ai->style&&move==252&&ai->score[i]>=95&&seen->ability!=39&&seen->ability!=19)reward+=108;
-            if(lethal&&priority>0&&STAT(a,12)<=STAT(b,12))reward+=3;
+            if(lethal&&priority>0&&speedA<=speedB)reward+=3;
             // A real priority hit can be the last chance to deal damage.
             if(!ai->style&&priority>0&&move!=389&&ai->score[i]>=85&&
-               urgentTier>=0&&priority>urgentTier&&STAT(a,12)<=STAT(b,12))
+               urgentTier>=0&&priority>urgentTier&&speedA<=speedB)
                 reward+=lethal?45:7;
             if(!ai->style&&immediate&&PARAM(move,3)>1&&ai->score[i]>=85){
                 // Prefer consistent damage across moves in the same KO band.
@@ -824,7 +830,7 @@ ENTRY void rankMoves(AI *ai){
     }
     // Keep an immediate KO unless a legal faster action can pre-empt
     // an observed lethal threat. Never discard all our damaging moves.
-    if(!ai->style&&quick&&STAT(a,12)<STAT(b,12)&&urgentTier<=0&&
+    if(!ai->style&&quick&&speedA<speedB&&urgentTier<=0&&
        (lethal||stage(b,0xfc)>=8||stage(b,0xfe)>=8)){
         for(int i=0;i<4;i++)if(ours[i].hit&&ours[i].priority>0&&ai->score[i]>85)
             ai->score[i]+=430;
@@ -963,7 +969,8 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     u16 urgent=!style?priorityThreat(flow,a,b,seen,finishTier):0;
     int drop=stage(a,category==2?0xfe:0xfc);
     // In singles, respond to the first offensive stage, including Calm Mind.
-    int setup=offensive(b)||(stage(b,0x100)>6&&STAT(a,12)<=STAT(b,12))||
+    u32 ourSpeed=STAT(a,12),theirSpeed=STAT(b,12);
+    int setup=offensive(b)||(stage(b,0x100)>6&&ourSpeed<=theirSpeed)||
         (category==1?stage(b,0xfd)>6:category==2&&stage(b,0xff)>6);
     int reset=!style&&best*2<HP(b)&&
         (drop<=4||(drop==5&&lastDrop(b))||stage(a,0xfd)<=4||stage(a,0xff)<=4||
@@ -1016,7 +1023,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
         }
     }
     // A nominal KO is not secure when the opponent can act first.
-    int slower=STAT(a,12)<STAT(b,12),faster=STAT(a,12)>STAT(b,12);
+    int slower=ourSpeed<theirSpeed,faster=ourSpeed>theirSpeed;
     int weak=!style&&typeEdge(b,a);
     int stalled=!style&&(pressureType(b,a)<18?
         (weak||(!faster&&best<HP(b))||best*2<HP(b)):
@@ -1039,7 +1046,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     u32 risk=type<18?EFFECT(type,a):3;
     int pivot=!urgent&&!style&&!window&&type<18&&!reset;
     if(!window&&!wall&&(risk<3||(risk==3&&best*3>=HP(b))))return 0;
-    if(window&&F(0x21b5880,int,P,P,P,u32)(client,a,b,4)&&STAT(a,12)>STAT(b,12))return 0;
+    if(window&&F(0x21b5880,int,P,P,P,u32)(client,a,b,4)&&ourSpeed>theirSpeed)return 0;
     u8 slots[6];
     u32 n=F(0x21b5bec,u32,P,u8 *)(client,slots),high=0;
     if(n>6)return 0;
@@ -1050,7 +1057,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
         if(!c||!HP(c))continue;
         u32 own=STAT(c,17);
         u32 eff=type>=18?3:immune(type,own)?0:EFFECT(type,c);
-        int fast=STAT(c,12)>STAT(b,12);
+        int fast=STAT(c,12)>theirSpeed;
         if(pivot){
             if(risk<3||stage(a,0xfc)>6||stage(a,0xfe)>6)continue;
             if(risk==3&&!weak&&eff>0&&!fast)continue;

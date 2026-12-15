@@ -12,6 +12,13 @@ for(const id of ['fakeout','firstimpression']){
 }
 assert(e.fails(p,{hasType:t=>t==='Normal'},e.move('synchronoise')));
 assert.equal(e.fails(p,{hasType:t=>t==='Ground'},e.move('synchronoise')),'');
+assert(e.fails(p,{itemGone:true},e.move('poltergeist')));
+assert.equal(e.fails(p,{itemGone:false},e.move('poltergeist')),'');
+for(const id of ['sleeppowder','spore']){
+ assert(e.fails(p,{hasType:t=>t==='Grass'},e.move(id)));
+ assert(e.fails(p,{hasType:()=>false,shown:'overcoat'},e.move(id)));
+}
+assert.equal(e.fails(p,{hasType:t=>t==='Grass'},e.move('hypnosis')),'');
 // The public record must survive a switch without exposing unused sets.
 const team=(lead,attacks)=>[lead,'Slowbro','Muk','Pikachu','Sandslash','Raichu']
  .map((name,i)=>name+'\nAbility: Pressure\nLevel: 50\n'+(i?'- Protect':attacks)).join('\n\n');

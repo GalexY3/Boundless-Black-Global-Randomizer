@@ -1,5 +1,13 @@
 # Prueba de Reto en individuales con Showdown
 
+## 1.7.46
+
+En individuales, Reto valora dormir al rival cuando es más rápido y sus ataques directos hacen poco daño. No bonifica Somnífero ni Espora contra tipos Planta. El simulador descarta Poltergeist tras observar la pérdida del objeto rival.
+
+Se probaron ambos lados de 631879, 631883 y 631887. En 631883 Houndoom usó Danza Aleteo, Somnífero y Teraexplosión frente a Electivire. Ganó sin órdenes rechazadas. Las otras dos parejas siguen con doble derrota. En 631879 el simulador repetía Poltergeist tras perder Glimmora su Globo Helio. La corrección del simulador no bastó para ganar. En 631887 ambos equipos sufrieron barridos tras aumentos ofensivos.
+
+Con el protocolo de 1.7.42, A pasó de 20 a 21 victorias de 40. B conservó 27 de 40 y los controles 29 de 50 y 27 de 40. Los otros 169 ganadores no cambiaron. Persisten dos órdenes rechazadas en A y una en B fuera del emparejamiento recuperado. Las semillas se reutilizaron para ajuste. No se midió generalización.
+
 ## 1.7.45
 
 En individuales, Reto valora abrir con Trampa Rocas cuando es más rápido, estima poco daño directo y no detecta peligro inmediato. Respeta las rocas ya puestas y los remates disponibles.
