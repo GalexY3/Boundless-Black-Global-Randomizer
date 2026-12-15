@@ -25,7 +25,7 @@ function make({seed,team='',opponent='',mirror=false,lead=1},wasm){
  const pool=[gen.getTeam(),gen.getTeam()];
  const teams=[parse(opponent,pool[+!!mirror]),parse(team,pool[+!mirror])];
  const e=createEngine({wasm}), b=new Battle({formatid:'gen9customgame',seed:key.slice()});
- const log={id:randomUUID(),date:new Date().toISOString(),version:'1.7.35',seed:n,mirror,lead,
+ const log={id:randomUUID(),date:new Date().toISOString(),version:'1.7.35',decisionProtocol:2,seed:n,mirror,lead,
   teams:teams.map(t=>Teams.export(t)),turns:[],result:null};
  e.ai.resetBattle();
  for(const [i,name] of ['p1','p2'].entries()){
@@ -58,33 +58,46 @@ function make({seed,team='',opponent='',mirror=false,lead=1},wasm){
   const scores=forced?[]:e.opts(p).map((v,i)=>{
    const m=e.move(v.id);
    return {name:m.name,legal:e.legal(v),initial:e.mon[j+28+i],score:switching?null:e.mon[j+42+i],
-    damage:e.damage[1100+m.num],priority:m.priority};
+    damage:e.damage[1100+m.num],priority:e.priority(p,m)};
   });
   const entry=switching?p.side.pokemon[Number(cmd.split(' ')[1])-1]:null;
   const matchup=entry?{hp:entry.hp,max:entry.maxhp,speed:e.speed(entry),hazard:e.hazard(entry),
    revealed:q.shownMoves.filter(m=>m.category!=='Status').map(m=>({name:m.name,multiplier:e.eff(m,entry)}))}:null;
   return {actor:label(p),target:label(q),cmd,forced,scores,matchup,read:!!e.mon[j+50],
+   ...(forced?null:e.priorityRead),observedThrough:b.log.length,
    name:choices(b.p1).find(x=>x.cmd===cmd)?.name||cmd,
    speed:[e.speed(p),e.speed(q)],hp:[p.hp,q.hp],known:q.shownMoves.map(m=>m.name)};
+ }
+ function commit(order){
+  if(!b.choose('p1',order.cmd)){
+   order.fallback=true;
+   if(!b.choose('p1','default'))throw Error('Orden rechazada por el motor.');
+  }
  }
  function resolve(choice,note){
   const turn=b.turn,from=b.log.length,order=pending;
   const human=choice?{actor:label(b.p2.active[0]),cmd:choice.cmd,name:choice.name}:null;
-  // Both actions have already been selected. Never feed notes or the user's choice to decide().
+  // When both sides must act, the engine already holds the CPU choice.
   if(choice&&!b.choose('p2',choice.cmd))throw Error(b.p2.choice.error||'Acción no disponible.');
-  if(order&&!b.choose('p1',order.cmd)){
-   order.fallback=true;
-   if(!b.choose('p1','default'))throw Error('Orden rechazada por el motor.');
-  }
+  if(order&&!order.committedBeforePlayer)commit(order);
   e.observe(b,from);
   const events=b.log.slice(from).filter(l=>/^\|(move|switch|drag|faint|cant|win|tie|-)/.test(l));
-  log.turns.push({turn,human,ai:order,note,events});
+  const phase=order?.forced?'relevo-ia':choice?.cmd.startsWith('switch')&&playerReplaces?'relevo-jugador':'jugadas';
+  log.turns.push({turn,phase,human,ai:order,note,events});
   step++;
  }
+ let playerReplaces=false;
  function advance(){
   while(!b.ended&&b.turn<=120&&step<300){
    pending=cpu();
-   if(ready(b.p2))return;
+   playerReplaces=!!b.p2.activeRequest?.forceSwitch;
+   if(ready(b.p2)){
+    if(pending){
+     commit(pending);
+     pending.committedBeforePlayer=true;
+    }
+    return;
+   }
    if(!pending)throw Error('Sin acciones pendientes.');
    resolve(null,'');
   }

@@ -80,6 +80,20 @@ function statusScore(p,q,m){
  return 98;
 }
 // Only the Challenge adapter estimates these effects. Keep player() frozen.
+function grounded(p,publicOnly=false){
+ const ability=publicOnly?p.shown:p.ability;
+ return !p.hasType('Flying')&&ability!=='levitate'&&
+  (publicOnly||p.item!=='airballoon')&&!p.volatiles.magnetrise&&!p.volatiles.telekinesis;
+}
+function priority(p,m,publicOnly=false){
+ if(m.id==='grassyglide'&&p.battle.field.terrain==='grassyterrain'&&grounded(p,publicOnly))
+  return m.priority+1;
+ return m.priority;
+}
+function terrainDamage(p,m,d,publicOnly=false){
+ return m.type==='Grass'&&p.battle.field.terrain==='grassyterrain'&&grounded(p,publicOnly)
+  ?Math.floor(d*1.3):d;
+}
 function project(p,q,m){
  let d=estimate(p,q,m);
  if(!d)return 0;
@@ -97,10 +111,35 @@ function project(p,q,m){
  if(Array.isArray(m.multihit)&&m.multihit[0]===2)d*=p.ability==='skilllink'?2.5:p.item==='loadeddice'?2:1.5;
  if(p.ability==='technician'&&m.basePower&&m.basePower<=60)d*=1.5;
  if(p.ability==='guts'&&p.status&&m.category==='Physical')d*=1.5;
- if(m.priority>0&&p.battle.field.terrain==='psychicterrain'&&!q.hasType('Flying')&&q.shown!=='levitate')return 0;
- return Math.floor(d);
+ if(priority(p,m)>0&&p.battle.field.terrain==='psychicterrain'&&grounded(q,true))return 0;
+ return terrainDamage(p,m,Math.floor(d));
 }
+// A boosted attacker on Grassy Terrain may carry priority. Randomized
+// movesets make species unreliable evidence of what it can use.
+function grassyExit(p,q,list){
+ const glide=move('grassyglide');
+ if(q.boosts.atk<2||p.side.activeRequest.active?.[0]?.trapped||
+    priority(q,glide,true)<=0||eff(glide,p)<=1||
+    p.hp*2<p.maxhp)return null;
+ const damage=x=>terrainDamage(q,glide,estimate(q,x,glide,true),true);
+ if(damage(p)*6<p.hp*5)return null;
+ if(list.some(x=>{
+  const m=move(x.id);
+  return legal(x)&&priority(p,m)>=priority(q,glide,true)&&project(p,q,m)>=q.hp;
+ }))return null;
+ let best=null,margin=0;
+ for(const x of p.side.pokemon){
+  if(x===p||!x.hp||eff(glide,x)>=1)continue;
+  const entry=x.hp-(x.item==='heavydutyboots'?0:hazard(x));
+  const threat=Math.max(damage(x),...q.shownMoves.map(m=>estimate(q,x,m,true)));
+  if(entry<=2*threat||bestHit(x,q)<q.hp)continue;
+  if(entry-2*threat>margin){best=x;margin=entry-2*threat;}
+ }
+ return best;
+}
+let priorityRead;
 function cpuChoice(p,q,forced,roll){
+ priorityRead=null;
  mon.fill(0);damage.fill(0);layers.fill(0);
  for(const x of [...p.side.pokemon,...q.side.pokemon]){
   const own=x.side===p.side,j=id(x)*64,t=x.getTypes();
@@ -136,8 +175,19 @@ function cpuChoice(p,q,forced,roll){
       m.category!=='Status'&&!damage[1100+m.num])mon[j+28+i]=1;
   }
  }
- for(const m of q.shownMoves)damage[m.num]=estimate(q,p,m,true);
+ const glide=move('grassyglide');
+ const knownGlide=q.shownMoves.some(m=>m.id===glide.id);
+ const ownGlide=list.some(x=>x.id===glide.id&&legal(x));
+ param[glide.num*28+6]=Math.max(ownGlide?priority(p,glide):0,knownGlide?priority(q,glide,true):0);
+ for(const m of q.shownMoves)damage[m.num]=terrainDamage(q,m,estimate(q,p,m,true),true);
  const r=ai.decide(id(p),id(q),p.battle.turn,roll,+forced,+!!p.side.activeRequest.active?.[0]?.trapped);
+ if(!forced&&r>=0&&r<12){
+  const reserve=grassyExit(p,q,list);
+  if(reserve){
+   priorityRead={risk:'Posible ataque con prioridad en campo de hierba',riskRevealed:knownGlide};
+   return 'switch '+(p.side.pokemon.indexOf(reserve)+1);
+  }
+ }
  if(process.env.TRACE&&!forced)console.error(id(p),id(q),mon.slice(64*id(p)+42,64*id(p)+50).join(','),p.name,p.hp,q.name,q.hp,list.map(x=>x.id+':'+damage[1100+move(x.id).num]).join(' '),r);
  if(!forced&&mon[64*id(p)+50])stats.aiSwitchReads++;
  if(r>=12)return 'switch '+(p.side.pokemon.findIndex(x=>id(x)===r)+1);
@@ -181,6 +231,7 @@ function observe(b,from){
   }
  }
 }
-return {ai,mon,param,damage,stats,inc,id,move,opts,legal,side,eff,speed,hazard,estimate,bestHit,danger,statusScore,project,cpuChoice,observe};
+return {ai,mon,param,damage,stats,inc,id,move,opts,legal,side,eff,speed,hazard,estimate,bestHit,danger,statusScore,project,
+ priority,cpuChoice,observe,get priorityRead(){return priorityRead;}};
 }
 module.exports={Battle,Dex,Teams,TeamGenerators,createEngine,root};

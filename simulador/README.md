@@ -3,7 +3,7 @@
 En Windows abre **Abrir simulador.cmd** desde la raíz de la copia preparada. Deja abierta la consola mientras juegas. El servidor escucha en http://127.0.0.1:17357 y mantiene un combate a la vez. Cerrar la consola termina la partida activa y conserva el diario.
 
 1. Elige semilla y líder. Puedes pegar equipos de seis especies distintas en formato Showdown. Si un campo queda vacío se usa el generador aleatorio de novena generación. Se utiliza el formato personalizado, sin validación de legalidad competitiva.
-2. Elige un movimiento o un relevo, anota tu predicción y confirma. La IA elige antes de recibir esa decisión. Si un turno exige varios relevos pueden aparecer varias entradas.
+2. Elige un movimiento o un relevo, anota tu predicción y confirma. Si ambos bandos deben actuar, Showdown registra la orden de la IA antes de recibir la tuya. El diario marca los relevos obligatorios como fases separadas. Un relevo tras un debilitamiento puede usar los ataques revelados en la jugada anterior.
 3. Valora cada respuesta y guarda una evaluación. Puedes ocultar las puntuaciones hasta el final. El desglose muestra las estimaciones del motor, no probabilidades ni una explicación causal. En los cambios verás los tipos de daño revelados que afectan al relevo. Los nombres de movimientos, tipos y eventos usan la terminología inglesa de Showdown.
 4. Encontrarás un JSON por partida en `local/partidas`. El botón **Guardar JSON** descarga otra copia. Incluye ambos equipos completos, acciones, alternativas puntuadas, eventos, notas y valoraciones. Si quieres jugar a ciegas espera al final para leer el archivo. Comparte únicamente los registros que quieras analizar. No se envían automáticamente ni modifican la IA.
 
