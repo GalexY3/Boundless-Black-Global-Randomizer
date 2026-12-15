@@ -25,7 +25,7 @@ function make({seed,team='',opponent='',mirror=false,lead=1},wasm){
  const pool=[gen.getTeam(),gen.getTeam()];
  const teams=[parse(opponent,pool[+!!mirror]),parse(team,pool[+!mirror])];
  const e=createEngine({wasm}), b=new Battle({formatid:'gen9customgame',seed:key.slice()});
- const log={id:randomUUID(),date:new Date().toISOString(),version:'1.7.37',decisionProtocol:2,seed:n,mirror,lead,
+ const log={id:randomUUID(),date:new Date().toISOString(),version:'1.7.38',decisionProtocol:2,seed:n,mirror,lead,
   teams:teams.map(t=>Teams.export(t)),turns:[],result:null};
  e.ai.resetBattle();
  for(const [i,name] of ['p1','p2'].entries()){
@@ -57,7 +57,7 @@ function make({seed,team='',opponent='',mirror=false,lead=1},wasm){
   const j=e.id(p)*64, switching=cmd.startsWith('switch');
   const scores=forced?[]:e.opts(p).map((v,i)=>{
    const m=e.move(v.id);
-   return {name:m.name,legal:e.legal(v),initial:e.mon[j+28+i],score:switching?null:e.mon[j+42+i],
+   return {name:m.name,legal:e.legal(v)&&!e.fails(p,q,m),reason:e.fails(p,q,m),initial:e.mon[j+28+i],score:switching?null:e.mon[j+42+i],
     damage:e.damage[1100+m.num],priority:e.priority(p,m)};
   });
   const entry=switching?p.side.pokemon[Number(cmd.split(' ')[1])-1]:null;
@@ -66,7 +66,8 @@ function make({seed,team='',opponent='',mirror=false,lead=1},wasm){
   return {actor:label(p),target:label(q),cmd,forced,scores,matchup,read:!!e.mon[j+50],
    ...(forced?null:e.priorityRead),observedThrough:b.log.length,
    name:choices(b.p1).find(x=>x.cmd===cmd)?.name||cmd,
-   speed:[e.speed(p),e.speed(q)],hp:[p.hp,q.hp],known:q.shownMoves.map(m=>m.name)};
+   speed:[e.speed(p),e.speed(q)],hp:[p.hp,q.hp],known:q.shownMoves.map(m=>m.name),
+   knownTeam:q.side.pokemon.filter(x=>x.revealed).map(x=>({name:label(x),moves:x.shownMoves.map(m=>m.name),ability:x.shown||'',out:x.fainted}))};
  }
  function commit(order){
   if(!b.choose('p1',order.cmd)){

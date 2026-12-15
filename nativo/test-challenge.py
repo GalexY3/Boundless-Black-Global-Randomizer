@@ -44,6 +44,7 @@ publicTypes={}
 layers={};item=0
 mode=2
 usable=[1]*4
+activePP=[10]*4
 reservePP=[10]*4
 moves=[1,2,3,4]
 hits={1:30,2:100,3:110,4:0}
@@ -76,7 +77,7 @@ def mock(cpu,pc,size,user):
  elif pc==0x21bbfb0:r=typeSeen if x==b else attackType
  elif pc==0x21e04ec:r=ability
  elif pc==0x21bacc0:r=moves[y]
- elif pc==0x21bad84:r=reservePP[y] if x==c else 10
+ elif pc==0x21bad84:r=reservePP[y] if x==c else activePP[y]
  elif pc==0x2021280:r=params.get((x,y),{2:int(x not in (4,182)),4:accuracy.get(x,100),6:priority.get(x,0)}.get(y,0))
  elif pc==0x21ab954:
   assert read(cpu.reg_read(UC_ARM_REG_SP),2)==(1,0)
@@ -119,7 +120,7 @@ def rank():
 def switch():return run('switchChoice',client,a,b,client+0x300)
 def reset():
  global turn,foe,typeSeen,attackType,ability
- seen_base=0x2186000 if 'priorityThreat' in sym else 0x2185e00
+ seen_base=0x2186320 if 'effectiveMove' in sym else 0x2186000 if 'priorityThreat' in sym else 0x2185e00
  cpu.mem_write(seen_base,bytes(0x218683c-seen_base))
  for mon in (a,b,c,d):cpu.mem_write(mon+0xfc,bytes([6]*7))
  write(ctx+0x9c,1);write(ctx+0x98,0);write(ctx+0xcc,0)
@@ -753,11 +754,11 @@ params[33,3]=40
 params[53,3]=90
 params[53,0]=9
 effects[9,100]=4
-assert run('benchPressure',c,b,0x2186000)==9
+assert run('benchPressure',c,b,0x2186320)==9
 reservePP[1]=0
-assert run('benchPressure',c,b,0x2186000)==2
+assert run('benchPressure',c,b,0x2186320)==2
 reservePP[0]=0
-assert run('benchPressure',c,b,0x2186000)==0
+assert run('benchPressure',c,b,0x2186320)==0
 print('OK: switch coverage ignores depleted moves')
 
 # A high-power attack can be the best immediate hit even if it is
@@ -831,3 +832,133 @@ assert best(rank())==1
 hits[33]=120
 assert best(rank())==0
 print('OK: setup window at 60 percent and secure fast KO')
+
+def opener(shown=0,kill=False):
+ global moves,hits,ability,turn
+ reset()
+ moves=[252,33,4,182]
+ params[252,3]=40
+ params[33,3]=70
+ priority[252]=3
+ publicTypes[b]=(9,9)
+ hits={252:21,33:110 if kill else 58}
+ ability=shown
+ turn=1
+ first=best(rank())
+ turn=2
+ return first,best(rank())
+assert opener()==(0,1)
+assert opener(39)==(1,1)
+assert opener(19)==(1,1)
+assert opener(kill=True)==(1,1)
+print('OK: Fake Out only on entry, flinch immunity, guaranteed KO')
+
+def precisePair(reply):
+ global moves,hits
+ reset()
+ moves=[33,53,4,182]
+ params[33,3]=70
+ params[53,3]=95
+ accuracy[53]=85
+ publicTypes[b]=(9,9)
+ powers[a,12]=80
+ hits={33:51,53:68,44:reply}
+ last[b]=44
+ return best(rank())
+assert precisePair(35)==0
+assert precisePair(95)==1
+print('OK: accurate two-hit line only when surviving the reply')
+
+# Same attacker and target, but a revealed reply changes the best line.
+def responseLine(reply,benchHP=0):
+ global moves,hits,turn,foe,attackType
+ reset()
+ moves=[33,53,4,182]
+ params[33,3]=70
+ params[53,3]=95
+ params[53,0]=9
+ params[105,2]=params[349,2]=params[14,2]=0
+ params[105,26]=50
+ publicTypes[b]=(9,9)
+ powers[a,12]=80
+ hits={33:51,53:68,44:55}
+ last[b]=44
+ if reply=='switch':
+  hits[33]=65;hits[53]=53
+  effects[0,101]=0
+  powers[d,13]=benchHP
+  rank()
+  turn=1;foe=1;last[a]=33;attackType=0;rank()
+  turn=2;foe=0;last[a]=53;attackType=9
+ else:
+  accuracy[53]=85
+  rank()
+  turn=1;last[b]=reply
+ return best(rank())
+assert responseLine(44)==0
+assert responseLine(105)==1
+assert responseLine(349)==1
+assert responseLine(14)==0
+assert responseLine('switch',0)==0
+assert responseLine('switch',100)==1
+assert responseLine('switch',150)==0
+print('OK: distinguish attack, recovery, setup and switch with observed HP')
+
+def thirdTurn(damage,pp):
+ global moves,hits
+ reset()
+ moves=[33,53,4,182]
+ params[33,3]=70
+ params[53,3]=90
+ accuracy[53]=85
+ publicTypes[b]=(9,9)
+ powers[a,12]=80
+ activePP[0]=pp
+ hits={33:34,53:43,44:damage}
+ last[b]=44
+ return rank()[0]
+assert thirdTurn(28,3)>thirdTurn(28,2)
+assert thirdTurn(46,3)==thirdTurn(28,2)
+assert thirdTurn(0,3)==thirdTurn(28,2)
+activePP[0]=10
+print('OK: third turn requires PP, known damage and survival')
+
+# First-turn attacks cannot reappear after an opponent change, even if
+# the attacker has no recorded last move (sleep, flinch, Protect).
+for move in (252,660):
+ reset()
+ moves=[move,33,4,182]
+ params[move,3]=90
+ params[33,3]=40
+ priority[move]=2
+ hits={move:140,33:50}
+ publicTypes[a]=(6,18);publicTypes[b]=(9,18)
+ turn=1
+ assert best(rank())==0
+ turn=2;foe=1
+ assert rank()[0]==0
+reset()
+moves=[485,33,4,182]
+params[485,3]=120;params[33,3]=40
+hits={485:140,33:50}
+for own,enemy,valid in [((0,18),(9,18),False),((1,2),(3,2),True),((1,2),(2,3),True),((1,2),(3,4),False)]:
+ publicTypes[a]=own;publicTypes[b]=enemy
+ assert (best(rank())==0)==valid
+print('OK: Fake Out, First Impression and both Synchronoise types')
+reset()
+moves=[33,364,4,182]
+params[33,3]=80;params[364,3]=30
+params[182,2]=0
+hits={33:75,364:15,44:35}
+publicTypes[b]=(9,18)
+for turn,m in enumerate([0,44,182,44]):
+ last[b]=m
+ scores=rank()
+assert best(scores)==1,scores
+turn=4;last[b]=44
+assert best(rank())==0
+# A different opponent cannot overwrite this one's revealed coverage.
+turn=5;foe=1;last[b]=53;rank()
+turn=55;foe=0;last[b]=0;rank()
+assert 44 in struct.unpack('<4H',cpu.mem_read(0x2186320,8))
+print('OK: anticipate Protect, drop a failed read and retain long-term moves')

@@ -4,6 +4,10 @@ Cambios del randomizador para Boundless Black 2. La última versión pública se
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
 
+## 1.7.38
+
+Reto descarta Sorpresa y Escaramuza fuera del turno de entrada y exige un tipo compartido para Sincrorruido. Conserva lo revelado durante el combate, aprende patrones de Protección y evalúa respuestas a dos turnos.
+
 ## 1.7.37
 
 Tras un aumento de Ataque o Ataque Especial, la IA de Reto consulta toda la tabla de movimientos de la ROM para detectar prioridades dañinas plausibles. La especie no limita la búsqueda. Si el rival ha mostrado sus cuatro ataques, solo considera los revelados.

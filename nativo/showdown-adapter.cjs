@@ -96,7 +96,13 @@ function terrainDamage(p,m,d,publicOnly=false){
  return m.type==='Grass'&&p.battle.field.terrain==='grassyterrain'&&grounded(p,publicOnly)
   ?Math.floor(d*1.3):d;
 }
+function fails(p,q,m){
+ if((m.id==='fakeout'||m.id==='firstimpression')&&p.activeMoveActions>0)return 'Solo al entrar';
+ if(m.id==='synchronoise'&&!p.getTypes().some(t=>q.hasType(t)))return 'Sin tipo compartido';
+ return '';
+}
 function project(p,q,m){
+ if(fails(p,q,m))return 0;
  let d=estimate(p,q,m);
  if(!d)return 0;
  const weather=p.battle.field.weather;
@@ -168,12 +174,11 @@ function cpuChoice(p,q,forced,roll){
   const m=move(x.id),j=id(p)*64;
   if(m.num<=0||m.num>=1100)continue;
   mon[j+20+i]=m.num;mon[j+24+i]=x.pp??1;
-  mon[j+28+i]=legal(x)?(mode==='flat'?100:statusScore(p,q,m)):0;
+  mon[j+28+i]=legal(x)&&!fails(p,q,m)?(mode==='flat'?100:statusScore(p,q,m)):0;
   damage[1100+m.num]=project(p,q,m);
-  if(legal(x)&&mode!=='flat'){
+  if(mon[j+28+i]&&mode!=='flat'){
    if(m.sideCondition&&side(m.target==='allySide'?p:q)[m.sideCondition])mon[j+28+i]=40;
-   if((m.id==='fakeout'||m.id==='firstimpression')&&p.activeMoveActions>0||
-      m.id==='suckerpunch'&&q.lastSeen&&q.shownMoves.some(v=>v.num===q.lastSeen&&v.category==='Status')||
+   if(m.id==='suckerpunch'&&q.lastSeen&&q.shownMoves.some(v=>v.num===q.lastSeen&&v.category==='Status')||
       m.category!=='Status'&&!damage[1100+m.num])mon[j+28+i]=1;
   }
  }
@@ -186,7 +191,7 @@ function cpuChoice(p,q,forced,roll){
  if(Math.max(q.boosts.atk,q.boosts.spa)>=2){
   for(const m of priorityMoves)damage[m.num]=terrainDamage(q,m,estimate(q,p,m,true),true);
  }
- for(const m of q.shownMoves)damage[m.num]=terrainDamage(q,m,estimate(q,p,m,true),true);
+ for(const m of q.shownMoves)if(!fails(q,p,m))damage[m.num]=terrainDamage(q,m,estimate(q,p,m,true),true);
  const r=ai.decide(id(p),id(q),p.battle.turn,roll,+forced,+!!p.side.activeRequest.active?.[0]?.trapped);
  if(!forced&&r>=0&&r<12){
   const reserve=grassyExit(p,q,list);
@@ -198,6 +203,10 @@ function cpuChoice(p,q,forced,roll){
  if(process.env.TRACE&&!forced)console.error(id(p),id(q),mon.slice(64*id(p)+42,64*id(p)+50).join(','),p.name,p.hp,q.name,q.hp,list.map(x=>x.id+':'+damage[1100+move(x.id).num]).join(' '),r);
  if(!forced&&mon[64*id(p)+50])stats.aiSwitchReads++;
  if(r>=12)return 'switch '+(p.side.pokemon.findIndex(x=>id(x)===r)+1);
+ if(r<0&&!forced&&!p.side.activeRequest.active?.[0]?.trapped){
+  const idx=p.side.pokemon.findIndex(x=>x!==p&&x.hp>0);
+  if(idx>=0)return 'switch '+(idx+1);
+ }
  return r<0?'default':'move '+(r+1);
 }
 function observe(b,from){
@@ -215,7 +224,7 @@ function observe(b,from){
     s.prior=s.current;s.pivotTurn=b.turn;
     if(s===b.p2)stats.pivots++;
    }
-   s.current=next;next.lastSeen=0;
+   s.current=next;next.revealed=true;next.lastSeen=0;
   }
   const x=s.current;
   if(!x)continue;
@@ -239,6 +248,6 @@ function observe(b,from){
  }
 }
 return {ai,mon,param,damage,stats,inc,id,move,opts,legal,side,eff,speed,hazard,estimate,bestHit,danger,statusScore,project,
- priority,cpuChoice,observe,get priorityRead(){return priorityRead;}};
+ priority,cpuChoice,observe,fails,get priorityRead(){return priorityRead;}};
 }
 module.exports={Battle,Dex,Teams,TeamGenerators,createEngine,root};

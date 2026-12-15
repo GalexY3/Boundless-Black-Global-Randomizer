@@ -1,5 +1,9 @@
 # Reto · Laboratorio 6 contra 6
 
+## 1.7.38
+
+El panel Equipo observado conserva los rivales vistos y lo que han revelado hasta el final del combate. Las puntuaciones indican por qué se descartan movimientos. Los apuntes sirven para revisión manual y no entrenan automáticamente la IA. Reinicia el laboratorio si ya estaba abierto.
+
 En Windows abre **Abrir simulador.cmd** desde la raíz de la copia preparada. Deja abierta la consola mientras juegas. El servidor escucha en http://127.0.0.1:17357 y mantiene un combate a la vez. Cerrar la consola termina la partida activa y conserva el diario.
 
 1. Elige semilla y líder. Puedes pegar equipos de seis especies distintas en formato Showdown. Si un campo queda vacío se usa el generador aleatorio de novena generación. Se utiliza el formato personalizado, sin validación de legalidad competitiva.

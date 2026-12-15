@@ -1,5 +1,11 @@
 # Prueba de Reto en individuales con Showdown
 
+## 1.7.38
+
+Con los mismos equipos y ambos lados, 1.7.33 y 1.7.34 ganaron respectivamente 620 y 614 de 1000 (semillas 165000–165499), y 595 y 598 de 1000 (208000–208499). El orden se invierte según la muestra. En 241000–241999, 1.7.34 ganó 1144 de 2000 (57,20 %) y 1.7.35 ganó 1153 (57,65 %). Esa diferencia pequeña no demuestra una mejora general.
+
+En 1.7.38 se comprobaron reglas con nativo/test-challenge.py y simulador/test-reglas.cjs. No se estimó un nuevo porcentaje de victorias.
+
 ## Remates y preparación en 1.7.35
 
 [Registro de resultados y parejas](resultados-showdown-1.7.35.json) · [Jugar en el laboratorio](../simulador/README.md).

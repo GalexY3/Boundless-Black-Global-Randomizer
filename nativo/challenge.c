@@ -44,8 +44,12 @@ static __attribute__((noinline)) u8 monId(P mon){return ID(mon);}
 #define PP slotPP
 #define ID monId
 #endif
-#define EFFECT(t,m) F(0x21bd1b0,u32,u32,u32)(t,F(0x21baffc,u32,P)(m))
-#define LAYERS F(0x21abe10,u32,P,u8,u32)
+static __attribute__((noinline)) u32 EFFECT(u32 t,P mon){
+    return F(0x21bd1b0,u32,u32,u32)(t,F(0x21baffc,u32,P)(mon));
+}
+static __attribute__((noinline)) u32 LAYERS(P flow,u8 side,u32 key){
+    return F(0x21abe10,u32,P,u8,u32)(flow,side,key);
+}
 #define ENTRY __attribute__((used,noinline))
 typedef struct {
     u32 current;
@@ -68,6 +72,12 @@ static __attribute__((noinline)) int challenge(u32 type){
 #else
 static int challenge(u32 type){return type==1;}
 #endif
+static __attribute__((noinline)) int sharesType(P a,P b){
+    u8 x,y,u,v;
+    F(0x21bafa8,void,P,u8*,u8*)(a,&x,&y);
+    F(0x21bafa8,void,P,u8*,u8*)(b,&u,&v);
+    return (x<18&&(x==u||x==v))||(y<18&&(y==u||y==v));
+}
 static __attribute__((noinline)) u32 damage(P flow,P a,P b,u16 move){
     // Native AI KO command, effectiveness enabled and minimum roll.
     return F(0x21ab954,u32,P,u8,u8,u16,u32,u32)(flow,ID(a),ID(b),move,1,0);
@@ -81,17 +91,16 @@ ENTRY u32 expertFlags(AI *ai,u32 flags){
 }
 // The installer appends zero-initialized memory to overlay 170, reloaded per battle.
 // Keep only revealed moves, indexed by battle mon ID rather than field position.
-typedef struct {u16 moves[4];u32 types;u16 species,ability;u8 lastOut,form;} Seen;
+typedef struct {u16 moves[4];u32 types;u16 species,ability;u8 lastOut,form;u16 hp;} Seen;
 #ifdef SIX_TEST
-static Seen roster[25];
+static Seen roster[13];
 #define SEEN roster
 #else
-#define SEEN ((Seen *)0x02186000)
-_Static_assert(sizeof(Seen)*25<=0x200,"revealed moves region");
+#define SEEN ((Seen *)0x02186320)
 #endif
 static __attribute__((noinline)) Seen *observe(P b){
     u32 id=ID(b);
-    Seen *s=&SEEN[id<24?id:24];
+    Seen *s=&SEEN[id<12?id:12];
     u16 species=F(0x21bac44,u16,P)(b);
     u8 form=STAT(b,19);
     if(s->species!=species||s->form!=form){
@@ -102,6 +111,7 @@ static __attribute__((noinline)) Seen *observe(P b){
         }
         s->species=species;s->form=form;
     }
+    s->hp=HP(b);
     u16 move=LAST(b);
     if(move){
         for(int i=0;i<4;i++){
@@ -122,20 +132,20 @@ static __attribute__((noinline)) int immune(u32 type,u32 ability){
 // Match each observed switch to the previous turn, never to a queued action.
 // Each outgoing mon has independent confidence in one repeated defensive pivot.
 typedef struct {
-    u16 pair,turn,ability;
+    u16 pair,guardAfter,ability;
     u8 incoming,type,count,stall,calledBluff;
 } Pattern;
 // Per attacker/defender lane. The two selectors in a double battle visit both
 // targets. Count the last completed action once, never a command in progress.
 typedef struct {
-    Pattern mon[24];
+    Pattern mon[12];
     u16 turn,previousPair,log[16],forecast;
     u8 actor,foe,predicted,confidence,success,miss,context[16],lastContext;
     u8 passive,offense,retreat,commit;
     u8 switches[4],stays[4],age,weak,penalty,invested,rotations,caution,dry;
     u32 visited;
     u16 previousHP;
-    u8 pivot;
+    u8 pivot,entered;
 } History;
 typedef struct {History lane[4];u16 switchedAt[2];u8 switched[2];} Memory;
 #ifdef SIX_TEST
@@ -143,16 +153,18 @@ static Memory memory;
 #define MEMORY (&memory)
 #define ROLL(ai) roll
 #else
-#define MEMORY ((Memory *)0x02186200)
+#define MEMORY ((Memory *)0x02186440)
+_Static_assert(sizeof(Seen)*13<=0x120,"roster must fit before history");
+_Static_assert(sizeof(Memory)<=0x723c-0x6e40,"history must fit before version");
 #define ROLL(ai) (*(u32 *)((u8 *)ai+0xcc))
 #endif
-_Static_assert(sizeof(Memory)<=0x63c,"overlay memory before version marker");
+_Static_assert(sizeof(Memory)<=0x800,"overlay memory");
 #define MATCH(t,pair) F(0x21bd1b0,u32,u32,u32)(t,pair)
 static History *lane(u32 self,u32 target){
     return &MEMORY->lane[(self&2)+((target&2)>>1)];
 }
-static int guardMove(u16 m){
-    return m==182||m==197||m==588||m==596;
+static __attribute__((noinline)) int guardMove(u16 m){
+    return m==182||m==197||m==588||m==596||m==661||m==792||m==852||m==908;
 }
 // Weighted suffix matching, including variable-length sequences and health
 // context. Require independent examples, reward successful recent forecasts.
@@ -191,16 +203,18 @@ static __attribute__((noinline)) void forecast(History *h,u8 context){
 }
 static __attribute__((noinline)) Pattern *learn(History *h,P flow,P a,P b,u32 turn,u32 pos,int doubles,Seen *seen){
     u32 actor=ID(a)+1,foe=ID(b)+1;
-    if(foe>24)return 0;
+    if(foe>12)return 0;
     Pattern *p=&h->mon[foe-1];
     if(h->actor&&h->turn==turn)return p;
     int continuous=h->actor&&(u16)(turn-h->turn)==1;
     // A surviving outgoing foe suggests a deliberate counter. Never read its
     // replacement's unrevealed moves or the pending command.
+    h->entered=h->actor!=actor;
     h->pivot=0;
     if(!doubles&&continuous&&actor==h->actor&&h->foe&&h->foe<=12&&h->foe!=foe){
         P old=F(0x21ab834,P,P,u8)(flow,h->foe-1);
         h->pivot=old&&HP(old)>0;
+        if(old)SEEN[h->foe-1].hp=HP(old);
     }
     // Learn the timing of exits across opponents. Age 1 means they took
     // one action after entering. Don't learn a forced replacement as a read
@@ -252,11 +266,10 @@ static __attribute__((noinline)) Pattern *learn(History *h,P flow,P a,P b,u32 tu
         if(h->foe!=foe&&(doubles||h->pivot)&&move&&PARAM(move,2)&&type<18&&
            (!doubles||F(0x21bbfc4,u8,P)(a)==pos||PARAM(move,27)==4||PARAM(move,27)==5)){
             u16 pair=F(0x21baffc,u16,P)(b);
-            if(old->incoming==foe&&h->predicted){
-                old->turn=turn;
-            }else if((MATCH(type,pair)<3&&MATCH(type,pair)<MATCH(type,h->previousPair))||immune(type,seen->ability)){
-                if(old->incoming!=foe||old->type!=type||(u16)(turn-old->turn)>32){old->count=0;old->calledBluff=0;}
-                old->incoming=foe;old->type=type;old->turn=turn;
+            if(old->incoming==foe&&h->predicted)old->calledBluff=0;
+            else if((MATCH(type,pair)<3&&MATCH(type,pair)<MATCH(type,h->previousPair))||immune(type,seen->ability)){
+                if(old->incoming!=foe||old->type!=type){old->count=0;old->calledBluff=0;}
+                old->incoming=foe;old->type=type;
                 if(old->count<3)old->count++;
             }else if(old->count)old->count--;
             if(old->incoming==foe){old->pair=pair;old->ability=seen->ability;}
@@ -294,22 +307,27 @@ static __attribute__((noinline)) Pattern *learn(History *h,P flow,P a,P b,u32 tu
             }
         }
         for(int i=0;i<15;i++){h->log[i]=h->log[i+1];h->context[i]=h->context[i+1];}
+        // Learn the move preceding Protect per opponent, across switches.
+        if(guardMove(used)&&h->log[14]&&!guardMove(h->log[14]))p->guardAfter=h->log[14];
+        else if(used&&h->log[14]==p->guardAfter)p->guardAfter=0;
         h->log[15]=used;h->context[15]=h->lastContext;
         if(used&&!PARAM(used,2)){if(p->stall<3)p->stall++;}
         else p->stall=0;
     }
     u8 context=(HP(b)*2<=STAT(b,14))|((HP(a)*2<=STAT(a,14))<<1);
     forecast(h,context);
-    if((u16)(turn-p->turn)>32){p->count=0;p->calledBluff=0;}
     h->lastContext=context;
     h->previousPair=F(0x21baffc,u16,P)(b);
     h->turn=turn;h->foe=foe;h->actor=actor;h->predicted=0;
     return p;
 }
+static int boostClass(u16 m);
 static __attribute__((noinline)) void breakCycle(AI *ai,Pattern *p){
     if(!p)return;
     History *h=lane(ai->selfPos,ai->targetPos);
     u16 next=h->forecast;
+    // A one-step read can guide a move, never force a switch by itself.
+    if(!ai->style&&p->guardAfter&&p->guardAfter==LAST(ai->target)&&h->confidence<15)next=182;
     if(next&&PARAM(next,2)&&h->confidence>=15){
         // Reward a priority finish or a defensive turn against observed lethal damage.
         if(damage(ai->flow,ai->target,ai->self,next)>=HP(ai->self)){
@@ -343,10 +361,10 @@ static __attribute__((noinline)) void breakCycle(AI *ai,Pattern *p){
         // Sucker Punch and damage counters fail on passive turns.
         if(m==389||m==68||m==243||m==368){ai->score[i]=1;continue;}
         if(ai->score[i]>score)score=ai->score[i];
-        if(ai->score[i]<88||m==LAST(ai->self))continue;
+        if(ai->score[i]<88||m==LAST(ai->self)||PARAM(m,2)&&m!=364)continue;
         if(guard){
             if(m==364){best=i;continue;} // Feint
-            if(m==508||m==837||m==14||m==347||m==349||m==417||m==483||m==504)best=i;
+            if((best<0||MOVE(ai->self,best)!=364)&&(boostClass(m)||m==446||m==164||PARAM(m,26)>0))best=i;
         }else if(m==269||m==227)ai->score[i]+=20; // Taunt or Encore
     }
     if(guard&&best>=0&&(ROLL(ai)&3)!=3)ai->score[best]=score+16;
@@ -398,9 +416,9 @@ static int opening(History *h){
     return exits*3-stays*2+h->rotations+h->weak;
 }
 static int boostClass(u16 m){
-    if(m==14||m==349||m==339||m==468||m==489)return 1;
+    if(m==508||m==837||m==14||m==349||m==339||m==468||m==489)return 1;
     if(m==347||m==417||m==483||m==294)return 2;
-    if(m==504||m==526||m==74)return 3;
+    if(m==74||m==504||m==526)return 3;
     return 0;
 }
 static __attribute__((noinline)) int exploit(AI *ai,History *h,u32 danger,u32 force){
@@ -447,19 +465,53 @@ static __attribute__((noinline)) int exploit(AI *ai,History *h,u32 danger,u32 fo
 // For each opener try every finish against the strongest observed first
 // reply, then the worst reply that can beat the finisher. Ties are unsafe.
 typedef struct {u32 hit; int priority,accuracy;} Route;
-static __attribute__((noinline)) void plan(AI *ai,Route *ours,Route *theirs,u32 danger){
+static __attribute__((noinline)) void plan(AI *ai,Route *ours,Route *theirs,u32 danger,Pattern *p){
     u32 hp=HP(ai->target),life=HP(ai->self);
-    int slow=STAT(ai->self,12)<=STAT(ai->target,12);
+    u32 speed=STAT(ai->self,12),foeSpeed=STAT(ai->target,12);
+    int slow=speed<=foeSpeed;
+    History *h=lane(ai->selfPos,ai->targetPos);
+    u16 reply=h->confidence>=14?h->forecast:LAST(ai->target);
+    int setup=boostClass(reply);
+    // Compare the new speed after a likely Dragon Dance, Quiver Dance
+    // or Shell Smash. A slower foe using Swords Dance does not move first.
+    int speedUp=reply==349||reply==483||reply==504;
+    int overtakes=speedUp&&foeSpeed*(reply==504?4:3)>=2*speed;
+    u32 needed=hp;
+    if(reply&&!PARAM(reply,2)&&PARAM(reply,26)>0){
+        u32 max=STAT(ai->target,14);
+        needed+=max/2;
+        if(slow&&needed>max)needed=max;
+    }
+    // A seen switch has no safe bench damage call. Estimate both hits
+    // using the revealed type pair and ability, never the queued command.
+    u32 pivot[4]={0};
+    u32 reserve=p->incoming&&p->incoming<=12?SEEN[p->incoming-1].hp:0;
+    if(p->count&&reserve&&!p->calledBluff){
+        for(int i=0;i<4;i++)if(ours[i].hit&&ai->score[i]>=85){
+            u32 t=PARAM(MOVE(ai->self,i),0);
+            if(t<18&&!immune(t,p->ability)){
+                int e=MATCH(t,p->pair);
+                if(e)pivot[i]=(ours[i].hit<<e)>>EFFECT(t,ai->target);
+            }
+        }
+    }
     for(int i=0;i<4;i++){
         if(!ours[i].hit)continue;
         Route first=ours[i];
         if(first.hit>=hp||ai->score[i]<85)continue;
-        int best=0;
+        int best=0,cover=0;
         for(int j=0;j<4;j++){
             if(!ours[j].hit)continue;
             Route end=ours[j];
-            if(first.hit+end.hit<hp||ai->score[j]<85||
+            if(ai->score[j]<85||
                (i==j&&PP(ai->self,i)<2))continue;
+            // Allow a different follow-up if the target switches out.
+            if(pivot[i]&&pivot[j]&&pivot[i]+pivot[j]>=reserve)cover=1;
+            // A,A,B is a fallback when two attacks fall short. Only repeat
+            // an accurate opening into known damage, never through recovery.
+            int extra=first.hit+end.hit<needed;
+            if(extra&&(!danger||setup||needed!=hp||first.accuracy!=100||
+               first.hit*2+end.hit<hp||PP(ai->self,i)<2+(i==j)))continue;
             // Unknown coverage: prefer a priority finish that needs just
             // one exchange, without assuming the opponent has no attacks.
             if(!danger&&end.priority<=0)continue;
@@ -468,12 +520,18 @@ static __attribute__((noinline)) void plan(AI *ai,Route *ours,Route *theirs,u32 
                 if(theirs[k].priority+slow>end.priority&&theirs[k].hit>before)
                     before=theirs[k].hit;
             // The engine estimates minimum rolls. Budget for high rolls too.
-            if((danger+before)*6>=life*5)continue;
+            if((danger*(1+extra)+before)*6>=life*5)continue;
+            // A setup spends turn one, but can change the next speed race.
+            if(setup&&!end.priority&&(slow||overtakes)&&danger*2>=life)continue;
             int merit=first.accuracy*end.accuracy;
             if(end.priority>0&&!before)merit+=1200;
+            if(extra)merit-=3000;
             if(merit>best)best=merit;
         }
         if(best>=6400)ai->score[i]+=6+((best-6400)>>8);
+        // Prefer a reliable two-hit line when the revealed reply leaves time.
+        if(best>=10000&&first.hit*2>=hp&&danger)ai->score[i]+=45;
+        if(cover&&best>=6400)ai->score[i]+=42;
     }
 }
 // Use both public types as a prior for same-type attacks. The native
@@ -568,6 +626,10 @@ static __attribute__((noinline)) int needsCharge(u16 m,P a){
     default:return 0;
     }
 }
+static __attribute__((noinline)) int effectiveMove(P a,P b,u16 move,History *h){
+    if(move==252||move==660)return h->entered;
+    return move!=485||sharesType(a,b);
+}
 ENTRY void rankMoves(AI *ai){
     if(!(ai->selfPos&1)||!challenge(ai->type)){
         // Installer resolves this to the optional gentle AI, or zero.
@@ -602,7 +664,7 @@ ENTRY void rankMoves(AI *ai){
     u32 danger=0;
     for(int k=0;k<4&&seen->moves[k];k++){
         u16 m=seen->moves[k];
-        if(!PARAM(m,2))continue;
+        if(!PARAM(m,2)||m==252||m==660||(m==485&&!sharesType(a,b)))continue;
         if((signed char)PARAM(m,6)>0)priorityRisk=1;
         u32 incoming=damage(ai->flow,b,a,m);
         theirs[k].hit=incoming;
@@ -650,6 +712,9 @@ ENTRY void rankMoves(AI *ai){
         if((move==566 && !EFFECT(7,b))||
            (!bypass&&mt<18&&immune(mt,seen->ability))){
             ai->score[i]=1;continue;
+        }
+        if(!effectiveMove(a,b,move,style)){
+            ai->score[i]=0;continue;
         }
         if(move==264){
             int danger=LAST(b)&&PARAM(LAST(b),2);
@@ -707,6 +772,8 @@ ENTRY void rankMoves(AI *ai){
                 ai->score[i]+=65;
         }else{
             int reward=hit*2>=hp?7:hit*3>=hp?4:1;
+            // Fake Out buys chip on entry. Retain the native veto and known flinch immunities.
+            if(!ai->style&&move==252&&ai->score[i]>=95&&seen->ability!=39&&seen->ability!=19)reward+=108;
             if(lethal&&priority>0&&STAT(a,12)<=STAT(b,12))reward+=3;
             // A real priority hit can be the last chance to deal damage.
             if(!ai->style&&priority>0&&move!=389&&ai->score[i]>=85&&
@@ -716,7 +783,7 @@ ENTRY void rankMoves(AI *ai){
                 // Prefer consistent damage across moves in the same KO band.
                 u32 value=hit*acc;
                 if(value>pressure){pressure=value;bestSlot=i;}
-                if(hit*100>=hp*86)reward+=8;
+                if(hit*100>=hp*86)reward+=25;
             }
             ai->score[i]+=reward-(acc<80?3:0);
             if(ai->score[i]<1)ai->score[i]=1;
@@ -735,7 +802,7 @@ ENTRY void rankMoves(AI *ai){
         for(int i=0;i<4;i++)if(ours[i].hit&&ours[i].priority&&ai->score[i]>85)
             ai->score[i]+=430;
     }
-    if(pattern&&!ai->style)plan(ai,ours,theirs,danger);
+    if(pattern&&!ai->style)plan(ai,ours,theirs,danger,pattern);
     if(!ai->style&&(boostClass(LAST(b))||stage(b,0xfc)>=8||stage(b,0xfe)>=8)){
         for(int i=0;i<4;i++)if(ai->initial[i]>0&&ai->score[i]>=85&&PP(a,i)){
             u16 m=MOVE(a,i);
@@ -801,7 +868,7 @@ static __attribute__((noinline)) u16 priorityThreat(P flow,P a,P b,Seen *seen,in
     int faster=STAT(a,12)>STAT(b,12);
     for(int i=0;i<4;i++){
         u16 move=seen->moves[i];
-        if(!move||!PARAM(move,2))continue;
+        if(!move||move==252||move==660||!PARAM(move,2))continue;
         int tier=(signed char)PARAM(move,6);
         if(tier>0&&(tier>finishTier||(tier==finishTier&&!faster))&&
            damage(flow,b,a,move)*6>=HP(a)*5)return move;
@@ -843,10 +910,13 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     u32 best=0;
     Seen *seen=observe(b);
     int coverage=0,matchup=0,category=0;
+    History *h=lane(self,target);
+    if(style<=1)learn(h,flow,a,b,turn,target,style==1,seen);
     int finishTier=0;
     u32 fin=0;
     for(u32 i=0;i<4;i++){
         u16 move=MOVE(a,i);
+        if(!effectiveMove(a,b,move,h))continue;
         if(usable[i]&&move&&PARAM(move,2)&&(style||!needsCharge(move,a))){
             u32 hit=damage(flow,a,b,move);
             u32 mt=PARAM(move,0);
@@ -859,8 +929,6 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
             if(hit>best){best=hit;category=PARAM(move,2);}
         }
     }
-    History *h=lane(self,target);
-    if(style<=1)learn(h,flow,a,b,turn,target,style==1,seen);
     u16 urgent=!style?priorityThreat(flow,a,b,seen,finishTier):0;
     int drop=stage(a,category==2?0xfe:0xfc);
     int setup=boostClass(LAST(b))||stage(b,0xfc)>=8||stage(b,0xfe)>=8;

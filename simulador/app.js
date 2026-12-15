@@ -63,8 +63,9 @@ function entry(t,i){
  let extra='';
  if(a&&(!$('blind').checked||state.result)){
   extra='<details '+(i===state.step-1?'open':'')+'><summary>Evaluación de la IA</summary><small>Velocidad estimada · IA '+a.speed[0]+' / Tú '+a.speed[1]+'. '+(a.read?'Detectó una entrada reciente. ':'')+'Ataques tuyos conocidos · '+esc(a.known.join(', ')||'ninguno')+'</small>';
+  if(a.knownTeam)extra+='<p>Equipo observado</p>'+a.knownTeam.map(x=>'<div>'+esc(x.name)+(x.out?' (KO)':'')+' · '+esc([x.ability,...x.moves].filter(Boolean).join(', ')||'Sin movimientos revelados')+'</div>').join('');
   if(a.risk)extra+='<p>'+esc(a.risk)+(a.riskRevealed?' · movimiento revelado':' · estimación por el tipo y el terreno')+'</p>';
-  if(a.scores.length&&a.scores[0].score!=null)extra+='<table><tr><th>Movimiento</th><th>Daño est.</th><th>Base</th><th>Final</th></tr>'+a.scores.map(m=>'<tr class="'+(a.name===m.name?'green':'')+'"><td>'+esc(m.name)+'</td><td>'+m.damage+'</td><td>'+m.initial+'</td><td>'+(m.legal?m.score:'—')+'</td></tr>').join('')+'</table>';
+  if(a.scores.length&&a.scores[0].score!=null)extra+='<table><tr><th>Movimiento</th><th>Daño est.</th><th>Base</th><th>Final</th></tr>'+a.scores.map(m=>'<tr class="'+(a.name===m.name?'green':'')+'"><td>'+esc(m.name)+'</td><td>'+m.damage+'</td><td>'+m.initial+'</td><td>'+(m.legal?m.score:esc(m.reason||'—'))+'</td></tr>').join('')+'</table>';
   else extra+='<p class="muted">'+(a.forced?'Relevo obligatorio.':'El motor eligió cambiar antes de puntuar los ataques.')+'</p>';
   if(a.matchup){
    const x=a.matchup;
