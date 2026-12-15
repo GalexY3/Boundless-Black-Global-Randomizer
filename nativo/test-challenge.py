@@ -754,3 +754,33 @@ assert best(rank())==1
 hits[33]=120
 assert best(rank())==0
 print('OK: immediate recoil damage, accuracy, speed control and KO')
+
+reset()
+moves=[566,33,4,182]
+params[566,3]=90
+params[33,3]=40
+hits={566:140,33:110}
+item=0
+assert best(rank())==1
+hits[33]=55
+powers[a,12]=80
+publicTypes[b]=(9,9)
+assert best(rank())==1
+item=271
+assert best(rank())==0
+assert run('needsCharge',507,a)==1
+item=0
+assert run('needsCharge',566,a)==1
+print('OK: charge turn, immediate KO, Power Herb and Sky Drop')
+
+reset()
+moves=[38,33,4,182]
+params[38,3]=120
+params[33,3]=40
+publicTypes[b]=(9,9)
+powers[a,12]=35
+hits={38:144,33:110}
+assert best(rank())==1
+hits[33]=48
+assert best(rank())==0
+print('OK: avoid recoil when a regular attack also finishes')

@@ -27,7 +27,23 @@ static __attribute__((noinline)) int moveValue(u16 move,u32 key){return PARAM(mo
 #define MOVE F(0x21bacc0,u16,P,u32)
 #define PP F(0x21bad84,u16,P,u32)
 #define LAST F(0x21bbfa8,u16,P)
+#ifndef SIX_TEST
+static __attribute__((noinline)) u16 lastValue(P mon){return LAST(mon);}
+#undef LAST
+#define LAST lastValue
+#endif
 #define ID F(0x21bac40,u8,P)
+#ifndef SIX_TEST
+static __attribute__((noinline)) u16 slotMove(P mon,u32 slot){return MOVE(mon,slot);}
+static __attribute__((noinline)) u16 slotPP(P mon,u32 slot){return PP(mon,slot);}
+static __attribute__((noinline)) u8 monId(P mon){return ID(mon);}
+#undef MOVE
+#undef PP
+#undef ID
+#define MOVE slotMove
+#define PP slotPP
+#define ID monId
+#endif
 #define EFFECT(t,m) F(0x21bd1b0,u32,u32,u32)(t,F(0x21baffc,u32,P)(m))
 #define LAYERS F(0x21abe10,u32,P,u8,u32)
 #define ENTRY __attribute__((used,noinline))
@@ -539,6 +555,18 @@ static __attribute__((noinline)) int tempo(AI *ai,Route *ours,u32 danger,int pri
     else if(!fast&&threatened&&ours[target].priority)ai->score[target]+=430;
     return 0;
 }
+// Single-turn finishes and ordinary charge moves have different timing.
+// Power Herb skips the first turn except for Sky Drop. Weather is unknown
+// to this selector, so solar attacks are conservatively scored as delayed.
+static __attribute__((noinline)) int needsCharge(u16 m,P a){
+    switch(m){
+    case 507:return 1;
+    case 13:case 19:case 76:case 91:case 130:case 143:case 291:
+    case 340:case 467:case 553:case 554:case 566:case 669:
+        return F(0x21bb340,u16,P)(a)!=271;
+    default:return 0;
+    }
+}
 ENTRY void rankMoves(AI *ai){
     if(!(ai->selfPos&1)||!challenge(ai->type)){
         // Installer resolves this to the optional gentle AI, or zero.
@@ -656,7 +684,8 @@ ENTRY void rankMoves(AI *ai){
         int priority=(signed char)PARAM(move,6);
         // Separate immediate damage from a reliable two-turn route.
         // Pivots, recoil and high-power attacks can win the first exchange.
-        int immediate=priority>=0&&move!=76&&move!=143&&move!=130&&move!=553&&move!=669&&move!=389&&move!=566&&move!=91&&move!=19&&move!=340&&move!=291;
+        int charge=needsCharge(move,a);
+        int immediate=priority>=0&&move!=389&&!charge;
         if(immediate&&PARAM(move,3)>1&&PARAM(move,3)<=110&&
            move!=252&&move!=369&&move!=521&&move!=812&&move!=264&&
            move!=38&&move!=528&&move!=344&&move!=36&&move!=457&&move!=452){
@@ -666,6 +695,9 @@ ENTRY void rankMoves(AI *ai){
         }
         if(hit>=hp){
             if(ai->score[i]<70)continue; // Expert rejected a conditional move
+            // A two-turn attack is not a guaranteed immediate finish.
+            if(!ai->style&&charge){ai->score[i]+=16;continue;}
+            if(!ai->style&&immediate&&acc==100&&ours[i].hit&&priority==0)ai->score[i]+=6;
             int urgent=priorityRisk||STAT(a,12)<=STAT(b,12);
             ai->score[i]+=300+acc+(priority>0?(urgent?24:3):priority<0?-40:0);
             // A more accurate KO is worthless if it never gets to move.
@@ -786,7 +818,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     u32 fin=0;
     for(u32 i=0;i<4;i++){
         u16 move=MOVE(a,i);
-        if(usable[i]&&move&&PARAM(move,2)){
+        if(usable[i]&&move&&PARAM(move,2)&&(style||!needsCharge(move,a))){
             u32 hit=damage(flow,a,b,move);
             u32 mt=PARAM(move,0);
             if(hit&&(mt>=18||(EFFECT(mt,b)>=3&&!immune(mt,seen->ability))))coverage=1;

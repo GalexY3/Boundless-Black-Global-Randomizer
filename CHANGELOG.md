@@ -4,6 +4,10 @@ Cambios del randomizador para Boundless Black 2. La última versión pública se
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
 
+## 1.7.34
+
+En individuales de Reto, la IA distingue un remate inmediato de un ataque de carga. Reconoce Hierba Única salvo con Caída Libre y favorece golpes fiables sin retroceso si también rematan. La evaluación de carga todavía no detecta el sol. Las instalaciones de IA competitiva se actualizan automáticamente. [Pruebas de Showdown](nativo/pruebas-showdown.md).
+
 ## 1.7.33
 
 La IA competitiva de individuales separa el daño inmediato de la planificación a dos turnos. Valora mejor ataques potentes y con retroceso, Desarme, prioridad, control de velocidad y pantallas. Se instala con la opción de Reto y se actualiza automáticamente en las ROM que ya la tienen. [Pruebas de Showdown](nativo/pruebas-showdown.md).

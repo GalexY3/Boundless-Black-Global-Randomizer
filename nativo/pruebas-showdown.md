@@ -1,5 +1,20 @@
 # Prueba de Reto en individuales con Showdown
 
+## Remates en 1.7.34
+
+[Resultados por pareja](resultados-showdown-1.7.34.json). En la validación independiente, el mismo jugador mixto afrontó las semillas 208000 a 208499 con ambos equipos en cada cruce.
+
+| Versión | Ganadas | Perdidas | Empates | Cambios voluntarios | Entradas con golpe supereficaz |
+|---|---:|---:|---:|---:|---:|
+| 1.7.33 | 595 | 404 | 1 | 1.761 | 35 |
+| 1.7.34 | 598 | 401 | 1 | 1.747 | 33 |
+
+El 59,8 % queda por debajo del objetivo del 70 %. El intervalo aproximado del 95 % para la diferencia entre versiones es de −0,83 a +1,43 puntos porcentuales, usando las 500 diferencias por pareja. No se acredita un aumento global. Las dos versiones registraron 13 órdenes rechazadas entre ambos bandos y Showdown eligió la opción por defecto. Los ataques resistidos en turnos de relevo del rival bajaron de 872 a 861. La señal de posible remate fallido subió de 314 a 325 y puede incluir errores de precisión o de estimación.
+
+Durante el ajuste se ejecutaron cinco grupos de ocho variantes de 200 partidas y una comparación adicional de tres variantes de 500. Los grupos compartieron equipos internamente. Se descartó desempatar por potencia bruta, que ganó 287 de 500 frente a 290 de referencia. La corrección elegida distingue varios ataques de dos turnos, contempla Hierba Única y da una pequeña ventaja a ataques ordinarios precisos que también pueden rematar. Las pruebas ARM cubren Golpe Fantasma, Hierba Única, Caída Libre y Doble Filo. La estimación de carga no consulta el tiempo atmosférico, por lo que puede infravalorar Rayo Solar y Cuchilla Solar bajo sol. Esta regla usa una lista de movimientos y no cubre automáticamente los añadidos del hack.
+
+Para repetir la validación usar el procedimiento de compilación de abajo con el código de 6475e3a para nxt0.wasm y con la 1.7.34 para safe1.wasm. Ejecutar `node nativo/test-showdown.cjs 208000 500 expert safe1.wasm` y repetir con nxt0.wasm.
+
 ## Daño y control de combate en 1.7.33
 
 [Resultados de validación por pareja](resultados-showdown-1.7.33.json). Semillas 165000 a 165499, reservadas hasta congelar la candidata. Cada pareja se juega en ambos sentidos. El rival mixto, el adaptador y los equipos son iguales para ambas versiones. El motor ejecuta las decisiones del código C compilado a WebAssembly.
