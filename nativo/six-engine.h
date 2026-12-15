@@ -40,7 +40,8 @@ static int list(u8 *out){
 #define sim0x21bbfc4(x) 0
 #define sim0x21819fc(...) NULL
 #define sim0x21e04ec(...) 0
-#define sim0x21abc78(...) turn
+static u32 currentTurn(void){return turn;}
+#define sim0x21abc78(...) currentTurn()
 #define sim0x21bb340(...) 0
 #define sim0x21bafa8(x,t1,t2) (*(t1)=*(t2)=M(x)->t)
 #define sim0x219bed4(...) 1
@@ -56,3 +57,5 @@ static int list(u8 *out){
 #define sim0x219d4f4(x,y) (team+12+(y))
 #define sim0x21b5c4c(...) ((void)0)
 #define simgentle(x) abort()
+
+#define sim0x21ab834(flow,id) (team+(id))

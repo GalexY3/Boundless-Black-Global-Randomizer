@@ -1,5 +1,7 @@
 # Challenge en individuales 6 contra 6
 
+**Corrección de la 1.7.31.** Los porcentajes históricos de este archivo se obtuvieron antes de corregir una colisión de nombres en el contador de turnos del simulador de escritorio. Podía alterar el aprendizaje y los cambios. No deben usarse como estimación de la dificultad real ni como referencia para comparar versiones nuevas. El código de la ROM consulta el contador del juego. Consulta la [validación con Showdown](pruebas-showdown.md).
+
 ## Validación de la 1.7.30
 
 El mismo simulador ejecutó 1.600.000 combates por versión. Semillas nuevas del 5100000 al 5199999, con dos partidas por cruce intercambiando equipos. [Resultados completos](resultados-6v6-1.7.30.csv).

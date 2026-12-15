@@ -52,6 +52,7 @@ def mock(cpu,pc,size,user):
  elif pc==0x2010528:r=mode
  elif pc==0x21bb1b4:r=powers.get((x,y),{12:60,13:100,14:100,17:0,19:0}[y])
  elif pc==0x21abc78:r=turn
+ elif pc==0x21ab834:r=d
  elif teams and pc==0x21bac40:r=foe if x==b else 12+party.index(x)
  elif teams and pc==0x21ab954:r=damage(y,z,t)
  elif teams and pc==0x21b5bec:
@@ -695,3 +696,19 @@ assert priorityChoice(40,0,100,105,125)==1
 assert priorityChoice(40,0,43,15,80)==0
 assert priorityChoice(40,53,43,15,80)==1
 print('OK: avoid unnecessary priority, preserve emergency damage and priority races')
+
+# The old foe's survival distinguishes a possible counter from a KO replacement.
+def incoming(survived):
+ global turn,foe,moves,hits
+ reset()
+ moves=[33,53,98,14];hits={33:44,53:34,98:18,14:0}
+ for m in moves[:3]:params[m,3]=70
+ params[14,2]=0
+ publicTypes[b]=(9,9)
+ powers[a,12]=45;powers[b,12]=85;powers[d,13]=100 if survived else 0
+ rank()
+ turn=1;foe=1;last[a]=33
+ return best(rank())
+assert incoming(False)==3
+assert incoming(True)!=3
+print('OK: respect a possible counter on entry, distinguish KO replacements')

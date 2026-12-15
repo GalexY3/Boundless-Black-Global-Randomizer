@@ -3,7 +3,9 @@ typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned int u32;
 typedef void *P;
-#ifdef SIX_TEST
+#if defined(SHOWDOWN_TEST)
+#include "showdown-engine.h"
+#elif defined(SIX_TEST)
 #include "six-engine.h"
 #else
 #define F(x,t,...) ((t(*)(__VA_ARGS__))((x)|1))
@@ -105,6 +107,7 @@ typedef struct {
     u8 switches[4],stays[4],age,weak,penalty,invested,rotations,caution,dry;
     u32 visited;
     u16 previousHP;
+    u8 pivot;
 } History;
 typedef struct {History lane[4];u16 switchedAt[2];u8 switched[2];} Memory;
 #ifdef SIX_TEST
@@ -158,12 +161,19 @@ static __attribute__((noinline)) void forecast(History *h,u8 context){
     h->forecast=examples>=2&&margin>=8?next:0;
     h->confidence=margin<0?0:margin>100?100:margin;
 }
-static __attribute__((noinline)) Pattern *learn(History *h,P a,P b,u32 turn,u32 pos,int doubles,Seen *seen){
+static __attribute__((noinline)) Pattern *learn(History *h,P flow,P a,P b,u32 turn,u32 pos,int doubles,Seen *seen){
     u32 actor=ID(a)+1,foe=ID(b)+1;
     if(foe>24)return 0;
     Pattern *p=&h->mon[foe-1];
     if(h->actor&&h->turn==turn)return p;
     int continuous=h->actor&&(u16)(turn-h->turn)==1;
+    // A surviving outgoing foe suggests a deliberate counter. Never read its
+    // replacement's unrevealed moves or the pending command.
+    h->pivot=0;
+    if(!doubles&&continuous&&actor==h->actor&&h->foe&&h->foe<=12&&h->foe!=foe){
+        P old=F(0x21ab834,P,P,u8)(flow,h->foe-1);
+        h->pivot=old&&HP(old)>0;
+    }
     // Learn the timing of exits across opponents. Age 1 means they took
     // one action after entering. Don't learn a forced replacement as a read
     // until a previously seen opponent has actually returned.
@@ -211,7 +221,7 @@ static __attribute__((noinline)) Pattern *learn(History *h,P a,P b,u32 turn,u32 
         Pattern *old=&h->mon[h->foe-1];
         u16 move=LAST(a);
         u32 type=F(0x21bbfb0,u8,P)(a);
-        if(h->foe!=foe&&move&&PARAM(move,2)&&type<18&&
+        if(h->foe!=foe&&(doubles||h->pivot)&&move&&PARAM(move,2)&&type<18&&
            (!doubles||F(0x21bbfc4,u8,P)(a)==pos||PARAM(move,27)==4||PARAM(move,27)==5)){
             u16 pair=F(0x21baffc,u16,P)(b);
             if(old->incoming==foe&&h->predicted){
@@ -450,7 +460,9 @@ static __attribute__((noinline)) int pressureType(P source,P target){
 // BattleMon stage bytes used by 0x21bb1b4. Neutral = 6. Ignore drops
 // to the unused attacking stat and keep the option to secure a KO.
 static int stage(P mon,int offset){
-#ifdef SIX_TEST
+#ifdef SHOWDOWN_TEST
+    return M(mon)[32+offset-0xfc];
+#elif defined(SIX_TEST)
     return offset==0xfc?6-M(mon)->drop+2*M(mon)->stage:6;
 #else
     return ((u8*)mon)[offset];
@@ -490,7 +502,10 @@ static __attribute__((noinline)) int tempo(AI *ai,Route *ours,u32 danger,int pri
         if(merit>best){best=merit;target=i;}
     }
     if(target<0)return 0;
-    if(boost>=0&&!boostClass(LAST(b))&&(boostClass(MOVE(a,boost))&category)&&stage(a,category==2?0xfe:0xfc)<=6&&
+    // Do not assume a free setup against a deliberate entry, especially
+    // when the new opponent is faster or has revealed coverage.
+    int incoming=lane(ai->selfPos,ai->targetPos)->pivot;
+    if(boost>=0&&(!incoming||(fast&&risk<3&&danger*3<life))&&!boostClass(LAST(b))&&(boostClass(MOVE(a,boost))&category)&&stage(a,category==2?0xfe:0xfc)<=6&&
        (highest<hp||advantage||risk<3||fast)&&life*100>=max*72&&
        (highest*10<STAT(b,14)*7||advantage)&&risk<=3&&
        (danger*2<life||(fast&&!priorityRisk&&danger*5<life*4))&&
@@ -522,7 +537,7 @@ ENTRY void rankMoves(AI *ai){
     Seen *seen=observe(b);
     u32 shown=F(0x21e04ec,u8,u8)(ai->targetPos);
     if(shown)seen->ability=shown;
-    Pattern *pattern=ai->style<=1?learn(lane(ai->selfPos,ai->targetPos),a,b,
+    Pattern *pattern=ai->style<=1?learn(lane(ai->selfPos,ai->targetPos),ai->flow,a,b,
         F(0x21abc78,u16,P)(ai->flow),ai->targetPos,ai->style==1,seen):0;
     u32 own=STAT(a,17);
     int bypass=own==104||own==163||own==164;
@@ -750,7 +765,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
         }
     }
     History *h=lane(self,target);
-    if(style<=1)learn(h,a,b,turn,target,style==1,seen);
+    if(style<=1)learn(h,flow,a,b,turn,target,style==1,seen);
     int drop=stage(a,category==2?0xfe:0xfc);
     int setup=boostClass(LAST(b))||stage(b,0xfc)>=8||stage(b,0xfe)>=8;
     int reset=!style&&best*2<HP(b)&&
@@ -784,7 +799,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
         if(other&&HP(other)){
             second=observe(other);
             History *partner=lane(self,target^2);
-            learn(partner,a,other,turn,target^2,1,second);
+            learn(partner,flow,a,other,turn,target^2,1,second);
             if(!partner->forecast||PARAM(partner->forecast,2))window=0;
             for(u32 i=0;i<4;i++){
                 u16 m=MOVE(a,i);
@@ -794,9 +809,17 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     }
     u16 threat=LAST(b);
     if(!window&&expected&&PARAM(expected,2)&&h->confidence>=14)threat=expected;
+    int counter=!style&&h->pivot;
+    if(counter){
+        window=0;
+        for(int t=0;t<18;t++)if((seen->types&(1u<<t))&&EFFECT(t,a)>3){
+            for(int i=0;i<4&&seen->moves[i];i++)
+                if(PARAM(seen->moves[i],2)&&PARAM(seen->moves[i],0)==t)threat=seen->moves[i];
+        }
+    }
     // A nominal KO is not secure when the opponent can act first.
     int slower=STAT(a,12)<STAT(b,12),faster=STAT(a,12)>STAT(b,12);
-    int weak=!style&&typeEdge(b,a);
+    int weak=!style&&(typeEdge(b,a)||(counter&&threat&&PARAM(threat,2)&&PARAM(threat,0)<18&&EFFECT(PARAM(threat,0),a)>3));
     int stalled=!style&&(pressureType(b,a)<18?
         (weak||(!faster&&best<HP(b))||best*2<HP(b)):
         (matchup&&best*10<STAT(b,14)*(faster?4:6)));
@@ -842,6 +865,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
         int good=F(0x21b5880,int,P,P,P,u32)(client,c,b,4);
         if(pivot){
             int score=good*4+typeEdge(c,b)*6+fast*6+(eff==0?6:0);
+            if(counter&&fast&&good)score+=3;
             if(score<((weak||risk>3)?4:9)||(eff==3&&!good))continue;
             if(score>high){*slot=j;high=score;}
             continue;
