@@ -1,5 +1,22 @@
 # Prueba de Reto en individuales con Showdown
 
+## Remates y preparación en 1.7.35
+
+[Registro de resultados y parejas](resultados-showdown-1.7.35.json) · [Jugar en el laboratorio](../simulador/README.md).
+
+Se reprodujeron las 598 victorias de la 1.7.34 con semilla inicial 208000. En el ajuste se compararon cuatro alternativas iniciales frente a la base sobre 125 parejas desde 226000 y otras cuatro sobre 250 parejas desde 228000. La elegida ganó 308/500 frente a 304/500. Exige renunciar a una mejora ofensiva en la evaluación de ritmo si hay un remate y se tiene ventaja de velocidad. Reduce el umbral de PS del 72 % al 52 % para otras oportunidades, contempla Desarrollo y añade Cambio de Marcha y Danza Triunfal a las respuestas a Protección.
+
+| Semillas | 1.7.34 | 1.7.35 |
+| --- | ---: | ---: |
+| 241000–241499 | 587 | 591 |
+| 241500–241999 | 557 | 562 |
+
+En 2.000 partidas por versión, la referencia ganó 1.144 y la candidata 1.153. Hubo un empate por versión. La diferencia es +0,45 puntos porcentuales, con intervalo aproximado del 95 % de −0,75 a +1,65 puntos según el error estándar de las diferencias entre parejas. No hay evidencia suficiente de mejora global. Se resolvieron por defecto 31 y 32 órdenes respectivamente. El perfil mixto es programado y no está validado contra jugadores profesionales.
+
+Otra tanda exploratoria ensayó cuatro variantes en las mismas 250 parejas. La que dio más peso a estados obtuvo 312/500 y después 1.153/2.000 frente a 1.148/2.000 en las semillas 260000–260999. No se incorporó.
+
+Para reproducir la tabla, compila la referencia 19b3005 como base.wasm y la versión actual como challenge.wasm. Ejecuta las instrucciones de abajo con 241000 y 241500 como inicio, 500 parejas y modo expert para cada WASM. El adaptador compartido conserva la política del rival. El laboratorio registra órdenes humanas en lugar de invocar esa política.
+
 ## Remates en 1.7.34
 
 [Resultados por pareja](resultados-showdown-1.7.34.json). En la validación independiente, el mismo jugador mixto afrontó las semillas 208000 a 208499 con ambos equipos en cada cruce.

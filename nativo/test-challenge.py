@@ -784,3 +784,18 @@ assert best(rank())==1
 hits[33]=48
 assert best(rank())==0
 print('OK: avoid recoil when a regular attack also finishes')
+
+# With the speed advantage, take the KO. A safe hit below KO range
+# leaves room for a matching setup even at 60 percent HP.
+reset()
+moves=[33,14,4,182]
+params[33,3]=70
+params[14,2]=0
+publicTypes[b]=(9,9)
+powers[a,12]=90
+powers[a,13]=60
+hits={33:55,14:0,4:0,182:0}
+assert best(rank())==1
+hits[33]=120
+assert best(rank())==0
+print('OK: setup window at 60 percent and secure fast KO')
