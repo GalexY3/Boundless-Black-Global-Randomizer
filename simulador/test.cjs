@@ -11,6 +11,8 @@ const swap=a.choices.find(c=>c.cmd.startsWith('switch'));
 const one=first.play(m.cmd,'Predicción de prueba',a.step);
 const two=other.play(swap.cmd,'Otra estrategia',a.step);
 assert.deepEqual(one.history[0].ai,two.history[0].ai);
+assert.equal(one.history[0].phase,'jugadas');
+assert.equal(one.history[0].ai.committedBeforePlayer,true);
 assert.equal(one.history[0].note,'Predicción de prueba');
 assert.throws(()=>first.play(m.cmd,'',a.step));
 const imported=make({seed:241000,team:first.log.teams[1],opponent:first.log.teams[0],lead:2});
@@ -26,6 +28,10 @@ for(let seed=500;seed<530;seed++){
   s=game.play(c.cmd,'',s.step);steps++;
  }
  assert.equal(s.history.length,s.step);
+ for(const t of s.history){
+  if(t.human&&t.ai)assert.equal(t.ai.committedBeforePlayer,true);
+  if(t.ai?.forced&&!t.human)assert.equal(t.phase,'relevo-ia');
+ }
  game.close();
 }
 assert(forced);

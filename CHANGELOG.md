@@ -6,6 +6,8 @@ La primera etapa del proyecto está documentada desde la versión inicial hasta 
 
 ## 1.7.35
 
+El laboratorio registra en Showdown la jugada de la IA antes de recibir la del jugador y distingue las jugadas simultáneas de los relevos obligatorios. Ante un rival potenciado en Campo de Hierba, considera el riesgo de prioridad contra un Pokémon débil a Planta y busca un relevo sano que resista y pueda rematar. Para tener en cuenta los movimientos aleatorios, estima el riesgo sin dar por conocido el ataque.
+
 En individuales, la IA de Reto prioriza los remates cuando es más rápida y aprovecha más ocasiones para potenciarse. El actualizador migra automáticamente las instalaciones existentes. En el [laboratorio local](simulador/README.md) puedes jugar 6 contra 6, anotar predicciones y evaluar las decisiones de la IA. [Resultados y límites de la prueba](nativo/pruebas-showdown.md).
 
 ## 1.7.34

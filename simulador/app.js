@@ -57,9 +57,13 @@ function summary(t){
 }
 function entry(t,i){
  const a=t.ai;
+ const phase=t.phase==='relevo-ia'?'Relevo obligatorio de la IA':t.phase==='relevo-jugador'?'Relevo del jugador':'Elección de jugadas';
+ const timing=a?.committedBeforePlayer?'Orden registrada antes de tu elección.':
+  a?.forced?'La IA eligió el relevo tras resolverse la jugada anterior.':'';
  let extra='';
  if(a&&(!$('blind').checked||state.result)){
   extra='<details '+(i===state.step-1?'open':'')+'><summary>Evaluación de la IA</summary><small>Velocidad estimada · IA '+a.speed[0]+' / Tú '+a.speed[1]+'. '+(a.read?'Detectó una entrada reciente. ':'')+'Ataques tuyos conocidos · '+esc(a.known.join(', ')||'ninguno')+'</small>';
+  if(a.risk)extra+='<p>'+esc(a.risk)+(a.riskRevealed?' · movimiento revelado':' · estimación por el tipo y el terreno')+'</p>';
   if(a.scores.length&&a.scores[0].score!=null)extra+='<table><tr><th>Movimiento</th><th>Daño est.</th><th>Base</th><th>Final</th></tr>'+a.scores.map(m=>'<tr class="'+(a.name===m.name?'green':'')+'"><td>'+esc(m.name)+'</td><td>'+m.damage+'</td><td>'+m.initial+'</td><td>'+(m.legal?m.score:'—')+'</td></tr>').join('')+'</table>';
   else extra+='<p class="muted">'+(a.forced?'Relevo obligatorio.':'El motor eligió cambiar antes de puntuar los ataques.')+'</p>';
   if(a.matchup){
@@ -70,7 +74,8 @@ function entry(t,i){
   extra+='</details>';
  }
  const decision=x=>x?esc(x.actor)+' → '+(x.cmd.startsWith('switch')?'cambio a ':'')+esc(x.name):'Espera';
- return '<article class="entry"><div class="row"><code>Turno '+t.turn+' · '+(i+1)+'</code><button data-edit="'+i+'">Mi predicción</button></div><p>Tú · '+decision(t.human)+'</p><p class="gold">IA · '+decision(a)+(a?.fallback?' (orden rechazada, acción automática)':'')+'</p>'+
+ return '<article class="entry"><div class="row"><code>Turno '+t.turn+' · '+phase+'</code><button data-edit="'+i+'">Mi predicción</button></div><p>Tú · '+decision(t.human)+'</p><p class="gold">IA · '+decision(a)+(a?.fallback?' (orden rechazada, acción automática)':'')+'</p>'+
+ (timing?'<small>'+timing+'</small><br>':'')+
  '<small>'+summary(t)+'</small>'+
  (t.note?'<p class="note">'+esc(t.note)+'</p>':'')+extra+
  (a?'<div class="chips">'+['Buena lectura','Dudosa','Error'].map(r=>'<button class="chip '+(t.rating===r?'on':'')+'" data-index="'+i+'" data-rating="'+r+'">'+r+'</button>').join('')+'</div><details '+(t.review?'open':'')+'><summary>Mi evaluación de la IA</summary><textarea maxlength="2000" id="review'+i+'" placeholder="¿Qué habría sido mejor y por qué?">'+esc(t.review)+'</textarea><button data-review="'+i+'">Guardar evaluación</button></details>':'')+
