@@ -9,6 +9,10 @@ Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El g
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
+## 1.7.43
+
+En individuales, si la IA es más rápida, resiste la cobertura estimada y quedan movimientos rivales por revelar, al evaluar rutas de dos o tres golpes reserva al menos la mitad de sus PS máximos por intercambio expuesto. Es una estimación de riesgo que no altera el daño real ni la memoria de movimientos.
+
 ## 1.7.42
 
 En Reto, tras ver dos movimientos distintos, al menos uno ofensivo, la IA estima la cobertura rival por los ataques observados. Al elegir un relevo valora más la velocidad si también puede amenazar al rival.

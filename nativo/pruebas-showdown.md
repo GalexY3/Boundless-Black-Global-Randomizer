@@ -1,5 +1,11 @@
 # Prueba de Reto en individuales con Showdown
 
+## 1.7.43
+
+En individuales, si la IA es más rápida, resiste la cobertura estimada y quedan movimientos rivales por revelar, al evaluar rutas de dos o tres golpes reserva al menos la mitad de sus PS máximos por intercambio expuesto. Es una estimación de riesgo que no altera el daño real ni la memoria de movimientos.
+
+Se repitieron los cuatro grupos de 1.7.42 con los mismos equipos, lados y semillas. En remix se mantuvieron 18/40 y se pasó de 26 a 27/40. En expert se mantuvieron 29/50 y 27/40 sin cambios de ganador. Las dos órdenes rechazadas en la primera serie remix corresponden a cambios del rival atrapado. Los 170 combates se usaron para ajustar y comparar variantes. Una sola victoria adicional no demuestra una mejora general.
+
 ## 1.7.42
 
 En Reto, tras ver dos movimientos distintos, al menos uno ofensivo, la IA estima la cobertura rival por los ataques observados. Al elegir un relevo valora más la velocidad si también puede amenazar al rival.

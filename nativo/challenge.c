@@ -483,10 +483,16 @@ static __attribute__((noinline)) int exploit(AI *ai,History *h,u32 danger,u32 fo
 // For each opener try every finish against the strongest observed first
 // reply, then the worst reply that can beat the finisher. Ties are unsafe.
 typedef struct {u32 hit; int priority,accuracy;} Route;
-static __attribute__((noinline)) void plan(AI *ai,Route *ours,Route *theirs,u32 danger,Pattern *p){
+static int exposure(P,P);
+static __attribute__((noinline)) void plan(AI *ai,Route *ours,Route *theirs,u32 danger,Pattern *p,Seen *seen){
     u32 hp=HP(ai->target),life=HP(ai->self);
     u32 speed=STAT(ai->self,12),foeSpeed=STAT(ai->target,12);
     int slow=speed<=foeSpeed;
+    // Budget one neutral hit per exposed turn without adding a fake move to memory.
+    if(!slow&&!seen->moves[3]&&exposure(ai->target,ai->self)<3){
+        u32 risk=STAT(ai->self,14)/2;
+        if(risk>danger)danger=risk;
+    }
     History *h=lane(ai->selfPos,ai->targetPos);
     u16 reply=h->confidence>=14?h->forecast:LAST(ai->target);
     int setup=offensive(ai->target);
@@ -567,11 +573,11 @@ static __attribute__((noinline)) int pressureType(P source,P target){
     }
     return t;
 }
-static int exposure(P source,P target){
+static __attribute__((noinline)) int exposure(P source,P target){
     int type=pressureType(source,target);
     return type>=18?3:EFFECT(type,target);
 }
-static int typeEdge(P source,P target){return exposure(source,target)>3;}
+static __attribute__((noinline)) int typeEdge(P source,P target){return exposure(source,target)>3;}
 // Estimate which side gets the last hit using only visible stages, speed,
 // typing and the strongest revealed damage. Preserve Expert vetoes.
 static __attribute__((noinline)) int tempo(AI *ai,Route *ours,u32 danger,int priorityRisk){
@@ -815,7 +821,7 @@ ENTRY void rankMoves(AI *ai){
         for(int i=0;i<4;i++)if(ours[i].hit&&ours[i].priority>0&&ai->score[i]>85)
             ai->score[i]+=430;
     }
-    if(pattern&&!ai->style)plan(ai,ours,theirs,danger,pattern);
+    if(pattern&&!ai->style)plan(ai,ours,theirs,danger,pattern,seen);
     if(!ai->style&&boosted(b)){
         for(int i=0;i<4;i++)if(ai->initial[i]>0&&ai->score[i]>=85&&PP(a,i)){
             u16 m=MOVE(a,i);
@@ -1042,7 +1048,8 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
             if(eff>=3&&!(weak&&slower&&best>=HP(b)&&STAT(c,12)>STAT(b,12)))continue;
         }
         if(eff>=(wall||window?4:3))continue;
-        if(reset&&setup&&STAT(c,12)<=STAT(b,12)&&eff>=3&&(style||typeEdge(b,c)))continue;
+        int exposedType=!style&&typeEdge(b,c);
+        if(reset&&setup&&STAT(c,12)<=STAT(b,12)&&eff>=3&&(style||exposedType))continue;
         u32 entry=entryCost(flow,self,c,own);
         if(HP(c)<=entry||(HP(c)-entry)*(window||stalled?2:4)<=STAT(c,14))continue;
         if(urgent&&eff>=3)continue;
@@ -1059,7 +1066,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
         if(pivot){
             int hit=benchPressure(c,b,seen);
             if(!good&&hit<2)continue;
-            if(typeEdge(b,c)&&eff)continue;
+            if(exposedType&&eff)continue;
             if(!fast&&eff&&!good)continue;
             int score=good*8+hit+fast*6+(eff==0?7:0);
             if((HP(c)-entry)*4>=STAT(c,14)*3)score+=3;
@@ -1067,7 +1074,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
             if(score>high){*slot=j;high=score;}
             continue;
         }
-        if(!style&&reset&&setup&&good&&!typeEdge(b,c)&&(!eff||eff<risk||fast)){
+        if(!style&&reset&&setup&&good&&!exposedType&&(!eff||eff<risk||fast)){
             int hit=benchPressure(c,b,seen);
             u32 rank=50+hit+fast*20+(eff<3?10:0);
             if(rank>high){high=rank;*slot=j;}
@@ -1078,7 +1085,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
             fast*8+(entry==0?2:0)+(eff<3?15:0):1;
         if((HP(c)-entry)*4>=STAT(c,14)*3)score+=10;
         if(!style&&good)score+=benchPressure(c,b,seen);
-        if(!style&&typeEdge(b,c)&&eff>=3)continue;
+        if(!style&&exposedType&&eff>=3)continue;
         if(!style&&HP(c)*3<STAT(c,14)&&!fast&&eff)continue;
         if(score>high){*slot=j;high=score;}
     }
