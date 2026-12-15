@@ -345,7 +345,7 @@ static __attribute__((noinline)) void breakCycle(AI *ai,Pattern *p){
         if(ai->score[i]<88||m==LAST(ai->self))continue;
         if(guard){
             if(m==364){best=i;continue;} // Feint
-            if(m==14||m==347||m==349||m==417||m==483||m==504)best=i;
+            if(m==508||m==837||m==14||m==347||m==349||m==417||m==483||m==504)best=i;
         }else if(m==269||m==227)ai->score[i]+=20; // Taunt or Encore
     }
     if(guard&&best>=0&&(ROLL(ai)&3)!=3)ai->score[best]=score+16;
@@ -399,7 +399,7 @@ static int opening(History *h){
 static int boostClass(u16 m){
     if(m==14||m==349||m==339||m==468||m==489)return 1;
     if(m==347||m==417||m==483||m==294)return 2;
-    if(m==504||m==526)return 3;
+    if(m==504||m==526||m==74)return 3;
     return 0;
 }
 static __attribute__((noinline)) int exploit(AI *ai,History *h,u32 danger,u32 force){
@@ -538,8 +538,8 @@ static __attribute__((noinline)) int tempo(AI *ai,Route *ours,u32 danger,int pri
     // when the new opponent is faster or has revealed coverage.
     int incoming=lane(ai->selfPos,ai->targetPos)->pivot;
     if(boost>=0&&off<=6&&(fast||risk<3||(!danger&&life==max))&&(!incoming||(fast&&risk<3&&danger*3<life))&&!boostClass(LAST(b))&&(boostClass(MOVE(a,boost))&category)&&stage(a,category==2?0xfe:0xfc)<=6&&
-       (highest<hp||advantage||risk<3||fast)&&life*100>=max*72&&
-       (highest*10<STAT(b,14)*7||advantage)&&risk<=3&&
+       (highest<hp||(!fast&&risk<3))&&life*100>=max*52&&
+       (highest*10<STAT(b,14)*9||advantage)&&risk<=3&&
        (danger*2<life||(fast&&!priorityRisk&&danger*5<life*4))&&
        !guardMove(LAST(b))){
         ai->score[boost]+=550;return 1;

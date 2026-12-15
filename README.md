@@ -4,6 +4,10 @@
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
 
+## 1.7.35
+
+Challenge singles prioritize faster finishing attacks and take more setup opportunities. Existing installations migrate automatically. The [local lab](simulador/README.md) lets you play 6v6, log predictions and review AI decisions. [Benchmark and limitations](nativo/pruebas-showdown.md).
+
 ## 1.7.34
 
 Challenge singles distinguish immediate finishes from charging moves. The AI accounts for Power Herb except on Sky Drop and favors reliable non-recoil finishes. The charge check does not yet detect sunlight. Existing competitive AI installations migrate automatically. [Showdown tests](nativo/pruebas-showdown.md).
