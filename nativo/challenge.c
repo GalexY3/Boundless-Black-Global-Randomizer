@@ -86,7 +86,8 @@ typedef struct {u16 moves[4];u32 types;u16 species,ability;u8 lastOut,form;} See
 static Seen roster[25];
 #define SEEN roster
 #else
-#define SEEN ((Seen *)0x02185e00)
+#define SEEN ((Seen *)0x02186000)
+_Static_assert(sizeof(Seen)*25<=0x200,"revealed moves region");
 #endif
 static __attribute__((noinline)) Seen *observe(P b){
     u32 id=ID(b);
@@ -142,10 +143,10 @@ static Memory memory;
 #define MEMORY (&memory)
 #define ROLL(ai) roll
 #else
-#define MEMORY ((Memory *)0x02186000)
+#define MEMORY ((Memory *)0x02186200)
 #define ROLL(ai) (*(u32 *)((u8 *)ai+0xcc))
 #endif
-_Static_assert(sizeof(Memory)<=0x800,"overlay memory");
+_Static_assert(sizeof(Memory)<=0x63c,"overlay memory before version marker");
 #define MATCH(t,pair) F(0x21bd1b0,u32,u32,u32)(t,pair)
 static History *lane(u32 self,u32 target){
     return &MEMORY->lane[(self&2)+((target&2)>>1)];
@@ -794,6 +795,26 @@ static __attribute__((noinline)) int benchPressure(P c,P b,Seen *seen){
     }
     return pressure;
 }
+// Use revealed attacks first. After a boost, consider common physical
+// priority as a possibility when its type threatens an immediate KO.
+static __attribute__((noinline)) u16 priorityThreat(P flow,P a,P b,Seen *seen,int finishTier){
+    int faster=STAT(a,12)>STAT(b,12);
+    for(int i=0;i<4;i++){
+        u16 move=seen->moves[i];
+        if(!move||!PARAM(move,2))continue;
+        int tier=(signed char)PARAM(move,6);
+        if(tier>0&&(tier>finishTier||(tier==finishTier&&!faster))&&
+           damage(flow,b,a,move)*6>=HP(a)*5)return move;
+    }
+    if(stage(b,0xfc)<8||finishTier>1||(finishTier==1&&faster))return 0;
+    u16 move=183; // Mach Punch
+    for(int i=0;i<3;i++){
+        if((signed char)PARAM(move,6)>0&&EFFECT(PARAM(move,0),a)>3&&
+           damage(flow,b,a,move)*6>=HP(a)*5)return move;
+        move=i?453:420; // Ice Shard, Aqua Jet
+    }
+    return 0;
+}
 ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     if(ID(a)<12||!challenge(F(0x219bed4,u32,P)(*client)))
         return F(0x21b5514,int,P,P,P,u8 *)(client,a,b,slot);
@@ -815,6 +836,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     u32 best=0;
     Seen *seen=observe(b);
     int coverage=0,matchup=0,category=0;
+    int finishTier=0;
     u32 fin=0;
     for(u32 i=0;i<4;i++){
         u16 move=MOVE(a,i);
@@ -824,18 +846,21 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
             if(hit&&(mt>=18||(EFFECT(mt,b)>=3&&!immune(mt,seen->ability))))coverage=1;
 
             if(mt<18&&EFFECT(mt,b)!=3)matchup=1;
-            if((signed char)PARAM(move,6)>0&&hit>fin)fin=hit;
+            int tier=(signed char)PARAM(move,6);
+            if(tier>0&&hit>fin)fin=hit;
+            if(tier>finishTier&&hit>=HP(b)&&move!=389&&move!=252)finishTier=tier;
             if(hit>best){best=hit;category=PARAM(move,2);}
         }
     }
     History *h=lane(self,target);
     if(style<=1)learn(h,flow,a,b,turn,target,style==1,seen);
+    u16 urgent=!style?priorityThreat(flow,a,b,seen,finishTier):0;
     int drop=stage(a,category==2?0xfe:0xfc);
     int setup=boostClass(LAST(b))||stage(b,0xfc)>=8||stage(b,0xfe)>=8;
     int reset=!style&&best*2<HP(b)&&
         (drop<=4||(drop==5&&lastDrop(b))||stage(a,0xfd)<=4||stage(a,0xff)<=4||
          stage(a,0x100)<=4||stage(a,0x101)<=4||setup);
-    if(!reset&&!setup&&style==0&&best<HP(b)&&opening(h)&&HP(a)*2>STAT(a,14)){
+    if(!urgent&&!reset&&!setup&&style==0&&best<HP(b)&&opening(h)&&HP(a)*2>STAT(a,14)){
         int safe=1;
         for(int k=0;k<4&&seen->moves[k];k++){
             u16 m=seen->moves[k];
@@ -887,11 +912,12 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     int stalled=!style&&(pressureType(b,a)<18?
         (weak||(!faster&&best<HP(b))||best*2<HP(b)):
         (matchup&&best*10<STAT(b,14)*(faster?4:6)));
-    int wall=reset||(!coverage&&best*2<HP(b))||stalled;
+    if(urgent){threat=urgent;window=0;}
+    int wall=urgent||reset||(!coverage&&best*2<HP(b))||stalled;
     // Do not give up a safe two-hit finish to absorb neutral damage.
-    if(!style&&!reset&&!setup&&!weak&&best*2>=HP(b)&&
+    if(!urgent&&!style&&!reset&&!setup&&!weak&&best*2>=HP(b)&&
        (!threat||PARAM(threat,0)>=18||EFFECT(PARAM(threat,0),a)<=3))return 0;
-    if(!window&&best>=HP(b)&&(!stalled||!slower||fin>=HP(b)))return 0;
+    if(!urgent&&!window&&best>=HP(b)&&(!stalled||!slower||fin>=HP(b)))return 0;
     if(!window&&(!threat||!PARAM(threat,2))){
         if(!wall)return 0;
         threat=0;
@@ -902,7 +928,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     u32 type=!threat&&!style?pressureType(b,a):!threat?18:threat!=LAST(b)?PARAM(threat,0):F(0x21bbfb0,u8,P)(b);
     if(type>=18&&!window&&!wall)return 0;
     u32 risk=type<18?EFFECT(type,a):3;
-    int pivot=!style&&!window&&type<18&&(!reset||(setup&&drop>=6));
+    int pivot=!urgent&&!style&&!window&&type<18&&(!reset||(setup&&drop>=6));
     if(!window&&!wall&&(risk<3||(risk==3&&best*3>=HP(b))))return 0;
     if(window&&F(0x21b5880,int,P,P,P,u32)(client,a,b,4)&&STAT(a,12)>STAT(b,12))return 0;
     u8 slots[6];
@@ -924,6 +950,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
         if(reset&&setup&&STAT(c,12)<=STAT(b,12)&&eff>=3)continue;
         u32 entry=entryCost(flow,self,c,own);
         if(HP(c)<=entry||(HP(c)-entry)*(window||stalled?2:4)<=STAT(c,14))continue;
+        if(urgent&&eff>=3)continue;
         if(seen->lastOut==1+ID(c))continue;
         // Avoid undoing our own voluntary switch across different opponents.
         if(!style&&MEMORY->switched[index]==1+ID(c)&&

@@ -17,7 +17,9 @@ if '--style' in sys.argv:
  if style not in ('balanced','pressure','scout'):raise ValueError(style)
  del sys.argv[index:index+2]
 teams='--teams' in sys.argv
+priority_switch='--priority-switch' in sys.argv
 archive=Path(sys.argv[4]) if len(sys.argv)>4 and sys.argv[1] in ('--teams','--league') else None
+if priority_switch and len(sys.argv)>2:archive=Path(sys.argv[2])
 text=(archive or Path('actualizar.html')).read_text('utf8')
 code=bytes.fromhex(re.search('const CHALLENGE_CODE="(.*?)"',text)[1])
 sym=json.loads(re.search('const CHALLENGE_ENTRY=(.*);',text)[1])
@@ -117,12 +119,34 @@ def rank():
 def switch():return run('switchChoice',client,a,b,client+0x300)
 def reset():
  global turn,foe,typeSeen,attackType,ability
- cpu.mem_write(0x2185e00,bytes(2560))
+ seen_base=0x2186000 if 'priorityThreat' in sym else 0x2185e00
+ cpu.mem_write(seen_base,bytes(0x218683c-seen_base))
  for mon in (a,b,c,d):cpu.mem_write(mon+0xfc,bytes([6]*7))
  write(ctx+0x9c,1);write(ctx+0x98,0);write(ctx+0xcc,0)
  write(ctx+0x14,100,100,100,100)
  publicTypes.clear();last.clear();params.clear();priority.clear();accuracy.clear();powers.clear();effects.clear()
  turn=0;foe=0;attackType=1;typeSeen=0;ability=0
+
+if priority_switch:
+ def case(revealed=False,boost=False,damage=115,resist=True,ours=0,theirs=1):
+  global moves,hits,typeSeen
+  reset()
+  moves=[33,98,4,182]
+  hits={33:120,98:105,183:damage,4:0,182:0}
+  priority[98]=ours;priority[183]=theirs
+  params[183,0]=1;typeSeen=1
+  powers[a,12]=80
+  publicTypes[b]=(9,9)
+  effects[1,a]=4;effects[1,c]=2 if resist else 3
+  if boost:cpu.mem_write(b+0xfc,bytes([8]))
+  if revealed:last[b]=183
+  return switch()
+ results=[case(revealed=True),case(boost=True),case(),case(boost=True,damage=30),
+          case(boost=True,resist=False),case(revealed=True,ours=1),
+          case(revealed=True,ours=1,theirs=2)]
+ print('Priority switch decisions:',results)
+ if not archive:assert results==[1,1,0,0,0,0,1]
+ sys.exit()
 
 
 # Optional quick league. Both sides start with full HP. Simulated damage,
@@ -721,11 +745,11 @@ params[33,3]=40
 params[53,3]=90
 params[53,0]=9
 effects[9,100]=4
-assert run('benchPressure',c,b,0x2185e00)==9
+assert run('benchPressure',c,b,0x2186000)==9
 reservePP[1]=0
-assert run('benchPressure',c,b,0x2185e00)==2
+assert run('benchPressure',c,b,0x2186000)==2
 reservePP[0]=0
-assert run('benchPressure',c,b,0x2185e00)==0
+assert run('benchPressure',c,b,0x2186000)==0
 print('OK: switch coverage ignores depleted moves')
 
 # A high-power attack can be the best immediate hit even if it is
