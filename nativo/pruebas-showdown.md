@@ -1,5 +1,13 @@
 # Prueba de Reto en individuales con Showdown
 
+## 1.7.39
+
+En individuales, Reto exige más PS y margen de supervivencia para potenciarse. Conserva la prioridad para infligir daño antes de caer.
+
+Showdown 6 contra 6, modo expert, semillas 316701–316750, ambos lados. Reproducción con `node nativo/test-showdown.cjs 316701 50 expert challenge.wasm` tras compilar cada versión. De las 41 derrotas de 1.7.38, 29 incluyeron bajas ante rivales potenciados y 20 bajas tras un ataque resistido. Las categorías se solapan y no prueban causalidad. En 12 hubo una baja sin actuar con prioridad disponible.
+
+1.7.39 ganó 60 de 100 frente a 59 de 1.7.38. Conservó 57 victorias, recuperó tres y cedió dos. Cero órdenes rechazadas en la variante final. Se probaron cinco variantes sobre esta misma muestra, por lo que el resultado es de ajuste y requiere validación independiente. Las bajas ante rivales potenciados en derrotas pasaron de 75 a 78.
+
 ## 1.7.38
 
 Con los mismos equipos y ambos lados, 1.7.33 y 1.7.34 ganaron respectivamente 620 y 614 de 1000 (semillas 165000–165499), y 595 y 598 de 1000 (208000–208499). El orden se invierte según la muestra. En 241000–241999, 1.7.34 ganó 1144 de 2000 (57,20 %) y 1.7.35 ganó 1153 (57,65 %). Esa diferencia pequeña no demuestra una mejora general.

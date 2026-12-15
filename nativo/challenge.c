@@ -587,7 +587,7 @@ static __attribute__((noinline)) int tempo(AI *ai,Route *ours,u32 danger,int pri
         u32 merit=hit*ours[i].accuracy;
         // Do not settle for chip solely on a type-based threat estimate.
         int lastChance=!fast&&threatened&&(risk>=4||danger*6>=life*5||hit*3>=hp);
-        if(ours[i].priority&&(lastChance||hit>=hp||(!fast&&hit*10>=hp*9)))
+        if(ours[i].priority>0&&(lastChance||hit>=hp||(!fast&&hit*10>=hp*9)))
             merit+=100000;
         if(m==282)merit+=merit>>2; // Knock Off also denies item effects.
         if(merit>best){best=merit;target=i;}
@@ -597,9 +597,9 @@ static __attribute__((noinline)) int tempo(AI *ai,Route *ours,u32 danger,int pri
     // when the new opponent is faster or has revealed coverage.
     int incoming=lane(ai->selfPos,ai->targetPos)->pivot;
     if(boost>=0&&off<=6&&(fast||risk<3||(!danger&&life==max))&&(!incoming||(fast&&risk<3&&danger*3<life))&&!boostClass(LAST(b))&&(boostClass(MOVE(a,boost))&category)&&stage(a,category==2?0xfe:0xfc)<=6&&
-       (highest<hp||(!fast&&risk<3))&&life*100>=max*52&&
-       (highest*10<STAT(b,14)*9||advantage)&&risk<=3&&
-       (danger*2<life||(fast&&!priorityRisk&&danger*5<life*4))&&
+       highest<hp&&life*100>=max*60&&
+       (highest*3<hp*2||advantage)&&risk<=3&&
+       (danger*2<life||(fast&&!priorityRisk&&danger*3<life*2))&&
        !guardMove(LAST(b))){
         ai->score[boost]+=550;return 1;
     }

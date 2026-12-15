@@ -9,6 +9,10 @@ Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El g
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
+## 1.7.39
+
+En individuales, Reto exige más PS y margen de supervivencia para potenciarse. Conserva la prioridad para infligir daño antes de caer.
+
 ## 1.7.38
 
 Reto descarta Sorpresa y Escaramuza fuera del turno de entrada y exige un tipo compartido para Sincrorruido. Conserva lo revelado durante el combate, aprende patrones de Protección y evalúa respuestas a dos turnos.

@@ -4,6 +4,10 @@
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
 
+## 1.7.39
+
+Challenge singles now require more HP and a safer window to set up. Priority remains useful for dealing damage before fainting.
+
 ## 1.7.38
 
 Challenge filters late Fake Out and First Impression and checks shared types for Synchronoise. It retains revealed information throughout battle, learns Protect patterns and evaluates two-turn replies.
