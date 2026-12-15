@@ -11,8 +11,19 @@ typedef void *P;
 #define F(x,t,...) ((t(*)(__VA_ARGS__))((x)|1))
 #endif
 #define STAT F(0x21bb1b4,u32,P,u32)
+#ifndef SIX_TEST
+// Thumb short calls share a single literal for each engine entry.
+static __attribute__((noinline)) u32 statValue(P mon,u32 key){return STAT(mon,key);}
+#undef STAT
+#define STAT statValue
+#endif
 #define HP(m) STAT(m,13)
 #define PARAM F(0x2021280,int,u16,u32)
+#ifndef SIX_TEST
+static __attribute__((noinline)) int moveValue(u16 move,u32 key){return PARAM(move,key);}
+#undef PARAM
+#define PARAM moveValue
+#endif
 #define MOVE F(0x21bacc0,u16,P,u32)
 #define PP F(0x21bad84,u16,P,u32)
 #define LAST F(0x21bbfa8,u16,P)
@@ -484,32 +495,36 @@ static __attribute__((noinline)) int tempo(AI *ai,Route *ours,u32 danger,int pri
     u32 hp=HP(b),life=HP(a),max=STAT(a,14);
     u32 estimate=risk>=4?90:risk==3?47:28;
     int threatened=danger*11>=life*10||life*200<=max*estimate*(off>6?off-4:2);
-    int target=-1,boost=-1,category=0;
+    int target=-1,boost=-1,category=0,utility=-1;
     u32 best=0,highest=0;
     for(int i=0;i<4;i++){
         if(ai->initial[i]<=0||ai->score[i]<85||!PP(a,i))continue;
         u16 m=MOVE(a,i);
         if(!m)continue;
         if(boostClass(m)&&m!=LAST(a))boost=i;
+        if(ai->score[i]>=95&&LAST(a)!=m&&
+           ((m==86&&!fast)||
+            (life*2<max&&PARAM(m,26)>0&&PARAM(m,27)==7)||
+            ((m==115||m==113||m==564)&&F(0x21abc78,u16,P)(ai->flow)<7)))utility=i;
         u32 hit=ours[i].hit;
         if(!hit)continue;
         if(hit>highest){highest=hit;category=PARAM(m,2);}
         u32 merit=hit*ours[i].accuracy;
         // Do not settle for chip solely on a type-based threat estimate.
-        int lastChance=!fast&&threatened&&(danger*6>=life*5||hit*3>=hp);
+        int lastChance=!fast&&threatened&&(risk>=4||danger*6>=life*5||hit*3>=hp);
         if(ours[i].priority&&(lastChance||hit>=hp||(!fast&&hit*10>=hp*9)))
             merit+=100000;
+        if(m==282)merit+=merit>>2; // Knock Off also denies item effects.
         if(merit>best){best=merit;target=i;}
     }
     if(target<0)return 0;
     // Do not assume a free setup against a deliberate entry, especially
     // when the new opponent is faster or has revealed coverage.
     int incoming=lane(ai->selfPos,ai->targetPos)->pivot;
-    if(boost>=0&&(fast||advantage||risk<3||(!danger&&life==max))&&(!incoming||(fast&&risk<3&&danger*3<life))&&!boostClass(LAST(b))&&(boostClass(MOVE(a,boost))&category)&&stage(a,category==2?0xfe:0xfc)<=6&&
+    if(boost>=0&&off<=6&&(fast||risk<3||(!danger&&life==max))&&(!incoming||(fast&&risk<3&&danger*3<life))&&!boostClass(LAST(b))&&(boostClass(MOVE(a,boost))&category)&&stage(a,category==2?0xfe:0xfc)<=6&&
        (highest<hp||advantage||risk<3||fast)&&life*100>=max*72&&
        (highest*10<STAT(b,14)*7||advantage)&&risk<=3&&
        (danger*2<life||(fast&&!priorityRisk&&danger*5<life*4))&&
-       (fast||risk<3||advantage||!danger)&&
        !guardMove(LAST(b))){
         ai->score[boost]+=550;return 1;
     }
@@ -519,6 +534,7 @@ static __attribute__((noinline)) int tempo(AI *ai,Route *ours,u32 danger,int pri
             if(ours[i].hit>=hp&&!ours[i].priority&&ours[i].accuracy==100&&ai->score[i]>370)
                 ai->score[i]+=30;
     }
+    if(utility>=0&&!threatened&&off<=6&&highest*2<hp)ai->score[utility]+=65;
     if(highest<hp)ai->score[target]+=35;
     else if(!fast&&threatened&&ours[target].priority)ai->score[target]+=430;
     return 0;
@@ -638,11 +654,11 @@ ENTRY void rankMoves(AI *ai){
         int acc=PARAM(move,4);
         if(!acc||acc>100)acc=100;
         int priority=(signed char)PARAM(move,6);
-        // Only ordinary repeatable attacks. Exclude recharge, wind-up,
-        // lock-in, pivot, recoil and conditional priority moves.
-        if(PARAM(move,3)>1&&PARAM(move,3)<=110&&priority>=0&&move!=389&&
+        // Separate immediate damage from a reliable two-turn route.
+        // Pivots, recoil and high-power attacks can win the first exchange.
+        int immediate=priority>=0&&move!=76&&move!=143&&move!=130&&move!=553&&move!=669&&move!=389&&move!=566&&move!=91&&move!=19&&move!=340&&move!=291;
+        if(immediate&&PARAM(move,3)>1&&PARAM(move,3)<=110&&
            move!=252&&move!=369&&move!=521&&move!=812&&move!=264&&
-           move!=566&&move!=91&&move!=19&&move!=340&&move!=291&&
            move!=38&&move!=528&&move!=344&&move!=36&&move!=457&&move!=452){
             if(priority>0)quick|=PARAM(move,2);
             if(hit*10>=STAT(b,14)*6)strong=1;
@@ -663,7 +679,7 @@ ENTRY void rankMoves(AI *ai){
             if(!ai->style&&priority>0&&move!=389&&ai->score[i]>=85&&
                urgentTier>=0&&priority>urgentTier&&STAT(a,12)<=STAT(b,12))
                 reward+=lethal?45:7;
-            if(!ai->style&&ours[i].hit&&ai->score[i]>=85){
+            if(!ai->style&&immediate&&PARAM(move,3)>1&&ai->score[i]>=85){
                 // Prefer consistent damage across moves in the same KO band.
                 u32 value=hit*acc;
                 if(value>pressure){pressure=value;bestSlot=i;}
@@ -674,7 +690,8 @@ ENTRY void rankMoves(AI *ai){
         }
     }
     if(bestSlot>=0){
-        ai->score[bestSlot]+=5;
+        // Only compensate for the missing two-turn bonus if the hit is substantial.
+        ai->score[bestSlot]+=(ours[bestSlot].hit||pressure<hp*35)?5:58;
         for(int i=0;i<4;i++)if(ours[i].hit&&ours[i].priority&&ours[i].hit<hp&&
             ours[i].hit*ours[i].accuracy*2<pressure&&!lethal&&ai->score[i]>24)
             ai->score[i]-=20;
@@ -686,11 +703,11 @@ ENTRY void rankMoves(AI *ai){
             ai->score[i]+=430;
     }
     if(pattern&&!ai->style)plan(ai,ours,theirs,danger);
-    if(!ai->style&&boostClass(LAST(b))){
+    if(!ai->style&&(boostClass(LAST(b))||stage(b,0xfc)>=8||stage(b,0xfe)>=8)){
         for(int i=0;i<4;i++)if(ai->initial[i]>0&&ai->score[i]>=85&&PP(a,i)){
             u16 m=MOVE(a,i);
             if(m==114||m==46||m==18||m==269||m==227||m==499||m==244)
-                ai->score[i]+=38;
+                ai->score[i]+=80;
         }
     }
     if(!ai->style&&pressureType(b,a)<18){
@@ -840,7 +857,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
         (matchup&&best*10<STAT(b,14)*(faster?4:6)));
     int wall=reset||(!coverage&&best*2<HP(b))||stalled;
     // Do not give up a safe two-hit finish to absorb neutral damage.
-    if(!style&&!reset&&!setup&&!weak&&faster&&best*2>=HP(b)&&
+    if(!style&&!reset&&!setup&&!weak&&best*2>=HP(b)&&
        (!threat||PARAM(threat,0)>=18||EFFECT(PARAM(threat,0),a)<=3))return 0;
     if(!window&&best>=HP(b)&&(!stalled||!slower||fin>=HP(b)))return 0;
     if(!window&&(!threat||!PARAM(threat,2))){
@@ -888,11 +905,11 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
         if(pivot){
             int hit=benchPressure(c,b,seen);
             if(!good&&hit<2)continue;
-            if(typeEdge(b,c)&&eff>=2)continue;
-            if(!fast&&eff&&!good&&hit<5)continue;
+            if(typeEdge(b,c)&&eff)continue;
+            if(!fast&&eff&&!good)continue;
             int score=good*8+hit+fast*6+(eff==0?7:0);
             if((HP(c)-entry)*4>=STAT(c,14)*3)score+=3;
-            if(score<((weak||risk>3)?7:13)||(eff==3&&!good))continue;
+            if(score<((weak||risk>3)?8:16)||(eff==3&&!good))continue;
             if(score>high){*slot=j;high=score;}
             continue;
         }
@@ -942,7 +959,7 @@ ENTRY void replacements(P *client,u8 *slots,u32 n,P b){
         }
         int risk=exposure(b,c);
         if(risk>3)score-=32;
-        if(risk<3)score+=50;
+        if(risk<3)score+=45;
         // Keep the fastest closer if a slower reserve already wins the race.
         u32 speed=STAT(c,12);
         score-=(speed>128?128:speed)>>2;

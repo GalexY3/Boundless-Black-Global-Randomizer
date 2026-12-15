@@ -727,3 +727,30 @@ assert run('benchPressure',c,b,0x2185e00)==2
 reservePP[0]=0
 assert run('benchPressure',c,b,0x2185e00)==0
 print('OK: switch coverage ignores depleted moves')
+
+# A high-power attack can be the best immediate hit even if it is
+# unsafe to assume two uses. A veto or a secure KO still takes precedence.
+reset()
+moves=[33,38,53,4]
+publicTypes[b]=(9,9)
+params[33,3]=60
+params[38,3]=120
+params[53,3]=90
+hits={33:35,38:82,53:40,4:0}
+assert best(rank())==1
+hits[53]=104
+assert best(rank())==2
+hits[53]=40
+params[38,4]=40
+assert best(rank())==2
+reset()
+moves=[33,86,4,182]
+params[33,3]=70
+params[86,2]=0
+publicTypes[b]=(9,9)
+powers[a,12]=35
+hits={33:35,86:0,4:0,182:0}
+assert best(rank())==1
+hits[33]=120
+assert best(rank())==0
+print('OK: immediate recoil damage, accuracy, speed control and KO')

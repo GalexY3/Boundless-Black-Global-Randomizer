@@ -1,5 +1,41 @@
 # Prueba de Reto en individuales con Showdown
 
+## Daño y control de combate en 1.7.33
+
+[Resultados de validación por pareja](resultados-showdown-1.7.33.json). Semillas 165000 a 165499, reservadas hasta congelar la candidata. Cada pareja se juega en ambos sentidos. El rival mixto, el adaptador y los equipos son iguales para ambas versiones. El motor ejecuta las decisiones del código C compilado a WebAssembly.
+
+| Métrica en 1.000 partidas | 1.7.32 | 1.7.33 |
+|---|---:|---:|
+| Victorias | 549 | 620 |
+| Derrotas | 451 | 379 |
+| Empates | 0 | 1 |
+| Cambios voluntarios | 1.884 | 1.791 |
+| Cambios consecutivos | 32 | 22 |
+| Bajas contra un rival con Ataque o Ataque Especial aumentado | 1.033 | 916 |
+| Bajas al cambiar | 34 | 40 |
+| Entradas que reciben un golpe supereficaz | 59 | 50 |
+| Ataques resistidos en turnos de relevo del rival | 798 | 865 |
+
+El avance es de 7,1 puntos porcentuales. Intervalo aproximado del 95 % de +4,24 a +9,96 puntos con el error estándar de las diferencias entre versiones por pareja. El 62 % de victorias queda por debajo del objetivo del 70 %. En la comparación de ajuste con semillas 145000 a 145499 la misma candidata obtuvo 592 victorias frente a 572, por lo que la magnitud de la mejora varía entre muestras.
+
+En las 379 derrotas y el empate de la candidata, el registro recoge 1.442 bajas sin ejecutar movimiento, 810 tras actuar y 26 durante cambios voluntarios. De las bajas sin actuar, 103 ocurrieron con alguna opción de prioridad con daño estimado positivo. Eso no garantiza que fuera a funcionar ni que evitase el KO. El historial de la última acción de cada Pokémon puede abarcar entradas diferentes. Los eventos de resistencia y cambio se cuentan en la misma resolución y pueden incluir pivotes. Son pistas para revisar las derrotas, no causas demostradas. Showdown resolvió por defecto 19 de las 51.563 órdenes de ambos bandos en la candidata.
+
+### Ajuste previo
+
+Se probaron cinco grupos de ocho combinaciones, 8.320 combates en total contando las referencias repetidas. La tabla presenta la mejor puntuación de cada grupo. Las semillas se comparten dentro del grupo. Las variantes experimentales locales incluyen combinaciones descartadas que no pasaron a la ROM.
+
+| Primera semilla | Decisiones estudiadas | Mejor resultado de ajuste |
+|---|---|---:|
+| 113000 | Golpes potentes, preparación, contramedidas | 152/240 |
+| 115000 | Recuperación, velocidad, pantallas y prioridad | 121/200 |
+| 125000 | Lectura de cambios, cobertura, trampas | 138/200 |
+| 130000 | Remates, pivotes y estados | 117/200 |
+| 135000 | Control de mejoras y riesgo de cambiar | 125/200 |
+
+La variante de 138/200 cayó a 583/1.000 en otra tanda. La elegida hizo 124/200 en el último grupo, con 344 cambios frente a 383 de la que ganó 125. El ajuste separa ataques inmediatos de los repetibles a dos turnos, da más valor a Desarme y a una prioridad de emergencia, y reserva la utilidad defensiva para enfrentamientos sin un remate cercano.
+
+Para reproducir la validación seguir la compilación indicada más abajo con salida end7.wasm y ejecutar `node nativo/test-showdown.cjs 165000 500 expert end7.wasm`. Repetir con challenge.c de 96d9d58 como doom0.wasm manteniendo el adaptador actual. Las cifras no son una medida de victorias contra humanos ni una ejecución de melonDS.
+
 ## Selección de reservas en 1.7.32
 
 [Resultados por pareja](resultados-showdown-1.7.32.json). Cada fila usa las mismas 500 parejas de equipos con los lados intercambiados, semillas 91000 a 91499. Las tres versiones comparten el adaptador corregido y la misma política rival. La primera columna identifica los binarios previous, challenge y v2 respectivamente.

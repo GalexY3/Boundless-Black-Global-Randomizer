@@ -4,6 +4,10 @@
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
 
+## 1.7.33
+
+Challenge singles now score immediate damage separately from repeatable two-turn attacks. The AI reassesses heavy hits, recoil moves, Knock Off, priority, speed control and screens. Existing competitive AI installations migrate automatically. [Showdown tests](nativo/pruebas-showdown.md).
+
 ## 1.7.32
 
 In Challenge singles, the AI now checks reserve moves with PP, known immunities, speed and HP after entry hazards before switching. It avoids immediately switching back against neutral threats. Existing competitive AI installations migrate automatically. [6v6 benchmark](nativo/pruebas-showdown.md).

@@ -9,6 +9,10 @@ Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El g
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
+## 1.7.33
+
+La IA competitiva de individuales separa el daño inmediato de la planificación a dos turnos. Valora mejor ataques potentes y con retroceso, Desarme, prioridad, control de velocidad y pantallas. Se instala con la opción de Reto y se actualiza automáticamente en las ROM que ya la tienen. [Pruebas de Showdown](nativo/pruebas-showdown.md).
+
 ## 1.7.32
 
 En individuales de Reto, la IA ahora valora los ataques con PP de cada reserva antes de cambiar. Tiene en cuenta las inmunidades conocidas, la velocidad y los PS tras las trampas. Evita volver enseguida al mismo Pokémon ante una amenaza neutra. Se aplica al actualizar una ROM que ya tenga la IA competitiva. [Pruebas 6v6](nativo/pruebas-showdown.md).

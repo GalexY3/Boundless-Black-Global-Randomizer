@@ -254,6 +254,12 @@ function battle(seed,teams,mirror){
    choices.push([s,cmd,forced]);
   }
   if(!choices.length)throw Error('No requests');
+  const request=choices.find(([s,,forced])=>s===b.p1&&!forced);
+  const foe=b.p2.active[0],choicesNow=request?opts(lead).filter(legal).map(x=>move(x.id)):[];
+  const faster=request&&speed(lead)>speed(foe);
+  const ko=choicesNow.some(m=>project(lead,foe,m)>=foe.hp&&(faster&&m.priority>=0||m.priority>0));
+  const quick=choicesNow.some(m=>m.priority>0&&project(lead,foe,m)>0);
+  const enemyBoost=request&&Math.max(foe.boosts.atk,foe.boosts.spa)>0;
   let sw=false;
   for(const [s,cmd,forced] of choices){
    stats.decisions++;
@@ -268,6 +274,7 @@ function battle(seed,teams,mirror){
   if(sw){
    inc(audit,'switch');
    const entered=b.p1.active[0];
+   if(entered)entered.lastActionTag='switch';
    if(turn-lastSwap<=2){
     inc(audit,'rapid');
     if(entered===previous)inc(audit,'return');
@@ -278,8 +285,22 @@ function battle(seed,teams,mirror){
    if(lines.some(l=>l.startsWith('|-supereffective|p1a:')))inc(audit,'badEntry');
   }
   if(died)inc(audit,sw?'lostOnSwitch':acted?'lostAfterActing':'lostWithoutActing');
+  if(request&&died&&!sw){
+   if(enemyBoost)inc(audit,'boostedFoe');
+   if(!acted){
+    if(quick)inc(audit,'unusedPriority');
+    if(lead.lastActionTag)inc(audit,'after_'+lead.lastActionTag);
+    if(lines.some(l=>l.startsWith('|cant|p1a:')))inc(audit,'prevented');
+   }
+  }
+  if(request&&!sw&&ko&&!died&&foe.hp&&b.p2.active[0]===foe)inc(audit,'missedFinish');
   if(acted){
    const m=move(acted.split('|')[3]);
+   lead.lastActionTag=m.category==='Status'?m.boosts&&m.target==='self'?'boost':'utility':
+    lines.some(l=>l.startsWith('|-immune|p2a:'))?'immune':
+    lines.some(l=>l.startsWith('|-miss|p1a:'))?'miss':
+    lines.some(l=>l.startsWith('|-resisted|p2a:'))?'resisted':'attack';
+   if(request&&b.p2.active[0]!==foe&&foe.hp)inc(audit,'onSwitch_'+lead.lastActionTag);
    if(m.category==='Status')inc(audit,'status');
    if(m.sideCondition)inc(audit,'field');
    if(m.boosts&&m.target==='self')inc(audit,'boost');
