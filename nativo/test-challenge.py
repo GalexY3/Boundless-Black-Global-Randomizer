@@ -42,6 +42,7 @@ publicTypes={}
 layers={};item=0
 mode=2
 usable=[1]*4
+reservePP=[10]*4
 moves=[1,2,3,4]
 hits={1:30,2:100,3:110,4:0}
 priority={};accuracy={};last={};params={};powers={};ability=0;typeSeen=9;effects={};allyhit=0
@@ -73,7 +74,7 @@ def mock(cpu,pc,size,user):
  elif pc==0x21bbfb0:r=typeSeen if x==b else attackType
  elif pc==0x21e04ec:r=ability
  elif pc==0x21bacc0:r=moves[y]
- elif pc==0x21bad84:r=10
+ elif pc==0x21bad84:r=reservePP[y] if x==c else 10
  elif pc==0x2021280:r=params.get((x,y),{2:int(x not in (4,182)),4:accuracy.get(x,100),6:priority.get(x,0)}.get(y,0))
  elif pc==0x21ab954:
   assert read(cpu.reg_read(UC_ARM_REG_SP),2)==(1,0)
@@ -712,3 +713,17 @@ def incoming(survived):
 assert incoming(False)==3
 assert incoming(True)!=3
 print('OK: respect a possible counter on entry, distinguish KO replacements')
+
+# Bench coverage must reflect attacks with PP, not the reserve's typing.
+reset()
+moves=[33,53,0,0]
+params[33,3]=40
+params[53,3]=90
+params[53,0]=9
+effects[9,100]=4
+assert run('benchPressure',c,b,0x2185e00)==9
+reservePP[1]=0
+assert run('benchPressure',c,b,0x2185e00)==2
+reservePP[0]=0
+assert run('benchPressure',c,b,0x2185e00)==0
+print('OK: switch coverage ignores depleted moves')

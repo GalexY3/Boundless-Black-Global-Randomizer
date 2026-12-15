@@ -4,6 +4,10 @@ Cambios del randomizador para Boundless Black 2. La última versión pública se
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
 
+## 1.7.32
+
+En individuales de Reto, la IA ahora valora los ataques con PP de cada reserva antes de cambiar. Tiene en cuenta las inmunidades conocidas, la velocidad y los PS tras las trampas. Evita volver enseguida al mismo Pokémon ante una amenaza neutra. Se aplica al actualizar una ROM que ya tenga la IA competitiva. [Pruebas 6v6](nativo/pruebas-showdown.md).
+
 ## 1.7.31
 
 En individuales, la IA de Reto trata la entrada de un rival tras un cambio como posible cobertura peligrosa si el anterior sigue vivo. Evita potenciarse a ciegas y valora las amenazas reveladas sin consultar los movimientos ocultos. El actualizador migra automáticamente la IA instalada. [Prueba 6 contra 6 con el motor de Showdown](nativo/pruebas-showdown.md).

@@ -78,6 +78,27 @@ function statusScore(p,q,m){
  if(m.id==='protect'&&p.lastSeen===m.num)return 40;
  return 98;
 }
+// Only the Challenge adapter estimates these effects. Keep player() frozen.
+function project(p,q,m){
+ let d=estimate(p,q,m);
+ if(!d)return 0;
+ const weather=p.battle.field.weather;
+ if(['sunnyday','raindance'].includes(weather)&&['Fire','Water'].includes(m.type))
+  d*=(weather==='sunnyday')===(m.type==='Fire')?1.5:0.5;
+ if(m.id==='facade'&&p.status)d*=2;
+ if(m.id==='hex'&&q.status)d*=2;
+ if(m.id==='acrobatics'&&!p.item)d*=2;
+ if(m.id==='knockoff'&&!q.itemGone)d*=1.5;
+ if(m.id==='bodypress')d*=p.getStat('def',false,true)/Math.max(1,p.getStat('atk',false,true));
+ if(m.id==='storedpower')d*=1+Object.values(p.boosts).reduce((a,v)=>a+Math.max(0,v),0);
+ if(m.id==='ragefist')d*=Math.min(7,1+(p.timesAttacked||0));
+ if(m.id==='populationbomb')d*=(p.item==='widelens'?9:6)/m.multihit;
+ if(Array.isArray(m.multihit)&&m.multihit[0]===2)d*=p.ability==='skilllink'?2.5:p.item==='loadeddice'?2:1.5;
+ if(p.ability==='technician'&&m.basePower&&m.basePower<=60)d*=1.5;
+ if(p.ability==='guts'&&p.status&&m.category==='Physical')d*=1.5;
+ if(m.priority>0&&p.battle.field.terrain==='psychicterrain'&&!q.hasType('Flying')&&q.shown!=='levitate')return 0;
+ return Math.floor(d);
+}
 function cpuChoice(p,q,forced,roll){
  mon.fill(0);damage.fill(0);layers.fill(0);
  for(const x of [...p.side.pokemon,...q.side.pokemon]){
@@ -89,7 +110,13 @@ function cpuChoice(p,q,forced,roll){
   mon[j+12]=speed(x);
   mon[j+14]=x.maxhp;mon[j+17]=Dex.abilities.get(own?x.ability:x.shown||'').num||0;
   for(const [k,s] of ['atk','def','spa','spd','spe','accuracy','evasion'].entries())mon[j+32+k]=6+x.boosts[s];
-  if(own&&x!==p)mon[j+39]=bestHit(x,q)*100>=45*q.maxhp;
+  if(own&&x!==p){
+   mon[j+39]=bestHit(x,q)*100>=45*q.maxhp;
+   for(const [i,slot] of x.moveSlots.slice(0,4).entries()){
+    const num=move(slot.id).num;
+    if(num>0&&num<1100){mon[j+20+i]=num;mon[j+24+i]=slot.pp;}
+   }
+  }
  }
  for(const [k,x] of [q,p].entries()){
   layers[k*9+6]=side(x).spikes?.layers||0;layers[k*9+7]=side(x).toxicspikes?.layers||0;layers[k*9+8]=+!!side(x).stealthrock;
@@ -100,7 +127,13 @@ function cpuChoice(p,q,forced,roll){
   if(m.num<=0||m.num>=1100)continue;
   mon[j+20+i]=m.num;mon[j+24+i]=x.pp??1;
   mon[j+28+i]=legal(x)?(mode==='flat'?100:statusScore(p,q,m)):0;
-  damage[1100+m.num]=estimate(p,q,m);
+  damage[1100+m.num]=project(p,q,m);
+  if(legal(x)&&mode!=='flat'){
+   if(m.sideCondition&&side(m.target==='allySide'?p:q)[m.sideCondition])mon[j+28+i]=40;
+   if((m.id==='fakeout'||m.id==='firstimpression')&&p.activeMoveActions>0||
+      m.id==='suckerpunch'&&q.lastSeen&&q.shownMoves.some(v=>v.num===q.lastSeen&&v.category==='Status')||
+      m.category!=='Status'&&!damage[1100+m.num])mon[j+28+i]=1;
+  }
  }
  for(const m of q.shownMoves)damage[m.num]=estimate(q,p,m,true);
  const r=ai.decide(id(p),id(q),p.battle.turn,roll,+forced,+!!p.side.activeRequest.active?.[0]?.trapped);
@@ -178,6 +211,8 @@ function observe(b,from){
    }
    if(s===b.p1&&m.category!=='Status'){stats.attacks++;if(m.priority>0)stats.priority++;}
   }
+  if(event==='-enditem')x.itemGone=true;
+  if(event==='-item')x.itemGone=false;
   if(event==='-ability')x.shown=Dex.abilities.get(arg).id;
   const ability=line.match(/\[from\] ability: ([^|]+)/);
   if(ability){
@@ -188,6 +223,8 @@ function observe(b,from){
  }
 }
 function battle(seed,teams,mirror){
+ const audit={};
+ let lastSwap=-10,previous;
  const b=new Battle({formatid:'gen9customgame',seed});
  ai.resetBattle();
  for(let i=0;i<2;i++){
@@ -202,7 +239,7 @@ function battle(seed,teams,mirror){
  }
  b.makeChoices('team 123456','team 123456');observe(b,0);
  for(let step=0;!b.ended&&b.turn<=120&&step<300;step++){
-  const startLog=b.log.length;
+  const startLog=b.log.length,lead=b.p1.active[0],turn=b.turn;
   const choices=[];
   for(const s of [b.p2,b.p1]){
    const req=s.activeRequest;
@@ -217,12 +254,36 @@ function battle(seed,teams,mirror){
    choices.push([s,cmd,forced]);
   }
   if(!choices.length)throw Error('No requests');
+  let sw=false;
   for(const [s,cmd,forced] of choices){
    stats.decisions++;
    if(!b.choose(s.id,cmd)){
     stats.rejected++;
     if(!b.choose(s.id,'default'))throw Error(s.choice.error||cmd);
-   }else if(!forced&&s===b.p1&&cmd.startsWith('switch'))stats.switches++;
+   }else if(!forced&&s===b.p1&&cmd.startsWith('switch')){stats.switches++;sw=true;}
+  }
+  const lines=b.log.slice(startLog);
+  const acted=lines.find(l=>l.startsWith('|move|p1a:'));
+  const died=lines.some(l=>l.startsWith('|faint|p1a:'));
+  if(sw){
+   inc(audit,'switch');
+   const entered=b.p1.active[0];
+   if(turn-lastSwap<=2){
+    inc(audit,'rapid');
+    if(entered===previous)inc(audit,'return');
+   }
+   if(turn-lastSwap===1)inc(audit,'consecutive');
+   previous=lead;lastSwap=turn;
+   if(entered&&entered.hp===0)inc(audit,'failedEntry');
+   if(lines.some(l=>l.startsWith('|-supereffective|p1a:')))inc(audit,'badEntry');
+  }
+  if(died)inc(audit,sw?'lostOnSwitch':acted?'lostAfterActing':'lostWithoutActing');
+  if(acted){
+   const m=move(acted.split('|')[3]);
+   if(m.category==='Status')inc(audit,'status');
+   if(m.sideCondition)inc(audit,'field');
+   if(m.boosts&&m.target==='self')inc(audit,'boost');
+   if(died&&m.category==='Status')inc(audit,'fatalStatus');
   }
   observe(b,startLog);
  }
@@ -230,6 +291,8 @@ function battle(seed,teams,mirror){
  if(!b.ended)stats.cap++;
  if(b.winner==='p1')stats.wins++;else if(b.winner==='p2')stats.losses++;else stats.draws++;
  const result=b.winner==='p1'?1:b.winner==='p2'?-1:0;
+ const totals=stats[result>0?'won':'other']??={};
+ for(const [key,value] of Object.entries(audit))totals[key]=(totals[key]||0)+value;
  if(stats.examples.length<2)stats.examples.push({seed,mirror,result,log:b.log.filter(x=>!x.startsWith('|split|'))});
  b.destroy();return result;
 }
@@ -239,6 +302,7 @@ for(let n=+start;n<+start+(+count);n++){
  const teams=[gen.getTeam(),gen.getTeam()];
  assert(teams.every(t=>t.length===6));
  const x=battle(seed.slice(),teams,0),y=battle(seed.slice(),teams,1);
+ (stats.pairs??=[]).push([x,y]);
  if(x===1&&y===1)stats.wonBoth++;
  if(x===-1&&y===-1)stats.lostBoth++;
 }

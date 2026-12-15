@@ -5,7 +5,7 @@ function engine(file,stop,api){
   return new Function(source+";return {"+api+"}")();
 }
 (async()=>{
-  const gen=engine("Randomizador-Boundless.html","const fields=Object.keys(baseline)","generate,club,romEditor");
+  const gen=engine(process.argv[3]||"Randomizador-Boundless.html","const fields=Object.keys(baseline)","generate,club,romEditor");
   const up=engine("actualizar.html","const el=id=>","validateUpdatedRom,updateEdition");
   const {rom}=await gen.generate(await fs.openAsBlob(process.argv[2]),{...gen.club,challengeAI:true,seed:"loader"});
   const ed=gen.romEditor(rom),{entry,entryOffset}=await ed.overlay(170);
@@ -18,6 +18,8 @@ function engine(file,stop,api){
     const result=await up.updateEdition(input,null,...Array(20).fill(false),[],false,false);
     input=result.rom;
     await up.validateUpdatedRom(input);
+    const code=await gen.romEditor(input).code("ov170");
+    assert.equal(Buffer.from(code).readUInt32LE(code.length-4),0x43494143);
     assert.equal((await gen.romEditor(input).overlay(170)).entry[31],3);
   }
   console.log("OK: Challenge load flags, damaged header rejection, automatic repair and second update");

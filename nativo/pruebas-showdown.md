@@ -1,5 +1,27 @@
 # Prueba de Reto en individuales con Showdown
 
+## Selección de reservas en 1.7.32
+
+[Resultados por pareja](resultados-showdown-1.7.32.json). Cada fila usa las mismas 500 parejas de equipos con los lados intercambiados, semillas 91000 a 91499. Las tres versiones comparten el adaptador corregido y la misma política rival. La primera columna identifica los binarios previous, challenge y v2 respectivamente.
+
+| Versión | Ganadas de 1.000 | Cambios voluntarios | En turnos consecutivos | Regresos en dos turnos | Golpe supereficaz al entrar | KO al entrar |
+|---|---:|---:|---:|---:|---:|---:|
+| 1.7.30 | 547 | 2.224 | 38 | 131 | 79 | 54 |
+| 1.7.31 | 543 | 2.242 | 38 | 131 | 79 | 54 |
+| 1.7.32 | 550 | 1.869 | 26 | 84 | 48 | 39 |
+
+El porcentaje de entradas que reciben daño supereficaz baja del 3,52 % al 2,57 % frente a la 1.7.31. Los regresos cuentan órdenes voluntarias que recuperan al Pokémon retirado en el cambio voluntario anterior. Se excluyen sustituciones obligatorias. Se cuentan eventos en la resolución del turno, que puede incluir efectos adicionales. Showdown rechazó 25 de 50.854 órdenes entre ambos bandos en la 1.7.32 y eligió la acción por defecto.
+
+En las 450 derrotas de la 1.7.32 hubo 1.634 bajas sin ejecutar movimiento ese turno, 1.039 tras actuar y 27 durante un cambio voluntario. Las bajas sin acción incluyen interrupciones y estados, además de rivales más rápidos. Reducir las malas entradas ayuda poco por sí solo. Los intervalos aproximados del 95 % para la diferencia de victorias, calculados sobre las 500 diferencias por pareja, son de −2,31 a +2,91 puntos frente a la 1.7.30 y de −1,89 a +3,29 frente a la 1.7.31. No se acredita un aumento de victorias ni se alcanza el objetivo del 70 %.
+
+Durante el ajuste se cruzaron ocho variantes de lectura del cambio, cautela al potenciarse, velocidad, resistencia y exigencia de cobertura. En las semillas 60000 a 60099 obtuvieron 135, 135, 136, 135, 134, 134, 133 y 132 victorias de 200 respectivamente. La tercera variante (v2) conservó la lectura de la 1.7.31 y dio más peso a la resistencia al elegir sustituto. La tanda comparativa también se consultó durante el desarrollo. Los intervalos son descriptivos.
+
+En una validación independiente de v2 con las semillas 104000 a 104499 se obtuvieron 548 victorias, 451 derrotas, un empate y 1.895 cambios voluntarios. Es el cuarto registro del JSON.
+
+El adaptador ahora pasa al código C los movimientos y PP de las reservas. También estima más efectos de potencia, clima y habilidades al elegir acciones. El rival mixto conserva su política. Para repetir la prueba, compilar como abajo con salida v2.wasm y ejecutar `node nativo/test-showdown.cjs 91000 500 expert v2.wasm`. Usar el mismo script con el código C de f4033fb para challenge.wasm y la adaptación de la 1.7.30 descrita al final para previous.wasm. Los registros pairs codifican victoria con 1, derrota con −1 y empate con 0.
+
+## Resultados históricos de 1.7.31 con el adaptador anterior
+
 Se disputaron 6.000 partidas en tres tandas de 2.000. Cada tanda usa las mismas 1.000 parejas de equipos, intercambiando lados, con las semillas del 51000 al 51999. Las tres tandas comparten escenarios y no son 6.000 observaciones independientes. [Datos completos](resultados-showdown-1.7.31.json).
 
 | Versión | Puntuación inicial | Victorias | Derrotas | Empates | Porcentaje |

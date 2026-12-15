@@ -505,7 +505,7 @@ static __attribute__((noinline)) int tempo(AI *ai,Route *ours,u32 danger,int pri
     // Do not assume a free setup against a deliberate entry, especially
     // when the new opponent is faster or has revealed coverage.
     int incoming=lane(ai->selfPos,ai->targetPos)->pivot;
-    if(boost>=0&&(!incoming||(fast&&risk<3&&danger*3<life))&&!boostClass(LAST(b))&&(boostClass(MOVE(a,boost))&category)&&stage(a,category==2?0xfe:0xfc)<=6&&
+    if(boost>=0&&(fast||advantage||risk<3||(!danger&&life==max))&&(!incoming||(fast&&risk<3&&danger*3<life))&&!boostClass(LAST(b))&&(boostClass(MOVE(a,boost))&category)&&stage(a,category==2?0xfe:0xfc)<=6&&
        (highest<hp||advantage||risk<3||fast)&&life*100>=max*72&&
        (highest*10<STAT(b,14)*7||advantage)&&risk<=3&&
        (danger*2<life||(fast&&!priorityRisk&&danger*5<life*4))&&
@@ -730,6 +730,21 @@ static int lastDrop(P b){
     u16 m=LAST(b);
     return m==45||m==204||m==297||m==608||m==555||m==568;
 }
+// Only attacks with PP and no known immunity count towards coverage.
+static __attribute__((noinline)) int benchPressure(P c,P b,Seen *seen){
+    int pressure=0;
+    for(int j=0;j<4;j++){
+        u16 m=MOVE(c,j);
+        if(!m||!PP(c,j)||PARAM(m,3)<2)continue;
+        u32 mt=PARAM(m,0);
+        if(mt>=18||immune(mt,seen->ability))continue;
+        int e=EFFECT(mt,b);
+        int power=PARAM(m,3);
+        int merit=e>=4?(power>=70?9:5):e==3?2:0;
+        if(merit>pressure)pressure=merit;
+    }
+    return pressure;
+}
 ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     if(ID(a)<12||!challenge(F(0x219bed4,u32,P)(*client)))
         return F(0x21b5514,int,P,P,P,u8 *)(client,a,b,slot);
@@ -824,6 +839,9 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
         (weak||(!faster&&best<HP(b))||best*2<HP(b)):
         (matchup&&best*10<STAT(b,14)*(faster?4:6)));
     int wall=reset||(!coverage&&best*2<HP(b))||stalled;
+    // Do not give up a safe two-hit finish to absorb neutral damage.
+    if(!style&&!reset&&!setup&&!weak&&faster&&best*2>=HP(b)&&
+       (!threat||PARAM(threat,0)>=18||EFFECT(PARAM(threat,0),a)<=3))return 0;
     if(!window&&best>=HP(b)&&(!stalled||!slower||fin>=HP(b)))return 0;
     if(!window&&(!threat||!PARAM(threat,2))){
         if(!wall)return 0;
@@ -850,6 +868,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
         u32 eff=type>=18?3:immune(type,own)?0:EFFECT(type,c);
         if(pivot){
             if(risk<3||stage(a,0xfc)>6||stage(a,0xfe)>6)continue;
+            if(risk==3&&!weak&&eff>0&&STAT(c,12)<=STAT(b,12))continue;
             if(eff>=3&&!(weak&&slower&&best>=HP(b)&&STAT(c,12)>STAT(b,12)))continue;
         }
         if(eff>=(wall||window?4:3))continue;
@@ -857,6 +876,9 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
         u32 entry=entryCost(flow,self,c,own);
         if(HP(c)<=entry||(HP(c)-entry)*(window||stalled?2:4)<=STAT(c,14))continue;
         if(seen->lastOut==1+ID(c))continue;
+        // Avoid undoing our own voluntary switch across different opponents.
+        if(!style&&MEMORY->switched[index]==1+ID(c)&&
+           (u16)(turn-MEMORY->switchedAt[index])<=2&&eff&&!reset&&risk<=3)continue;
         int exposed=0;
         for(u32 t=0;t<18;t++)if(((seen->types|(second?second->types:0))&(1u<<t))&&!immune(t,own)&&EFFECT(t,c)>3)exposed=1;
         if(exposed)continue;
@@ -864,9 +886,13 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
         int fast=STAT(c,12)>STAT(b,12);
         int good=F(0x21b5880,int,P,P,P,u32)(client,c,b,4);
         if(pivot){
-            int score=good*4+typeEdge(c,b)*6+fast*6+(eff==0?6:0);
-            if(counter&&fast&&good)score+=3;
-            if(score<((weak||risk>3)?4:9)||(eff==3&&!good))continue;
+            int hit=benchPressure(c,b,seen);
+            if(!good&&hit<2)continue;
+            if(typeEdge(b,c)&&eff>=2)continue;
+            if(!fast&&eff&&!good&&hit<5)continue;
+            int score=good*8+hit+fast*6+(eff==0?7:0);
+            if((HP(c)-entry)*4>=STAT(c,14)*3)score+=3;
+            if(score<((weak||risk>3)?7:13)||(eff==3&&!good))continue;
             if(score>high){*slot=j;high=score;}
             continue;
         }
@@ -874,12 +900,12 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
         u32 score=good?(window?4:(3-eff)*4)+((HP(c)-entry)*2>=STAT(c,14))+
             fast*8+(entry==0?2:0)+(eff<3?15:0):1;
         if((HP(c)-entry)*4>=STAT(c,14)*3)score+=10;
-        if(!style&&good&&typeEdge(c,b))score+=15;
+        if(!style&&good)score+=benchPressure(c,b,seen);
         if(!style&&typeEdge(b,c)&&eff>=3)continue;
         if(!style&&HP(c)*3<STAT(c,14)&&!fast&&eff)continue;
         if(score>high){*slot=j;high=score;}
     }
-    if(high){seen->lastOut=1+ID(a);MEMORY->switchedAt[index]=turn;MEMORY->switched[index]=1;}
+    if(high){seen->lastOut=1+ID(a);MEMORY->switchedAt[index]=turn;MEMORY->switched[index]=1+ID(a);}
     return high!=0;
 }
 // The native replacement sorter has already filtered out unavailable slots.
@@ -912,25 +938,14 @@ ENTRY void replacements(P *client,u8 *slots,u32 n,P b){
         if(typeEdge(c,b))score+=25;
         if(!F(0x219bd80,u32,P)(*client)){
             // Look at our actual available coverage, not just STAB.
-            int pressure=0;
-            for(int j=0;j<4;j++){
-                u16 m=MOVE(c,j);
-                if(!m||!PP(c,j)||PARAM(m,3)<2)continue;
-                u32 mt=PARAM(m,0);
-                if(mt>=18||immune(mt,seen->ability))continue;
-                int e=EFFECT(mt,b);
-                int power=PARAM(m,3);
-                int merit=e>=4?(power>=70?9:5):e==3?2:0;
-                if(merit>pressure)pressure=merit;
-            }
-            score+=pressure;
+            score+=benchPressure(c,b,seen);
         }
         int risk=exposure(b,c);
         if(risk>3)score-=32;
-        if(risk<3)score+=40;
+        if(risk<3)score+=50;
         // Keep the fastest closer if a slower reserve already wins the race.
         u32 speed=STAT(c,12);
-        score-=(speed>128?128:speed)>>1;
+        score-=(speed>128?128:speed)>>2;
         if((HP(c)-cost)*4>=STAT(c,14)*3)score+=12;
         if((HP(c)-cost)*4<STAT(c,14))score-=2;
         for(int t=0;t<18;t++)if(seen->types&(1u<<t)){
