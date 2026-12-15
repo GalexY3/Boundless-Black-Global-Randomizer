@@ -858,6 +858,10 @@ static __attribute__((noinline)) int benchPressure(P c,P b,Seen *seen){
         int e=EFFECT(mt,b);
         int power=PARAM(m,3);
         int merit=e>=4?(power>=70?9:5):e==3?2:0;
+        // Prefer coverage against the less boosted defence.
+        int def=stage(b,0xfd),spdef=stage(b,0xff);
+        if(merit&&((spdef>def&&spdef>6&&PARAM(m,2)==1)||
+                   (def>spdef&&def>6&&PARAM(m,2)==2)))merit+=10;
         if(merit>pressure)pressure=merit;
     }
     return pressure;
@@ -931,7 +935,8 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     }
     u16 urgent=!style?priorityThreat(flow,a,b,seen,finishTier):0;
     int drop=stage(a,category==2?0xfe:0xfc);
-    int setup=boostClass(LAST(b))||stage(b,0xfc)>=8||stage(b,0xfe)>=8;
+    // In singles, respond to the first offensive stage, including Calm Mind.
+    int setup=boostClass(LAST(b))||stage(b,0xfc)>6+!!style||stage(b,0xfe)>6+!!style;
     int reset=!style&&best*2<HP(b)&&
         (drop<=4||(drop==5&&lastDrop(b))||stage(a,0xfd)<=4||stage(a,0xff)<=4||
          stage(a,0x100)<=4||stage(a,0x101)<=4||setup);
@@ -1022,7 +1027,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
             if(eff>=3&&!(weak&&slower&&best>=HP(b)&&STAT(c,12)>STAT(b,12)))continue;
         }
         if(eff>=(wall||window?4:3))continue;
-        if(reset&&setup&&STAT(c,12)<=STAT(b,12)&&eff>=3)continue;
+        if(reset&&setup&&STAT(c,12)<=STAT(b,12)&&eff>=3&&(style||!boostClass(LAST(b))||typeEdge(b,c)))continue;
         u32 entry=entryCost(flow,self,c,own);
         if(HP(c)<=entry||(HP(c)-entry)*(window||stalled?2:4)<=STAT(c,14))continue;
         if(urgent&&eff>=3)continue;
@@ -1045,6 +1050,12 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
             if((HP(c)-entry)*4>=STAT(c,14)*3)score+=3;
             if(score<((weak||risk>3)?8:16)||(eff==3&&!good))continue;
             if(score>high){*slot=j;high=score;}
+            continue;
+        }
+        if(!style&&reset&&setup&&boostClass(LAST(b))&&good&&!typeEdge(b,c)){
+            int hit=benchPressure(c,b,seen);
+            u32 rank=50+hit+fast*20+(eff<3?10:0);
+            if(rank>high){high=rank;*slot=j;}
             continue;
         }
         if(!good&&(!stalled||eff>=3||!fast))continue;

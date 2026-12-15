@@ -1,5 +1,18 @@
 # Prueba de Reto en individuales con Showdown
 
+## 1.7.40
+
+En individuales, Reto valora cambiar desde el primer aumento ofensivo rival y favorece relevos capaces de atacar por la defensa que menos ha subido.
+
+Comparación con 1.7.39 en Showdown, modo expert, 6 contra 6 con equipos intercambiados. Se contaron bajas de la IA con Ataque o Ataque Especial rival por encima del nivel inicial al tomar la decisión. Es una asociación, no una atribución de causa.
+
+| Semillas | Victorias 1.7.39 → 1.7.40 | Bajas ante rivales potenciados | Cambios voluntarios |
+| --- | --- | --- | --- |
+| Ajuste 316701–316750 | 60 → 62 de 100 | 105 → 97 | 178 → 185 |
+| Validación 473120–473144 | 28 → 28 de 50 | 53 → 53 | 104 → 105 |
+
+En validación no cambió ningún ganador. La mejora observada en ajuste no demuestra una mejora general. Para reproducir con cada versión compilada, ejecutar `node nativo/test-showdown.cjs 316701 50 expert challenge.wasm` y `node nativo/test-showdown.cjs 473120 25 expert challenge.wasm`.
+
 ## 1.7.39
 
 En individuales, Reto exige más PS y margen de supervivencia para potenciarse. Conserva la prioridad para infligir daño antes de caer.
