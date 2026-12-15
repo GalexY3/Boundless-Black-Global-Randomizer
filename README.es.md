@@ -9,6 +9,10 @@ Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El g
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
+## 1.7.37
+
+Tras un aumento de Ataque o Ataque Especial, la IA de Reto consulta toda la tabla de movimientos de la ROM para detectar prioridades dañinas plausibles. La especie no limita la búsqueda. Si el rival ha mostrado sus cuatro ataques, solo considera los revelados.
+
 ## 1.7.36
 
 En individuales de Reto, la IA compara prioridades antes de dar un KO por seguro. Frente a un rival potenciado puede buscar una resistencia a una prioridad física plausible, incluso con ataques aleatorios.

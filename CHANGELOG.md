@@ -4,6 +4,10 @@ Cambios del randomizador para Boundless Black 2. La última versión pública se
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
 
+## 1.7.37
+
+Tras un aumento de Ataque o Ataque Especial, la IA de Reto consulta toda la tabla de movimientos de la ROM para detectar prioridades dañinas plausibles. La especie no limita la búsqueda. Si el rival ha mostrado sus cuatro ataques, solo considera los revelados.
+
 ## 1.7.36
 
 En individuales de Reto, la IA puede buscar un relevo resistente cuando una prioridad revelada amenaza con debilitar al Pokémon activo antes de su remate. Ante un rival con Ataque aumentado, también contempla varias prioridades físicas posibles aunque su especie normalmente no las aprenda. Conserva el remate propio si puede adelantarse. El actualizador migra las instalaciones de Reto existentes.
