@@ -1,5 +1,13 @@
 # Prueba de Reto en individuales con Showdown
 
+## 1.7.45
+
+En individuales, Reto valora abrir con Trampa Rocas cuando es más rápido, estima poco daño directo y no detecta peligro inmediato. Respeta las rocas ya puestas y los remates disponibles.
+
+Se aislaron las cuatro parejas de A con dos derrotas en 1.7.44 y se probaron ambos lados. En 631881 Manaphy abrió con Trampa Rocas y ganó un combate sin órdenes rechazadas. Persisten las dobles derrotas de 631879 (daño repetido de Movimiento Sísmico y Taladradora), 631883 (presión de Regigigas y recuperación de Electivire) y 631887 (seis bajas frente a rivales potenciados por lado). Son observaciones de los registros. Se descartó una variante de 631887 porque la victoria dependía de la acción por defecto tras un cambio rechazado.
+
+Con el protocolo de 1.7.42, A pasó de 19 a 20 victorias de 40. B conservó 27 de 40 y los controles convencionales 29 de 50 y 27 de 40. Solo cambió un ganador. Se mantuvieron dos órdenes rechazadas del rival en A y una de la IA en B. Muestras usadas para ajuste, sin validación independiente.
+
 ## 1.7.44
 
 En individuales, Reto evita quedar bloqueado por un objeto Elección en Sorpresa o Escaramuza si no prevé un KO. También limita los cambios voluntarios consecutivos y el regreso inmediato al Pokémon anterior.

@@ -968,3 +968,21 @@ turn=5;foe=1;last[b]=53;rank()
 turn=55;foe=0;last[b]=0;rank()
 assert 44 in struct.unpack('<4H',cpu.mem_read(0x2186320,8))
 print('OK: anticipate Protect, drop a failed read and retain long-term moves')
+
+def leadRocks(speed,damage,existing=0,now=1):
+ global moves,hits,turn
+ reset()
+ turn=now
+ moves=[33,446,4,182]
+ params[33,3]=70
+ params[446,2]=0
+ publicTypes[b]=(9,9)
+ powers[a,12]=speed
+ layers[8]=existing
+ hits={33:damage,446:0,4:0,182:0}
+ return best(rank())
+assert leadRocks(90,35)==1
+assert leadRocks(90,35,1)!=1
+assert leadRocks(90,35,now=3)!=1
+assert leadRocks(90,120)==0
+print('OK: fast lead, existing rocks, later turns and immediate KO')

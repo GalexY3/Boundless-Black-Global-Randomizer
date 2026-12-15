@@ -599,7 +599,9 @@ static __attribute__((noinline)) int tempo(AI *ai,Route *ours,u32 danger,int pri
         if(ai->score[i]>=95&&LAST(a)!=m&&
            ((m==86&&!fast)||
             (life*2<max&&PARAM(m,26)>0&&PARAM(m,27)==7)||
-            ((m==115||m==113||m==564)&&F(0x21abc78,u16,P)(ai->flow)<7)))utility=i;
+            // A fast lead can punish later switches if direct damage is low.
+            ((m==115||m==113||m==564||(m==446&&fast&&!LAYERS(ai->flow,ai->targetPos,8)))&&
+             F(0x21abc78,u16,P)(ai->flow)<(m==446?2:7))))utility=i;
         u32 hit=ours[i].hit;
         if(!hit)continue;
         if(hit>highest){highest=hit;category=PARAM(m,2);}
@@ -1048,14 +1050,15 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
         if(!c||!HP(c))continue;
         u32 own=STAT(c,17);
         u32 eff=type>=18?3:immune(type,own)?0:EFFECT(type,c);
+        int fast=STAT(c,12)>STAT(b,12);
         if(pivot){
             if(risk<3||stage(a,0xfc)>6||stage(a,0xfe)>6)continue;
-            if(risk==3&&!weak&&eff>0&&STAT(c,12)<=STAT(b,12))continue;
-            if(eff>=3&&!(weak&&slower&&best>=HP(b)&&STAT(c,12)>STAT(b,12)))continue;
+            if(risk==3&&!weak&&eff>0&&!fast)continue;
+            if(eff>=3&&!(weak&&slower&&best>=HP(b)&&fast))continue;
         }
         if(eff>=(wall||window?4:3))continue;
         int exposedType=!style&&typeEdge(b,c);
-        if(reset&&setup&&STAT(c,12)<=STAT(b,12)&&eff>=3&&(style||exposedType))continue;
+        if(reset&&setup&&!fast&&eff>=3&&(style||exposedType))continue;
         u32 entry=entryCost(flow,self,c,own);
         if(HP(c)<=entry||(HP(c)-entry)*(window||stalled?2:4)<=STAT(c,14))continue;
         if(urgent&&eff>=3)continue;
@@ -1067,7 +1070,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
         for(u32 t=0;t<18;t++)if(((seen->types|(second?second->types:0))&(1u<<t))&&!immune(t,own)&&EFFECT(t,c)>3)exposed=1;
         if(exposed)continue;
         // Rank a fast resistance as a fallback if no counter can enter.
-        int fast=STAT(c,12)>STAT(b,12);
+
         int good=F(0x21b5880,int,P,P,P,u32)(client,c,b,4);
         if(pivot){
             int hit=benchPressure(c,b,seen);
@@ -1103,15 +1106,17 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
 ENTRY void replacements(P *client,u8 *slots,u32 n,P b){
     F(0x21b5c4c,void,P,u8*,u32,P)(client,slots,n,b);
     if(n<2||n>6||!b||ID(b)>=12||!challenge(F(0x219bed4,u32,P)(*client)))return;
-    if(F(0x219bd80,u32,P)(*client)>1)return;
+    u32 style=F(0x219bd80,u32,P)(*client);
+    u32 foeSpeed=STAT(b,12);
+    if(style>1)return;
     Seen *seen=observe(b);
-    if(!seen->types&&F(0x219bd80,u32,P)(*client))return;
+    if(!seen->types&&style)return;
     P flow=F(0x219e158,P,P)(*client);
     // Save a unique resistance to a different revealed opponent when
     // two replacements are otherwise close. Count only viable entries.
     u32 future=0,covered=0,shared=0,masks[6];
     int scores[6];
-    if(!F(0x219bd80,u32,P)(*client)){
+    if(!style){
         for(int k=0;k<12;k++)if(k!=ID(b))future|=SEEN[k].types;
         future&=~seen->types;
     }
@@ -1125,19 +1130,20 @@ ENTRY void replacements(P *client,u8 *slots,u32 n,P b){
         if(HP(c)<=cost)continue;
         int score=F(0x21b5880,int,P,P,P,u32)(client,c,b,4)?4:0;
         // Favour a fast replacement only when it also threatens damage.
-        if(STAT(c,12)>STAT(b,12))score+=score?68:30;
+        u32 speed=STAT(c,12);
+        if(speed>foeSpeed)score+=score?68:30;
         if(typeEdge(c,b))score+=25;
-        if(!F(0x219bd80,u32,P)(*client)){
+        if(!style){
             // Look at our actual available coverage, not just STAB.
             int hit=benchPressure(c,b,seen);
             score+=hit;
-            if(offensive(b)&&hit>=2&&STAT(c,12)>STAT(b,12))score+=35;
+            if(offensive(b)&&hit>=2&&speed>foeSpeed)score+=35;
         }
         int risk=exposure(b,c);
         if(risk>3)score-=32;
         if(risk<3)score+=45;
         // Keep the fastest closer if a slower reserve already wins the race.
-        u32 speed=STAT(c,12);
+
         if(!seen->types)score-=(speed>128?128:speed)>>2;
         if((HP(c)-cost)*4>=STAT(c,14)*3)score+=12;
         if((HP(c)-cost)*4<STAT(c,14))score-=2;
