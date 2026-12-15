@@ -4,6 +4,10 @@ Cambios del randomizador para Boundless Black 2. La última versión pública se
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
 
+## 1.7.44
+
+En individuales, Reto evita quedar bloqueado por un objeto Elección en Sorpresa o Escaramuza si no prevé un KO. También limita los cambios voluntarios consecutivos y el regreso inmediato al Pokémon anterior.
+
 ## 1.7.43
 
 En individuales, si la IA es más rápida, resiste la cobertura estimada y quedan movimientos rivales por revelar, al evaluar rutas de dos o tres golpes reserva al menos la mitad de sus PS máximos por intercambio expuesto. Es una estimación de riesgo que no altera el daño real ni la memoria de movimientos.

@@ -4,6 +4,10 @@
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
 
+## 1.7.44
+
+Challenge singles discourage nonlethal Fake Out and First Impression with Choice items, consecutive voluntary switches and immediate returns.
+
 ## 1.7.43
 
 When faster and resistant to expected coverage, Challenge singles allow for unseen moves by budgeting at least half of maximum HP per exposed exchange in two- and three-hit plans. This estimate does not change damage or move memory.

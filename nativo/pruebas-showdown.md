@@ -1,5 +1,13 @@
 # Prueba de Reto en individuales con Showdown
 
+## 1.7.44
+
+En individuales, Reto evita quedar bloqueado por un objeto Elección en Sorpresa o Escaramuza si no prevé un KO. También limita los cambios voluntarios consecutivos y el regreso inmediato al Pokémon anterior.
+
+Cada grupo remix contiene 20 parejas de equipos y dos combates por pareja con lados intercambiados. En 1.7.43, A ganó ambos lados en 3 parejas, repartió victorias en 12 y perdió ambos en 5. B ganó ambos en 7 y repartió 13. Las derrotas de A incluyeron 27 cambios rápidos y 13 retornos, frente a 3 y 0 en B. Son recuentos de eventos y pueden concentrarse en un combate.
+
+En la semilla 631893, Gardevoir con Pañuelo Elección alternaba Sorpresa y cambios ante Bellibolt. El ajuste eliminó el bucle, pero no recuperó esa derrota. La victoria adicional llegó en 631884. A pasó de 18 a 19 victorias de 40 y de 109 a 95 cambios voluntarios. B mantuvo 27 de 40. Los 90 resultados convencionales se conservaron (56 victorias). Mismas semillas y comandos que en 1.7.42. Showdown aplicó la acción predeterminada en dos cambios rechazados del rival en A y uno de la IA en B. Son pruebas de ajuste, no una estimación independiente.
+
 ## 1.7.43
 
 En individuales, si la IA es más rápida, resiste la cobertura estimada y quedan movimientos rivales por revelar, al evaluar rutas de dos o tres golpes reserva al menos la mitad de sus PS máximos por intercambio expuesto. Es una estimación de riesgo que no altera el daño real ni la memoria de movimientos.

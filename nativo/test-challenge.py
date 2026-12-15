@@ -851,6 +851,9 @@ def opener(shown=0,kill=False):
  turn=2
  return first,best(rank())
 assert opener()==(0,1)
+for item in (220,287,297):
+ assert opener()==(1,1)
+item=0
 assert opener(39)==(1,1)
 assert opener(19)==(1,1)
 assert opener(kill=True)==(1,1)

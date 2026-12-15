@@ -160,7 +160,7 @@ _Static_assert(sizeof(Memory)<=0x723c-0x6e40,"history must fit before version");
 #endif
 _Static_assert(sizeof(Memory)<=0x800,"overlay memory");
 #define MATCH(t,pair) F(0x21bd1b0,u32,u32,u32)(t,pair)
-static History *lane(u32 self,u32 target){
+static __attribute__((noinline)) History *lane(u32 self,u32 target){
     return &MEMORY->lane[(self&2)+((target&2)>>1)];
 }
 static __attribute__((noinline)) int guardMove(u16 m){
@@ -322,6 +322,7 @@ static __attribute__((noinline)) Pattern *learn(History *h,P flow,P a,P b,u32 tu
     return p;
 }
 // BattleMon stage bytes are neutral at 6.
+static __attribute__((noinline)) int entryOnly(u16 m){return m==252||m==660;}
 static int stage(P mon,int offset){
 #ifdef SHOWDOWN_TEST
     return M(mon)[32+offset-0xfc];
@@ -645,7 +646,7 @@ static __attribute__((noinline)) int needsCharge(u16 m,P a){
     }
 }
 static __attribute__((noinline)) int effectiveMove(P a,P b,u16 move,History *h){
-    if(move==252||move==660)return h->entered;
+    if(entryOnly(move))return h->entered;
     return move!=485||sharesType(a,b);
 }
 ENTRY void rankMoves(AI *ai){
@@ -682,7 +683,7 @@ ENTRY void rankMoves(AI *ai){
     u32 danger=0;
     for(int k=0;k<4&&seen->moves[k];k++){
         u16 m=seen->moves[k];
-        if(!PARAM(m,2)||m==252||m==660||(m==485&&!sharesType(a,b)))continue;
+        if(!PARAM(m,2)||entryOnly(m)||(m==485&&!sharesType(a,b)))continue;
         if((signed char)PARAM(m,6)>0)priorityRisk=1;
         u32 incoming=damage(ai->flow,b,a,m);
         theirs[k].hit=incoming;
@@ -744,6 +745,11 @@ ENTRY void rankMoves(AI *ai){
             }
         }
         u32 hit=damage(ai->flow,a,b,move);
+        // A Choice lock on an entry-only move forces an immediate exit.
+        if(!ai->style&&(entryOnly(move))&&hit<hp){
+            u32 item=F(0x21bb340,u16,P)(a);
+            if(item==220||item==287||item==297){ai->score[i]=1;continue;}
+        }
         if(!hit){
             if((!other||(PARAM(move,27)!=4&&PARAM(move,27)!=5))&&mt<18&&!EFFECT(mt,b))ai->score[i]=1;
             continue;
@@ -891,7 +897,7 @@ static __attribute__((noinline)) u16 priorityThreat(P flow,P a,P b,Seen *seen,in
     int faster=STAT(a,12)>STAT(b,12);
     for(int i=0;i<4;i++){
         u16 move=seen->moves[i];
-        if(!move||move==252||move==660||!PARAM(move,2))continue;
+        if(!move||entryOnly(move)||!PARAM(move,2))continue;
         int tier=(signed char)PARAM(move,6);
         if(tier>0&&(tier>finishTier||(tier==finishTier&&!faster))&&
            damage(flow,b,a,move)*6>=HP(a)*5)return move;
@@ -905,7 +911,7 @@ static __attribute__((noinline)) u16 priorityThreat(P flow,P a,P b,Seen *seen,in
         if(tier<=0||tier<finishTier||(tier==finishTier&&faster))continue;
         int kind=PARAM(move,2);
         if((kind==1?!physical:kind!=2||!special)||PARAM(move,3)<2)continue;
-        if((move==252||move==660)&&LAST(b))continue; // First turn only.
+        if((entryOnly(move))&&LAST(b))continue; // First turn only.
         if(EFFECT(PARAM(move,0),a)<=3)continue;
         u32 hit=damage(flow,b,a,move)*6;
         if(hit>=worst){worst=hit;threat=move;}
@@ -927,7 +933,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     }
     u32 index=(self&2)>>1;
     int recent=MEMORY->switched[index]&&(u16)(turn-MEMORY->switchedAt[index])<=1;
-    if(recent&&(style||LAST(b)||MEMORY->switchedAt[index]==turn))return 0;
+    if(recent)return 0;
     u8 usable[4];
     F(0x21b4a24,u8,P,P,u8 *)(client,a,usable);
     u32 best=0;
@@ -1056,7 +1062,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
         if(seen->lastOut==1+ID(c))continue;
         // Avoid undoing our own voluntary switch across different opponents.
         if(!style&&MEMORY->switched[index]==1+ID(c)&&
-           (u16)(turn-MEMORY->switchedAt[index])<=2&&eff&&!reset&&risk<=3)continue;
+           (u16)(turn-MEMORY->switchedAt[index])<=2&&!urgent)continue;
         int exposed=0;
         for(u32 t=0;t<18;t++)if(((seen->types|(second?second->types:0))&(1u<<t))&&!immune(t,own)&&EFFECT(t,c)>3)exposed=1;
         if(exposed)continue;
