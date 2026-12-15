@@ -653,7 +653,7 @@ print('OK: both public types, slower attacker, guaranteed priority KO')
 
 # Native stage bytes are neutral at 6. A fast healthy bench with coverage
 # exists, but an ordinary neutral matchup should not trigger a reset.
-def weakened(stage,category,move,slow=True):
+def weakened(stage,category,move,slow=True,enemy=6):
  global moves,hits
  reset()
  moves=[33,53,98,4];hits={33:38,53:34,98:18,4:0}
@@ -661,14 +661,17 @@ def weakened(stage,category,move,slow=True):
  params[move,2]=0;last[b]=move
  powers[a,12]=25 if slow else 90;powers[c,12]=95
  cpu.mem_write(a+0xfc,bytes([stage]))
+ cpu.mem_write(b+0xfc,bytes([enemy]))
  return switch()
 assert weakened(6,1,182)==0
 assert weakened(4,1,182)==1 and weakened(4,2,182)==0
 assert weakened(5,1,45)==1 and weakened(5,2,45)==0
-assert weakened(6,1,14)==1
+assert weakened(6,1,14)==0
+assert weakened(6,1,182,enemy=7)==1
 reset()
 moves=[33,98,114,4];hits={33:38,98:15}
-priority[98]=1;params[114,2]=params[14,2]=0;last[b]=14
+priority[98]=1;params[114,2]=params[14,2]=0;last[b]=0
+cpu.mem_write(b+0xfe,bytes([7]))
 assert best(rank())==2
 reset()
 powers[a,13]=19;powers[a,12]=40
@@ -897,7 +900,7 @@ def responseLine(reply,benchHP=0):
  return best(rank())
 assert responseLine(44)==0
 assert responseLine(105)==1
-assert responseLine(349)==1
+assert responseLine(349)==responseLine(14)
 assert responseLine(14)==0
 assert responseLine('switch',0)==0
 assert responseLine('switch',100)==1

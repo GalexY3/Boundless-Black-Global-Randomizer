@@ -321,6 +321,24 @@ static __attribute__((noinline)) Pattern *learn(History *h,P flow,P a,P b,u32 tu
     h->turn=turn;h->foe=foe;h->actor=actor;h->predicted=0;
     return p;
 }
+// BattleMon stage bytes are neutral at 6.
+static int stage(P mon,int offset){
+#ifdef SHOWDOWN_TEST
+    return M(mon)[32+offset-0xfc];
+#elif defined(SIX_TEST)
+    return offset==0xfc?6-M(mon)->drop+2*M(mon)->stage:6;
+#else
+    return ((u8*)mon)[offset];
+#endif
+}
+
+// Use current stages regardless of their source. Never replay a past boost.
+static __attribute__((noinline)) int offensive(P b){
+    return stage(b,0xfc)>6||stage(b,0xfe)>6;
+}
+static __attribute__((noinline)) int boosted(P b){
+    return offensive(b)||stage(b,0x100)>6||stage(b,0xfd)>6||stage(b,0xff)>6;
+}
 static int boostClass(u16 m);
 static __attribute__((noinline)) void breakCycle(AI *ai,Pattern *p){
     if(!p)return;
@@ -446,7 +464,7 @@ static __attribute__((noinline)) int exploit(AI *ai,History *h,u32 danger,u32 fo
         if(!m||ai->initial[i]<=0||ai->score[i]<88||!PP(a,i)||PARAM(m,2)||m==LAST(a))continue;
         int merit=0;
         if(boostClass(m)&attacks){
-            if(LAST(a)&&boostClass(LAST(a)))continue;
+            if((boostClass(m)&1&&stage(a,0xfc)>=9)||(boostClass(m)&2&&stage(a,0xfe)>=9))continue;
             merit=32+(m==504||m==483||m==349?6:0);
         }else if(m==191||m==390||m==446||m==564){
             if((m==191&&LAYERS(ai->flow,ai->targetPos,6)>=3)||
@@ -471,11 +489,8 @@ static __attribute__((noinline)) void plan(AI *ai,Route *ours,Route *theirs,u32 
     int slow=speed<=foeSpeed;
     History *h=lane(ai->selfPos,ai->targetPos);
     u16 reply=h->confidence>=14?h->forecast:LAST(ai->target);
-    int setup=boostClass(reply);
-    // Compare the new speed after a likely Dragon Dance, Quiver Dance
-    // or Shell Smash. A slower foe using Swords Dance does not move first.
-    int speedUp=reply==349||reply==483||reply==504;
-    int overtakes=speedUp&&foeSpeed*(reply==504?4:3)>=2*speed;
+    int setup=offensive(ai->target);
+    // STAT already includes the current speed modifiers.
     u32 needed=hp;
     if(reply&&!PARAM(reply,2)&&PARAM(reply,26)>0){
         u32 max=STAT(ai->target,14);
@@ -521,8 +536,8 @@ static __attribute__((noinline)) void plan(AI *ai,Route *ours,Route *theirs,u32 
                     before=theirs[k].hit;
             // The engine estimates minimum rolls. Budget for high rolls too.
             if((danger*(1+extra)+before)*6>=life*5)continue;
-            // A setup spends turn one, but can change the next speed race.
-            if(setup&&!end.priority&&(slow||overtakes)&&danger*2>=life)continue;
+
+            if(setup&&!end.priority&&slow&&danger*2>=life)continue;
             int merit=first.accuracy*end.accuracy;
             if(end.priority>0&&!before)merit+=1200;
             if(extra)merit-=3000;
@@ -540,21 +555,18 @@ static __attribute__((noinline)) int pressureType(P source,P target){
     u8 t,s;
     F(0x21bafa8,void,P,u8*,u8*)(source,&t,&s);
     u32 pair=F(0x21baffc,u16,P)(target);
-    if(t>=18)return s;
-    return s<18&&s!=t&&MATCH(s,pair)>MATCH(t,pair)?s:t;
+    if(t>=18&&s>=18)return 18;
+    if(t>=18||(s<18&&MATCH(s,pair)>MATCH(t,pair)))t=s;
+    // Revealed coverage can outweigh STAB. Retire the prior after four moves.
+    u32 id=ID(source);
+    if(id<12&&SEEN[id].moves[3]){
+        Seen *known=&SEEN[id];
+        t=18;
+        for(int k=0;k<18;k++)if((known->types>>k)&1)
+            if(t>=18||MATCH(k,pair)>MATCH(t,pair))t=k;
+    }
+    return t;
 }
-// BattleMon stage bytes used by 0x21bb1b4. Neutral = 6. Ignore drops
-// to the unused attacking stat and keep the option to secure a KO.
-static int stage(P mon,int offset){
-#ifdef SHOWDOWN_TEST
-    return M(mon)[32+offset-0xfc];
-#elif defined(SIX_TEST)
-    return offset==0xfc?6-M(mon)->drop+2*M(mon)->stage:6;
-#else
-    return ((u8*)mon)[offset];
-#endif
-}
-
 static int exposure(P source,P target){
     int type=pressureType(source,target);
     return type>=18?3:EFFECT(type,target);
@@ -596,7 +608,7 @@ static __attribute__((noinline)) int tempo(AI *ai,Route *ours,u32 danger,int pri
     // Do not assume a free setup against a deliberate entry, especially
     // when the new opponent is faster or has revealed coverage.
     int incoming=lane(ai->selfPos,ai->targetPos)->pivot;
-    if(boost>=0&&off<=6&&(fast||risk<3||(!danger&&life==max))&&(!incoming||(fast&&risk<3&&danger*3<life))&&!boostClass(LAST(b))&&(boostClass(MOVE(a,boost))&category)&&stage(a,category==2?0xfe:0xfc)<=6&&
+    if(boost>=0&&off<=6&&(fast||risk<3||(!danger&&life==max))&&(!incoming||(fast&&risk<3&&danger*3<life))&&!boosted(b)&&(boostClass(MOVE(a,boost))&category)&&stage(a,category==2?0xfe:0xfc)<=6&&
        highest<hp&&life*100>=max*60&&
        (highest*3<hp*2||advantage)&&risk<=3&&
        (danger*2<life||(fast&&!priorityRisk&&danger*3<life*2))&&
@@ -798,15 +810,16 @@ ENTRY void rankMoves(AI *ai){
     }
     // Keep an immediate KO unless a legal faster action can pre-empt
     // an observed lethal threat. Never discard all our damaging moves.
-    if(!ai->style&&lethal&&quick&&STAT(a,12)<STAT(b,12)&&urgentTier==0){
-        for(int i=0;i<4;i++)if(ours[i].hit&&ours[i].priority&&ai->score[i]>85)
+    if(!ai->style&&quick&&STAT(a,12)<STAT(b,12)&&urgentTier<=0&&
+       (lethal||stage(b,0xfc)>=8||stage(b,0xfe)>=8)){
+        for(int i=0;i<4;i++)if(ours[i].hit&&ours[i].priority>0&&ai->score[i]>85)
             ai->score[i]+=430;
     }
     if(pattern&&!ai->style)plan(ai,ours,theirs,danger,pattern);
-    if(!ai->style&&(boostClass(LAST(b))||stage(b,0xfc)>=8||stage(b,0xfe)>=8)){
+    if(!ai->style&&boosted(b)){
         for(int i=0;i<4;i++)if(ai->initial[i]>0&&ai->score[i]>=85&&PP(a,i)){
             u16 m=MOVE(a,i);
-            if(m==114||m==46||m==18||m==269||m==227||m==499||m==244)
+            if(m==114||m==46||m==18||m==499||m==244)
                 ai->score[i]+=80;
         }
     }
@@ -815,7 +828,7 @@ ENTRY void rankMoves(AI *ai){
         strong=1;
     }
     breakCycle(ai,pattern);
-    if(pattern&&ai->style==0&&!boostClass(LAST(b))&&!pattern->calledBluff&&exploit(ai,lane(ai->selfPos,ai->targetPos),danger,strong&&(!danger||danger*3>=HP(a))?0:quick))return;
+    if(pattern&&ai->style==0&&!boosted(b)&&!pattern->calledBluff&&exploit(ai,lane(ai->selfPos,ai->targetPos),danger,strong&&(!danger||danger*3>=HP(a))?0:quick))return;
     History *reads=lane(ai->selfPos,ai->targetPos);
     if(!ai->style&&(reads->caution&(1u<<reads->age))){
         if(pattern)pattern->calledBluff=0;
@@ -936,7 +949,8 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     u16 urgent=!style?priorityThreat(flow,a,b,seen,finishTier):0;
     int drop=stage(a,category==2?0xfe:0xfc);
     // In singles, respond to the first offensive stage, including Calm Mind.
-    int setup=boostClass(LAST(b))||stage(b,0xfc)>6+!!style||stage(b,0xfe)>6+!!style;
+    int setup=offensive(b)||(stage(b,0x100)>6&&STAT(a,12)<=STAT(b,12))||
+        (category==1?stage(b,0xfd)>6:category==2&&stage(b,0xff)>6);
     int reset=!style&&best*2<HP(b)&&
         (drop<=4||(drop==5&&lastDrop(b))||stage(a,0xfd)<=4||stage(a,0xff)<=4||
          stage(a,0x100)<=4||stage(a,0x101)<=4||setup);
@@ -954,7 +968,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
             u16 m=MOVE(a,i);
             if(usable[i]&&m&&PP(a,i)&&PARAM(m,3)>1)attacks|=PARAM(m,2);
         }
-        if(safe&&!boostClass(LAST(a)))for(int i=0;i<4;i++){
+        if(safe&&!offensive(a))for(int i=0;i<4;i++){
             u16 m=MOVE(a,i);
             if(usable[i]&&m&&PP(a,i)&&(boostClass(m)&attacks))return 0;
         }
@@ -981,14 +995,15 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     int counter=!style&&h->pivot;
     if(counter){
         window=0;
-        for(int t=0;t<18;t++)if((seen->types&(1u<<t))&&EFFECT(t,a)>3){
-            for(int i=0;i<4&&seen->moves[i];i++)
-                if(PARAM(seen->moves[i],2)&&PARAM(seen->moves[i],0)==t)threat=seen->moves[i];
+        for(int i=0;i<4&&seen->moves[i];i++){
+            u16 m=seen->moves[i];
+            u32 t=PARAM(m,0);
+            if(t<18&&PARAM(m,2)&&EFFECT(t,a)>3)threat=m;
         }
     }
     // A nominal KO is not secure when the opponent can act first.
     int slower=STAT(a,12)<STAT(b,12),faster=STAT(a,12)>STAT(b,12);
-    int weak=!style&&(typeEdge(b,a)||(counter&&threat&&PARAM(threat,2)&&PARAM(threat,0)<18&&EFFECT(PARAM(threat,0),a)>3));
+    int weak=!style&&typeEdge(b,a);
     int stalled=!style&&(pressureType(b,a)<18?
         (weak||(!faster&&best<HP(b))||best*2<HP(b)):
         (matchup&&best*10<STAT(b,14)*(faster?4:6)));
@@ -1008,7 +1023,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     u32 type=!threat&&!style?pressureType(b,a):!threat?18:threat!=LAST(b)?PARAM(threat,0):F(0x21bbfb0,u8,P)(b);
     if(type>=18&&!window&&!wall)return 0;
     u32 risk=type<18?EFFECT(type,a):3;
-    int pivot=!urgent&&!style&&!window&&type<18&&(!reset||(setup&&drop>=6));
+    int pivot=!urgent&&!style&&!window&&type<18&&!reset;
     if(!window&&!wall&&(risk<3||(risk==3&&best*3>=HP(b))))return 0;
     if(window&&F(0x21b5880,int,P,P,P,u32)(client,a,b,4)&&STAT(a,12)>STAT(b,12))return 0;
     u8 slots[6];
@@ -1027,7 +1042,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
             if(eff>=3&&!(weak&&slower&&best>=HP(b)&&STAT(c,12)>STAT(b,12)))continue;
         }
         if(eff>=(wall||window?4:3))continue;
-        if(reset&&setup&&STAT(c,12)<=STAT(b,12)&&eff>=3&&(style||!boostClass(LAST(b))||typeEdge(b,c)))continue;
+        if(reset&&setup&&STAT(c,12)<=STAT(b,12)&&eff>=3&&(style||typeEdge(b,c)))continue;
         u32 entry=entryCost(flow,self,c,own);
         if(HP(c)<=entry||(HP(c)-entry)*(window||stalled?2:4)<=STAT(c,14))continue;
         if(urgent&&eff>=3)continue;
@@ -1052,7 +1067,7 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
             if(score>high){*slot=j;high=score;}
             continue;
         }
-        if(!style&&reset&&setup&&boostClass(LAST(b))&&good&&!typeEdge(b,c)){
+        if(!style&&reset&&setup&&good&&!typeEdge(b,c)&&(!eff||eff<risk||fast)){
             int hit=benchPressure(c,b,seen);
             u32 rank=50+hit+fast*20+(eff<3?10:0);
             if(rank>high){high=rank;*slot=j;}
@@ -1100,7 +1115,9 @@ ENTRY void replacements(P *client,u8 *slots,u32 n,P b){
         if(typeEdge(c,b))score+=25;
         if(!F(0x219bd80,u32,P)(*client)){
             // Look at our actual available coverage, not just STAB.
-            score+=benchPressure(c,b,seen);
+            int hit=benchPressure(c,b,seen);
+            score+=hit;
+            if(offensive(b)&&hit>=2&&STAT(c,12)>STAT(b,12))score+=35;
         }
         int risk=exposure(b,c);
         if(risk>3)score-=32;

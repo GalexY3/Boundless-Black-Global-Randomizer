@@ -1,5 +1,19 @@
 # Prueba de Reto en individuales con Showdown
 
+## 1.7.41
+
+Reto evalúa los niveles actuales de Ataque, Defensa, Ataque Especial, Defensa Especial y Velocidad. Tras observar cuatro movimientos deja de suponer que el rival ataca con sus tipos en la estimación de cobertura.
+
+Se reprodujeron las 22 derrotas de 1.7.40 en las semillas 473120–473144. En 17 hubo bajas contra rivales con mejoras ofensivas, en 9 contra rivales con Velocidad aumentada y en 16 ataques resistidos al cambiar el rival. Las categorías se solapan.
+
+| Semilla inicial y pares | Victorias 1.7.40 → 1.7.41 | Bajas ante rivales con mejoras ofensivas | Cambios voluntarios |
+| --- | --- | --- | --- |
+| 473120, 25 | 28 → 29 de 50 | 53 → 46 | 105 → 119 |
+| 591270, 20 | 25 → 25 de 40 | 34 → 33 | 72 → 71 |
+| 631875, 20 con remix | 17 → 17 de 40 | 49 → 44 | 95 → 100 |
+
+Se probaron variantes en estas muestras, que sirven para desarrollo y no para validación independiente. No hubo órdenes rechazadas en las versiones comparadas. Usar el mismo programa con los dos WASM, por ejemplo `node nativo/test-showdown.cjs 631875 20 expert challenge.wasm remix`. Omitir remix para los dos primeros grupos. El modo remix redistribuye los conjuntos completos de movimientos y las habilidades por separado entre los doce participantes de Showdown y conserva objetos y niveles. Es una aproximación al randomlocke. La IA no recibe el modo.
+
 ## 1.7.40
 
 En individuales, Reto valora cambiar desde el primer aumento ofensivo rival y favorece relevos capaces de atacar por la defensa que menos ha subido.

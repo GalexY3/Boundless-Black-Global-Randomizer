@@ -145,6 +145,16 @@ for(let n=+start;n<+start+(+count);n++){
  const gen=TeamGenerators.getTeamGenerator('gen9randombattle',seed.slice());
  const teams=[gen.getTeam(),gen.getTeam()];
  assert(teams.every(t=>t.length===6));
+ // Deterministic stress test. Keep items and levels; decouple both
+ // attacking coverage and abilities from the twelve species.
+ if(process.argv[6]==='remix'){
+  const roster=teams.flat(),sets=roster.map(x=>x.moves),abilities=roster.map(x=>x.ability);
+  roster.forEach((x,i)=>{
+   x.moves=sets[(i+1+n%11)%12].slice();
+   x.ability=abilities[(i+1+Math.floor(n/11)%11)%12];
+  });
+  stats.remix=true;
+ }
  const x=battle(seed.slice(),teams,0),y=battle(seed.slice(),teams,1);
  (stats.pairs??=[]).push([x,y]);
  if(x===1&&y===1)stats.wonBoth++;
