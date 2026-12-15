@@ -1,5 +1,20 @@
 # Prueba de Reto en individuales con Showdown
 
+## 1.7.42
+
+En Reto, tras ver dos movimientos distintos, al menos uno ofensivo, la IA estima la cobertura rival por los ataques observados. Al elegir un relevo valora más la velocidad si también puede amenazar al rival.
+
+Se reprodujeron las 23 derrotas de la serie remix de 1.7.41. Hubo 74 bajas sin actuar en el turno y 15 partidas con al menos un ataque resistido al cambiar el rival. Estas coincidencias no prueban una causa única.
+
+| Semilla, pares y modo | Victorias 1.7.41 → 1.7.42 | Bajas sin actuar | Cambios voluntarios |
+| --- | --- | --- | --- |
+| 631875, 20 remix | 17 → 18 | 102 → 100 | 95 → 110 |
+| 753200, 20 remix | 27 → 26 | 89 → 79 | 89 → 94 |
+| 473120, 25 expert | 29 → 29 | 123 → 126 | 119 → 122 |
+| 591270, 20 expert | 25 → 27 | 84 → 87 | 71 → 80 |
+
+Con ambos lados, 44/80 en ambas versiones en remix y 54/90 frente a 56/90 en equipos convencionales. Se probaron varias alternativas, por lo que estos resultados no son una validación independiente. Showdown rechazó dos cambios del rival atrapado en la primera serie de 1.7.42 y uno de la IA en la segunda de 1.7.41. El simulador usó su acción predeterminada. Se mantuvo la misma política del rival. Reproducir con el procedimiento de 1.7.41 y las semillas de la tabla.
+
 ## 1.7.41
 
 Reto evalúa los niveles actuales de Ataque, Defensa, Ataque Especial, Defensa Especial y Velocidad. Tras observar cuatro movimientos deja de suponer que el rival ataca con sus tipos en la estimación de cobertura.

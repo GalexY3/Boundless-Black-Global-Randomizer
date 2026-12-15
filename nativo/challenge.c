@@ -557,9 +557,9 @@ static __attribute__((noinline)) int pressureType(P source,P target){
     u32 pair=F(0x21baffc,u16,P)(target);
     if(t>=18&&s>=18)return 18;
     if(t>=18||(s<18&&MATCH(s,pair)>MATCH(t,pair)))t=s;
-    // Revealed coverage can outweigh STAB. Retire the prior after four moves.
+    // After two distinct moves including an attack, favour observed coverage.
     u32 id=ID(source);
-    if(id<12&&SEEN[id].moves[3]){
+    if(id<12&&SEEN[id].moves[1]&&SEEN[id].types){
         Seen *known=&SEEN[id];
         t=18;
         for(int k=0;k<18;k++)if((known->types>>k)&1)
@@ -1111,7 +1111,8 @@ ENTRY void replacements(P *client,u8 *slots,u32 n,P b){
         u32 own=STAT(c,17),cost=entryCost(flow,1,c,own);
         if(HP(c)<=cost)continue;
         int score=F(0x21b5880,int,P,P,P,u32)(client,c,b,4)?4:0;
-        if(STAT(c,12)>STAT(b,12))score+=30;
+        // Favour a fast replacement only when it also threatens damage.
+        if(STAT(c,12)>STAT(b,12))score+=score?68:30;
         if(typeEdge(c,b))score+=25;
         if(!F(0x219bd80,u32,P)(*client)){
             // Look at our actual available coverage, not just STAB.
@@ -1124,7 +1125,7 @@ ENTRY void replacements(P *client,u8 *slots,u32 n,P b){
         if(risk<3)score+=45;
         // Keep the fastest closer if a slower reserve already wins the race.
         u32 speed=STAT(c,12);
-        score-=(speed>128?128:speed)>>2;
+        if(!seen->types)score-=(speed>128?128:speed)>>2;
         if((HP(c)-cost)*4>=STAT(c,14)*3)score+=12;
         if((HP(c)-cost)*4<STAT(c,14))score-=2;
         for(int t=0;t<18;t++)if(seen->types&(1u<<t)){

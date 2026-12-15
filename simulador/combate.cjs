@@ -25,7 +25,7 @@ function make({seed,team='',opponent='',mirror=false,lead=1},wasm){
  const pool=[gen.getTeam(),gen.getTeam()];
  const teams=[parse(opponent,pool[+!!mirror]),parse(team,pool[+!mirror])];
  const e=createEngine({wasm}), b=new Battle({formatid:'gen9customgame',seed:key.slice()});
- const log={id:randomUUID(),date:new Date().toISOString(),version:'1.7.41',decisionProtocol:2,seed:n,mirror,lead,
+ const log={id:randomUUID(),date:new Date().toISOString(),version:'1.7.42',decisionProtocol:2,seed:n,mirror,lead,
   teams:teams.map(t=>Teams.export(t)),turns:[],result:null};
  e.ai.resetBattle();
  for(const [i,name] of ['p1','p2'].entries()){
