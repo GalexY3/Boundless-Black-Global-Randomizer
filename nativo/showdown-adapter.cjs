@@ -10,8 +10,10 @@ const types='Normal Fighting Flying Poison Ground Rock Bug Ghost Steel Fire Wate
 const type=t=>types.includes(t)?types.indexOf(t):18;
 for(let i=0;i<18;i++)for(let j=0;j<=18;j++)
  chart[19*i+j]=j===18?3:Dex.getImmunity(types[i],types[j])?3+Dex.getEffectiveness(types[i],types[j]):0;
+const priorityMoves=[];
 for(const m of Dex.moves.all()){
  if(m.num<1||m.num>=1100||m.isZ||m.isMax)continue;
+ if(m.num<920&&m.priority>0&&m.category!=='Status')priorityMoves.push(m);
  const j=m.num*28;param[j]=type(m.type);param[j+2]=m.category==='Physical'?1:m.category==='Special'?2:0;
  param[j+3]=m.basePower;param[j+4]=m.accuracy===true?100:m.accuracy;param[j+6]=m.priority;
  param[j+26]=m.heal?50:0;param[j+27]=m.target==='self'?7:0;
@@ -179,6 +181,11 @@ function cpuChoice(p,q,forced,roll){
  const knownGlide=q.shownMoves.some(m=>m.id===glide.id);
  const ownGlide=list.some(x=>x.id===glide.id&&legal(x));
  param[glide.num*28+6]=Math.max(ownGlide?priority(p,glide):0,knownGlide?priority(q,glide,true):0);
+ // The ROM estimates these moves on demand. WASM receives damage from the
+ // adapter, so give it estimates without adding to the revealed set.
+ if(Math.max(q.boosts.atk,q.boosts.spa)>=2){
+  for(const m of priorityMoves)damage[m.num]=terrainDamage(q,m,estimate(q,p,m,true),true);
+ }
  for(const m of q.shownMoves)damage[m.num]=terrainDamage(q,m,estimate(q,p,m,true),true);
  const r=ai.decide(id(p),id(q),p.battle.turn,roll,+forced,+!!p.side.activeRequest.active?.[0]?.trapped);
  if(!forced&&r>=0&&r<12){
