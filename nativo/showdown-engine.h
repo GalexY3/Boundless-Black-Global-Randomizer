@@ -3,6 +3,10 @@
 static u32 roll,engineTurn;
 static int data[18][64];
 static volatile int params[1100][28],damageTable[2][1100],layers[2][9];
+// Each reserve has its own outbound and inbound damage estimates. Keeping
+// the two original rows for the active pair preserves diagnostics.
+static volatile int benchDamage[6][2][1100],berries[4096];
+static int activeId;
 static u8 bench[6],count;
 #define M(x) ((volatile int*)(x))
 #define F(x,t,...) sim##x
@@ -16,7 +20,12 @@ static int effectiveness(u32 type,u32 pair);
 #define sim0x21bd1b0(t,p) effectiveness(t,p)
 #define sim0x21baffc(x) (M(x)[1]+32*M(x)[2])
 #define sim0x21abe10(f,p,k) layers[(p)&1][k]
-#define sim0x21ab954(f,x,y,m,r,q) damageTable[(x)>=12][m]
+static u32 estimateDamage(int x,int y,int m){
+    int own=x>=12?x:y;
+    if(own<12||own>=18||m<1||m>=1100)return 0;
+    return own==activeId?damageTable[x>=12][m]:benchDamage[own-12][x>=12][m];
+}
+#define sim0x21ab954(f,x,y,m,r,q) estimateDamage(x,y,m)
 #define sim0x21bac44(x) M(x)[4]
 #define sim0x21bbfb0(x) params[M(x)[3]][0]
 #define sim0x21bbfc4(x) 0
@@ -25,6 +34,13 @@ static int effectiveness(u32 type,u32 pair);
 #define sim0x21abc78(...) engineTurn
 #define sim0x21ab834(f,i) data[i]
 #define sim0x21bb340(x) M(x)[5]
+#define sim0x21bbaa8(x) M(x)[6]
+#define sim0x21bbac4(x,k) ((M(x)[7]>>(k))&1)
+#define sim0x21bc1ac(x,k) M(x)[8]
+#define sim0x21bbf40(x) M(x)[9]
+#define sim0x21bace0(x,i) ((M(x)[10]>>(i))&1)
+#define sim0x2026bf4(item) ((item)<4096&&berries[item])
+#define sim0x21d59b0() data[activeId][11]
 #define sim0x21bafa8(x,t1,t2) (*(t1)=M(x)[1],*(t2)=M(x)[2])
 #define sim0x219bed4(...) 1
 #define sim0x21b5514(...) 0

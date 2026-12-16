@@ -4,10 +4,18 @@
 
 Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El generador y el actualizador funcionan en el navegador con archivos locales.
 
-- **Último ZIP publicado.** [Descargar el randomizador 1.7.18](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.18/randomizador-1.7.18.zip).
-- **Cambios de la 1.7.18.** Mejorada la validación de la tabla ARM9 en el actualizador.
-- **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
+- [Descargar el ZIP actual de `main`](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip). Descomprime la carpeta y abre el HTML que corresponda. El generador y el actualizador no requieren instalación.
 - [Historial de cambios y versiones](CHANGELOG.md).
+
+## 1.7.53 · A quién sacar tras una baja
+
+En individuales, la **IA Reto** calcula cuántos PS le quedarán al relevo después de las trampas y qué ataques ha enseñado el rival. Por ejemplo, si el rival ya ha usado un ataque de prioridad, ser más rápido puede no bastar para rematarlo. Tener un ataque de prioridad débil tampoco garantiza un KO. La IA tiene en cuenta los empates de velocidad y procura conservar una resistencia única para más adelante.
+
+- **Si ya tienes partida:** haz una copia de la ROM y del guardado normal. Abre `actualizar.html`, carga ambas copias y conserva las reglas. Si ya tenías Reto, el actualizador lo reconoce. Deja el archivo `.nds` y el `.sav` con el mismo nombre base y elige **Continuar** en melonDS. No cargues un estado del emulador anterior al parche.
+- **Si empiezas de cero:** abre `Randomizador-Boundless.html` y activa la IA Reto. Sigue desactivada por defecto en los cuatro perfiles.
+- **Si quieres comparar decisiones:** abre la [guía del laboratorio](simulador/README.md). El ZIP del código fuente requiere preparar el simulador; los HTML funcionan por sí solos.
+
+La 1.7.53 ganó el 52,31 % de 4.800 duelos directos contra la 1.7.50 en Showdown. Frente a tres rivales distintos obtuvo el 56,28 %, frente al 56,12 % de la 1.7.50 y el 53,90 % de la 1.7.46. En esta última prueba la diferencia con la 1.7.50 no es concluyente. [Método, resultados y límites](nativo/pruebas-showdown.md#1753).
 
 ## 1.7.46
 

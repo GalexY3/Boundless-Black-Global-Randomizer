@@ -9,7 +9,7 @@ import re,json,struct
 from pathlib import Path
 from unicorn import Uc,UC_ARCH_ARM,UC_MODE_THUMB,UC_HOOK_CODE
 from unicorn.arm_const import *
-import sys
+import sys,os,atexit,math
 style='balanced'
 if '--style' in sys.argv:
  index=sys.argv.index('--style')
@@ -18,11 +18,18 @@ if '--style' in sys.argv:
  del sys.argv[index:index+2]
 teams='--teams' in sys.argv
 priority_switch='--priority-switch' in sys.argv
+mask49=int(os.getenv('RETO_EXPECT_POLICY49','0'))
+matrix49='--matriz-relevos-1749' in sys.argv
 archive=Path(sys.argv[4]) if len(sys.argv)>4 and sys.argv[1] in ('--teams','--league') else None
 if priority_switch and len(sys.argv)>2:archive=Path(sys.argv[2])
+if os.getenv('RETO_ARM_HTML'):archive=Path(os.environ['RETO_ARM_HTML'])
 text=(archive or Path('actualizar.html')).read_text('utf8')
 code=bytes.fromhex(re.search('const CHALLENGE_CODE="(.*?)"',text)[1])
 sym=json.loads(re.search('const CHALLENGE_ENTRY=(.*);',text)[1])
+roster_addr=0x2186390 if sym.get('layout50') else 0x2186320
+history_addr=0x2186494 if sym.get('layout50') else 0x2186440
+assert len(code)<=roster_addr-0x2181ee0
+
 assert archive or code.hex() in Path('Randomizador-Boundless.html').read_text('utf8')
 cpu=Uc(UC_ARCH_ARM,UC_MODE_THUMB)
 cpu.mem_map(0x2000000,0x400000)
@@ -41,16 +48,22 @@ write(ctx+0x14,100,100,100,100)
 turn=0;foe=0;attackType=1
 for mon in (a,b,c,d):cpu.mem_write(mon+0xfc,bytes([6]*7))
 publicTypes={}
-layers={};item=0
+# Separate reserves from the active set. The native switch predicate only
+# tests the type chart; the new policy calls the minimum damage API by ID.
+statuses={};conditions=set();counters={};consumed={};used=set()
+benchMoves={};benchHits={};incomingBench={};calls={}
+layers={};item=0;weather=0
 mode=2
 usable=[1]*4
 activePP=[10]*4
 reservePP=[10]*4
 moves=[1,2,3,4]
+benchMoves[c]=[33,0,0,0]
 hits={1:30,2:100,3:110,4:0}
 priority={};accuracy={};last={};params={};powers={};ability=0;typeSeen=9;effects={};allyhit=0
 def mock(cpu,pc,size,user):
  if base<=pc<base+len(code):return
+ calls[pc]=calls.get(pc,0)+1
  x,y,z,t=[cpu.reg_read(UC_ARM_REG_R0+i) for i in range(4)]
  if pc==0x20104a4:r=client
  elif pc==0x2010528:r=mode
@@ -76,12 +89,19 @@ def mock(cpu,pc,size,user):
  elif pc==0x21bbfa8:r=last.get(x,0)
  elif pc==0x21bbfb0:r=typeSeen if x==b else attackType
  elif pc==0x21e04ec:r=ability
- elif pc==0x21bacc0:r=moves[y]
+ elif pc==0x21bbaa8:r=statuses.get(x,0)
+ elif pc==0x21bbac4:r=int((x,y) in conditions)
+ elif pc==0x21bbf40:r=consumed.get(x,0)
+ elif pc==0x21bc1ac:r=counters.get((x,y),0)
+ elif pc==0x2026bf4:r=int(149<=x<=212)
+ elif pc==0x21bace0:r=int((x,y) in used)
+ elif pc==0x21d59b0:r=weather
+ elif pc==0x21bacc0:r=sets[12+party.index(x)][y] if teams and x!=b else benchMoves.get(x,moves)[y]
  elif pc==0x21bad84:r=reservePP[y] if x==c else activePP[y]
  elif pc==0x2021280:r=params.get((x,y),{2:int(x not in (4,182)),4:accuracy.get(x,100),6:priority.get(x,0)}.get(y,0))
  elif pc==0x21ab954:
   assert read(cpu.reg_read(UC_ARM_REG_SP),2)==(1,0)
-  r=allyhit if z==13 else hits.get(t,30)
+  r=(allyhit if y==12 else incomingBench.get(t,20)) if z==13 else benchHits.get(t,90) if y==13 else hits.get(t,30)
  elif pc==0x21819fc:r=c if y==3 else d
  elif pc==0x21abe10:r=layers.get(z,0)
  elif pc==0x21bb340:r=item
@@ -106,11 +126,25 @@ def mock(cpu,pc,size,user):
 # Skip instruction callbacks inside the patch, intercept only engine calls.
 cpu.hook_add(UC_HOOK_CODE,mock,begin=0x2000000,end=base-1)
 cpu.hook_add(UC_HOOK_CODE,mock,begin=base+len(code),end=0x23ffffff)
+profile=bool(os.getenv('RETO_ARM_PROFILE'))
+patch_steps=0
+samples={}
+def count_patch(cpu,pc,size,user):
+ global patch_steps
+ patch_steps+=1
+if profile:
+ cpu.hook_add(UC_HOOK_CODE,count_patch,begin=base,end=base+len(code)-1)
+ @atexit.register
+ def report_profile():
+  def quantile(xs,p):return sorted(xs)[math.ceil(len(xs)*p)-1]
+  print('ARM_PROFILE '+json.dumps({k:{'calls':len(v),'thumbStepsP50':quantile([x[0] for x in v],.5),'thumbStepsP95':quantile([x[0] for x in v],.95),'engineCallsP95':quantile([x[1] for x in v],.95),'engineCalls':sum(x[1] for x in v)} for k,v in samples.items()}))
 def run(key,*args):
  for i,v in enumerate(args):cpu.reg_write(UC_ARM_REG_R0+i,v)
  cpu.reg_write(UC_ARM_REG_R4,ctx);cpu.reg_write(UC_ARM_REG_R5,ctx)
  cpu.reg_write(UC_ARM_REG_LR,stop+1);cpu.reg_write(UC_ARM_REG_SP,0x23ff000)
+ if profile: start=patch_steps;native_start=sum(calls.values())
  cpu.emu_start(base+sym[key]+1,stop,count=100000)
+ if profile:samples.setdefault(key,[]).append((patch_steps-start,sum(calls.values())-native_start))
  assert cpu.reg_read(UC_ARM_REG_PC)==stop
  return cpu.reg_read(UC_ARM_REG_R0)
 def rank():
@@ -120,12 +154,14 @@ def rank():
 def switch():return run('switchChoice',client,a,b,client+0x300)
 def reset():
  global turn,foe,typeSeen,attackType,ability
- seen_base=0x2186320 if 'effectiveMove' in sym else 0x2186000 if 'priorityThreat' in sym else 0x2185e00
+ seen_base=roster_addr if 'effectiveMove' in sym else 0x2186000 if 'priorityThreat' in sym else 0x2185e00
  cpu.mem_write(seen_base,bytes(0x218683c-seen_base))
  for mon in (a,b,c,d):cpu.mem_write(mon+0xfc,bytes([6]*7))
  write(ctx+0x9c,1);write(ctx+0x98,0);write(ctx+0xcc,0)
  write(ctx+0x14,100,100,100,100)
  publicTypes.clear();last.clear();params.clear();priority.clear();accuracy.clear();powers.clear();effects.clear()
+ statuses.clear();conditions.clear();counters.clear();consumed.clear();used.clear();calls.clear()
+ benchMoves.clear();benchHits.clear();incomingBench.clear();benchMoves[c]=[33,0,0,0]
  turn=0;foe=0;attackType=1;typeSeen=0;ability=0
 
 if priority_switch:
@@ -154,7 +190,39 @@ if priority_switch:
           case(boost=True,attack=909,kind=2,move_type=12),
           case(boost=True,attack=425,move_type=7,full=True)]
  print('Priority switch decisions:',results)
- if not archive:assert results==[1,1,0,0,0,0,1,1,1,0]
+ if mask49&1:assert results==[1,0,0,0,0,0,1,0,0,0],results
+ elif not archive:assert results==[1,1,0,0,0,0,1,1,1,0]
+ sys.exit()
+
+
+if matrix49:
+ def example(moveHP=55,seen=30,reserve=70,received=20,pp=10,foe_hp=100):
+  global moves,hits,typeSeen
+  reset()
+  moves=[33,53,98,182];hits={33:moveHP,53:20,98:10,183:seen,182:0}
+  for m in moves[:3]:params[m,3]=70
+  params[183,0]=1;params[183,3]=40;typeSeen=1
+  powers[a,12]=80;powers[b,12]=60;powers[c,12]=90;powers[b,13]=foe_hp
+  effects[1,a]=4;effects[1,c]=2;publicTypes[b]=(1,1)
+  last[b]=183
+  benchHits[33]=reserve;incomingBench[183]=received
+  old=reservePP[0];reservePP[0]=pp
+  try:return switch()
+  finally:reservePP[0]=old
+ results={
+  'ko_rapido_sin_prioridad_rival':example(120),
+  'dos_golpes_y_respuesta_debil':example(55,30,70,20),
+  'entrada_no_actua_tras_dos_respuestas':example(20,80,70,45),
+  'reserva_fuerte_sin_pp':example(20,80,90,20,0),
+  'relevo_que_resiste_y_remata':example(20,80,110,20),
+ }
+ print('MATRIZ49 '+json.dumps(results))
+ if mask49:
+  assert results['ko_rapido_sin_prioridad_rival']==0
+  assert results['reserva_fuerte_sin_pp']==0
+  assert results['relevo_que_resiste_y_remata']==1
+  if mask49&64:assert results['dos_golpes_y_respuesta_debil']==0
+  if mask49&16:assert results['entrada_no_actua_tras_dos_respuestas']==0
  sys.exit()
 
 
@@ -394,7 +462,7 @@ assert rank()==(100,)*4
 print('OK: Challenge ARM hooks, KO, accuracy, priority, legal slots, status, doubles, ability memory, switch coverage and fallback')
 
 # Identical starting scores isolate the patch from the native Expert scripts.
-def loop(attack,cover,resistance=0,disabled=False,breakPattern=False,double=False):
+def loop(attack,cover,resistance=0,disabled=False,breakPattern=False,double=False,risky=False):
  global turn,foe,attackType,moves,hits
  reset()
  write(ctx+0x98,int(double))
@@ -408,6 +476,8 @@ def loop(attack,cover,resistance=0,disabled=False,breakPattern=False,double=Fals
   foe=turn%2 if turn<5 or not breakPattern else 0
   powers[b,13]=hp if foe==0 else 135
   hits={370:244 if not foe else 0,242:55 if not foe else 136,157:41,182:0}
+  if risky and turn==4:
+   last[b]=183;hits[183]=40;priority[183]=1;params[183,3]=40
   scores=rank();pick=max(range(4),key=lambda i:scores[i] if not(disabled and i==1) else -1)
   last[a]=moves[pick];attackType=params[moves[pick],0]
   records.append((foe,moves[pick],scores))
@@ -422,6 +492,10 @@ for attack in range(18):
 assert loop(1,16,disabled=True)[4][1]==157
 assert loop(1,16,breakPattern=True)[5][1]==370
 print('918 synthetic attack/coverage/resistance combinations OK, plus unavailable move and broken pattern')
+if os.getenv('RETO_EXPECT_PRUDENT'):
+ assert loop(1,16)[4][1]==242
+ assert loop(1,16,risky=True)[4][1]==370
+ print('OK: keep secure KO under revealed pressure without discarding the proven low-risk pivot read')
 reset()
 moves=[1,2,14,269];hits={1:130,2:60}
 params[14,2]=params[269,2]=params[105,2]=0
@@ -545,6 +619,11 @@ print('OK: two-turn priority finish and opposing priority denial')
 
 reset()
 last[b]=33;typeSeen=9;effects[9,a]=2
+# Isolate reserve coverage from the preceding finish() fixture. In particular
+# the old defaults paired incoming hits of 60 and 20, not equal dangers.
+moves=[1,0,0,0];hits={1:60,33:60};benchHits[33]=60
+params[33,0]=9;params[33,3]=80
+incomingBench[33]=60
 def replacement():
  cpu.mem_write(slots,bytes([1,2]))
  run('replacements',client,slots,2,b)
@@ -556,6 +635,13 @@ foe=0;typeSeen=9;effects[10,a]=2
 assert replacement()==2
 effects[10,c]=2
 assert replacement()==1
+if 'benchPressureAt' in sym:
+ # The original asymmetric 60 vs 20 case must reward the safer switch,
+ # even when the less safe reserve has the better nominal type matchup.
+ incomingBench[33]=20
+ assert replacement()==2
+ powers[b,13]=0
+ assert replacement()==1  # simultaneous faint: no live target to score
 print('OK: preserve a unique resistance, retain original order with redundant coverage')
 
 def stalled(threat, disable=False):
@@ -757,11 +843,13 @@ params[33,3]=40
 params[53,3]=90
 params[53,0]=9
 effects[9,100]=4
-assert run('benchPressure',c,b,0x2186320)==9
+benchMoves[c]=moves
+benchHits.update({33:40,53:90})
+assert run('benchPressure',client,c,b,roster_addr)==9000
 reservePP[1]=0
-assert run('benchPressure',c,b,0x2186320)==2
+assert run('benchPressure',client,c,b,roster_addr)==4000
 reservePP[0]=0
-assert run('benchPressure',c,b,0x2186320)==0
+assert run('benchPressure',client,c,b,roster_addr)==0
 print('OK: switch coverage ignores depleted moves')
 
 # A high-power attack can be the best immediate hit even if it is
@@ -966,7 +1054,7 @@ assert best(rank())==0
 # A different opponent cannot overwrite this one's revealed coverage.
 turn=5;foe=1;last[b]=53;rank()
 turn=55;foe=0;last[b]=0;rank()
-assert 44 in struct.unpack('<4H',cpu.mem_read(0x2186320,8))
+assert 44 in struct.unpack('<4H',cpu.mem_read(roster_addr,8))
 print('OK: anticipate Protect, drop a failed read and retain long-term moves')
 
 def leadRocks(speed,damage,existing=0,now=1):
@@ -1002,3 +1090,342 @@ assert sleepOpening((9,9),90)==1
 assert sleepOpening((9,11),90)!=1
 assert sleepOpening((9,9),10)!=1
 print('OK: fast sleep opportunity, secondary Grass type and slower attacker')
+
+# 1.7.47: feed the embedded ARM selector deliberately attractive but invalid
+# moves, not just the host-side filter. A zero score must survive all bonuses.
+def fixture(m,damaging=True,other=33):
+ global moves,hits,item,weather,turn
+ reset()
+ layers.clear();item=weather=0;turn=1
+ activePP[:]=reservePP[:]=[10]*4
+ moves=[m,other,0,0]
+ params[m,2]=int(damaging);params[m,3]=70 if damaging else 0
+ params[other,2]=1;params[other,3]=75
+ hits={m:150 if damaging else 0,other:65}
+ publicTypes[b]=(9,18);powers[a,12]=80
+def allowed():
+ return rank()[0]>0
+fixture(173)
+assert not allowed()
+statuses[a]=2
+assert best(rank())==0
+ability=43
+assert not allowed()
+powers[a,17]=104
+assert allowed()
+fixture(173)
+powers[a,17]=213
+assert allowed()
+fixture(214,False,264)
+statuses[a]=2
+assert not allowed()
+moves[1]=33
+assert best(rank())==0
+statuses[a]=0
+assert not allowed()
+for m in (138,171):
+ fixture(m,m==138)
+ assert not allowed()
+ statuses[b]=2
+ assert allowed()
+ if m==171:
+  conditions.add((b,9));assert not allowed()
+fixture(79,False)
+statuses[b]=4;assert not allowed()
+statuses[b]=0
+for shown in (15,72,142,175,213):
+ ability=shown;assert not allowed(),shown
+print('OK: ARM Snore, Soundproof, Mold Breaker, Comatose, Sleep Talk, Dream Eater, Nightmare and status')
+for m in (254,255,256):
+ fixture(m,m==255);powers[a,13]=50
+ for n in range(4):
+  counters[a,0]=n
+  assert allowed()==(n<3 if m==254 else n>0),(m,n)
+ if m==256:
+  powers[a,13]=100;assert not allowed()
+fixture(387)
+assert not allowed()
+used.add((a,1));assert allowed()
+moves[2]=53;assert not allowed()
+used.add((a,2));assert allowed()
+moves[1:]=[0,0,0];assert not allowed()
+for m in (363,374,516,747):
+ fixture(m,m in (363,374))
+ assert not allowed()
+ item=220
+ assert allowed()==(m in (374,516))
+ item=149
+ assert allowed()
+ conditions.add((a,19));assert not allowed()
+fixture(278,False)
+assert not allowed()
+consumed[a]=220;assert allowed()
+item=220;assert not allowed()
+fixture(562)
+assert not allowed()
+consumed[a]=220;assert not allowed()
+consumed[a]=149;assert allowed()
+print('OK: ARM Stockpile, Spit Up, Swallow, Last Resort and held/consumed item requirements')
+for m in (682,892):
+ fixture(m);assert not allowed()
+ publicTypes[a]=(2,9 if m==682 else 12);assert allowed()
+for m,limit in ((868,50),(880,50),(775,33),(187,50),(164,25)):
+ fixture(m,False);powers[a,13]=limit;assert not allowed(),m
+ powers[a,13]=limit+1;assert allowed(),m
+for m,mon,key in ((73,b,18),(269,b,11),(259,b,12),(275,a,21),(393,a,30)):
+ fixture(m,False);assert allowed(),m
+ conditions.add((mon,key));assert not allowed(),m
+for m in (50,227,102,119,166,176,180):
+ fixture(m,False);assert not allowed(),m
+ last[b]=53;assert allowed(),m
+for m in (270,266,476,502,495,671,607):
+ fixture(m,False);assert not allowed(),m
+for m in (76,669,905):
+ fixture(m)
+ assert run('needsCharge',m,a)
+ weather=2 if m==905 else 1
+ assert not run('needsCharge',m,a)
+fixture(694,False);assert not allowed()
+weather=3;assert allowed()
+print('OK: ARM type, HP, field, previous move, ally and weather conditions')
+for move in (206,610,389,909,68,243,368,704,894,918,117,264,566):
+ fixture(move);hits[33]=100
+ assert best(rank())==1,(move,rank())
+# A large native type bias must not replace a much stronger neutral move
+# or an accurate minimum-roll finish, even under different random rolls.
+for exact in (False,True):
+ for roll in range(32):
+  fixture(53);effects[9,100]=4;params[53,0]=9
+  hits[53]=32;hits[33]=100 if exact else 72
+  write(ctx+0xcc,roll);write(ctx+4,165,90,0,0)
+  run('scoreHook')
+  assert best(read(ctx+4,4))==1,(roll,read(ctx+4,4))
+print('OK: ARM conditional finishes and 64 biased super-effective/neutral choices')
+fixture(33,True,53)
+moves=[33,53,0,0];hits={33:120,53:100,183:10}
+params[183,3]=40;priority[183]=1
+cpu.mem_write(b+0xfc,bytes([8]))
+assert not switch()
+cold=calls[0x2021280];calls.clear();turn+=1
+assert not switch()
+warm=calls[0x2021280]
+if mask49&1:assert cold<60 and warm<60,(cold,warm)
+else:assert cold>=919 and warm<60,(cold,warm)
+# More priority moves than fit in the index: never silently miss the last.
+fixture(33,True,53)
+moves=[33,53,0,0];hits={33:120,53:100,919:120}
+for m in range(300,334):
+ priority[m]=1;params[m,3]=40
+priority[919]=1;params[919,3]=90;params[919,0]=1
+effects[1,a]=4;effects[1,c]=2
+cpu.mem_write(b+0xfc,bytes([8]))
+if mask49&1:
+ assert not switch()
+ last[b]=919;typeSeen=1;turn+=1
+ assert switch()
+ print(f'OK: ARM revealed priority only, {cold} cold and {warm} warm; unobserved table unchanged and confirmed attack respected')
+else:
+ assert switch()
+ print(f'OK: ARM priority table, {cold} cold vs {warm} warm parameter calls and overflow fallback')
+
+# 1.7.50 controlled fixtures, enabled only for the matching policy.
+mask50=int(os.getenv('RETO_EXPECT_POLICY50','0'))
+if mask50:
+ def tested_pivot_history():
+  global turn,foe,attackType,moves,hits
+  reset()
+  moves=[370,242,157,182]
+  for m,t in zip(moves,[1,16,5,0]):
+   params[m,0]=t;params[m,3]=80
+  effects[1,100]=3;effects[1,101]=0;effects[16,101]=4
+  trace=[]
+  for turn,foe in enumerate([0,1,0,1,0,0,1,0,1,0]):
+   powers[b,13]=135 if foe else 220
+   hits={370:244 if not foe else 0,242:55 if not foe else 136,157:41,182:0}
+   picked=moves[best(rank())]
+   p0=cpu.mem_read(history_addr,12)
+   trace.append((foe,picked,p0[8],p0[10]))
+   last[a]=picked;attackType=params[picked,0]
+  reset()
+  assert all(x==0 for x in cpu.mem_read(history_addr,12))
+  return trace
+ history=tested_pivot_history()
+ print('ADAPT50 pivot sequence (foe, move, samples, feedback debt):',history)
+ if mask50&1:
+  assert history[4][1]==242 and history[5][1]==370,history
+  assert history[5][3]==2 and history[7][3]==1 and history[9][3]==0,history
+  assert history[7][1]==370 and history[9][1]==242,history
+ if mask50&2:
+  def sequence_feedback():
+   global turn,moves,hits
+   reset()
+   moves=[33,53,98,182];hits={33:44,53:40,98:23,67:40,182:0}
+   for m in moves[:3]:params[m,3]=70
+   out=[]
+   for turn,seenmove in enumerate((0,67,182,67,182,67,67,182,67,182)):
+    last[b]=seenmove;rank()
+    off=history_addr
+    out.append((seenmove,int.from_bytes(cpu.mem_read(off+180,2),'little'),cpu.mem_read(off+185,1)[0]))
+   return out
+  seq=sequence_feedback()
+  print('ADAPT50 move sequence (observed, next estimate, index):',seq)
+  assert any(q[2]>=14 and q[1] for q in seq[:6]),seq
+  assert any(q[2]<8 and not q[1] for q in seq[6:]),seq
+ if mask50&16:
+  fixture(14,False,33);item=220
+  assert rank()[0]==1 and best(rank())==1
+  fixture(14,False,33);item=220;conditions.add((a,19))
+  assert rank()[0]>1
+  fixture(14,False,33);item=220;last[a]=14
+  powers[c,12]=90;usable=[1,0,0,0];benchHits[33]=110
+  assert switch()
+  fixture(14,False,33);item=220;last[a]=14
+  powers[c,12]=90;usable=[1,0,0,0];reservePP[0]=0
+  assert not switch()
+  usable=[1]*4;reservePP[0]=10
+  print('OK: ARM Choice does not invest in locked setup; moves out only with a viable reserve')
+ if mask50&32:
+  def lack_pressure(out=17,incoming=75,setup=True,pp=10,trap=False,utility=False,stage_offset=None):
+   global moves,hits,usable,typeSeen
+   fixture(33,True,53)
+   moves=[33,53,269 if utility else 0,0]
+   params[269,2]=0
+   hits={33:out,53:out-2,14:0,67:9}
+   params[14,2]=0;params[67,0]=9
+   last[b]=14 if setup else 67;typeSeen=9
+   publicTypes[b]=(9,18);effects[9,a]=effects[9,c]=2
+   powers[a,12]=80;powers[b,12]=60;powers[c,12]=90
+   benchHits[33]=incoming;reservePP[0]=pp
+   if stage_offset is not None:cpu.mem_write(b+stage_offset,bytes([8]))
+   if trap:layers[8]=1;effects[5,c]=5;powers[c,13]=45
+   usable=[1]*4
+   return switch()
+  result={
+   'low_pressure_setup_and_viable_reserve':lack_pressure(),
+   'small_damage_without_evidence':lack_pressure(setup=False),
+   'weak_lure':lack_pressure(incoming=25),
+   'no_pp':lack_pressure(pp=0),
+   'dies_to_hazards':lack_pressure(trap=True),
+   'visible_speed_boost':lack_pressure(setup=False,stage_offset=0x100),
+   'visible_special_attack_boost':lack_pressure(setup=False,stage_offset=0xfe),
+   'safe_two_hit':lack_pressure(out=55),
+   'secure_ko':lack_pressure(out=105),
+   'has_taunt':lack_pressure(utility=True),
+  }
+  print('ADAPT50 pressure matrix:',result)
+  assert list(result.values())==[1,0,0,0,0,1,1,0,0,0],result
+  print('OK: ARM repositioning gains genuine pressure and protects viable current lines')
+
+# 1.7.52: roles are different. Do not equate delayed team utility with a
+# recovered speed race, and never prefer a confirmed immune control action.
+mask52=int(os.getenv('RETO_EXPECT_POLICY52','0'))
+if os.getenv('RETO_RUN_TEMPO52'):
+ def statusTempo(move, damage=35, ours=35, theirs=60, immune=False, known=0, mold=False, extra=0):
+  global moves,hits,turn,ability,item
+  reset();turn=1;item=0
+  activePP[:]=reservePP[:]=[10]*4
+  moves=[33,move,extra,182]
+  params[33,2]=1;params[33,3]=70;params[move,2]=0;params[extra,2]=0
+  hits={33:damage,move:0,extra:0,182:0}
+  publicTypes[b]=(4,18) if immune else (9,18)
+  effects[12,100]=0 if immune else 3
+  powers[a,12]=ours;powers[b,12]=theirs
+  if mold:powers[a,17]=104
+  ability=known
+  return best(rank())
+ scenario={
+  'still_slow_can_flip':statusTempo(86),
+  'too_slow_for_certain_flip':statusTempo(86,ours=24),
+  'opponent_already_slower':statusTempo(86,ours=80),
+  'ground_immune':statusTempo(86,immune=True),
+  'limber_revealed':statusTempo(86,known=7),
+  'limber_with_mold_breaker':statusTempo(86,known=7,mold=True),
+  'hazards_cost_attack_35':statusTempo(446,ours=80),
+  'hazards_when_attack_weak':statusTempo(446,damage=20,ours=80),
+  'screen_is_not_a_hazard':statusTempo(113,ours=80),
+  'mixed_thunder_wave_then_web':statusTempo(86,extra=564),
+  'secure_KO':statusTempo(86,damage=130),
+ }
+ print('TEMPO52',json.dumps(scenario))
+ assert scenario['still_slow_can_flip']==1 and scenario['opponent_already_slower']==0 and scenario['secure_KO']==0,scenario
+ assert scenario['hazards_when_attack_weak']==1 and scenario['screen_is_not_a_hazard']==1,scenario
+ if mask52&1:assert scenario['hazards_cost_attack_35']==0,scenario
+ if mask52&2:assert scenario['too_slow_for_certain_flip']==0,scenario
+ if mask52&4:assert scenario['ground_immune']==0 and scenario['limber_revealed']==0 and scenario['limber_with_mold_breaker']==1,scenario
+ if mask52&16:assert scenario['mixed_thunder_wave_then_web']==1,scenario
+
+if mask52&8:
+ def speedRace(ours=50,incoming=50,block=0,tier=0,opener_accuracy=100,ko=False):
+  global moves,hits,last,ability,attackType,typeSeen
+  fixture(490,True,53)
+  moves=[490,53,0,0]
+  hits={490:50,53:125 if ko else 55,67:incoming}
+  params[490,3]=65;params[53,3]=70;params[67,2]=1;params[67,0]=9
+  priority[67]=tier;accuracy[490]=opener_accuracy
+  powers[a,12]=ours;powers[b,12]=60;last[b]=67;ability=block;typeSeen=9
+  return best(rank())
+ race={
+  'one_reply_not_two':speedRace(),
+  'two_replies_are_safe':speedRace(incoming=25),
+  'too_slow_even_after_drop':speedRace(ours=28),
+  'first_reply_lethal':speedRace(incoming=95),
+  'confirmed_priority_reply':speedRace(tier=1),
+  'revealed_clear_body':speedRace(block=29),
+  'unreliable_opener':speedRace(opener_accuracy=80),
+  'finisher_already_KO':speedRace(ko=True),
+ }
+ print('RACE52',json.dumps(race))
+ assert list(race.values())==[0,1,1,1,1,1,1,1],race
+
+# 1.7.53: post-KO selection. Execute the actual embedded Thumb selector
+# over the same legal pair, varying one fact at a time. Never feed an
+# undisclosed foe move to the patch merely because the fixture knows it.
+if 'benchPressureAt' in sym:
+ def after_faint(speed=80,ours=0,theirs=0,response=100,announced=True,
+                 pp=10,chip=False,shown=0,absorb=False,hazards=0,
+                 style_id=0,acc=100):
+  global moves,hits,typeSeen,ability,item,turn,mode
+  reset();layers.clear();item=0;turn=1;mode=2
+  write(ctx+0x98,style_id)
+  activePP[:]=[10]*4;reservePP[:]=[pp,10,10,10]
+  moves=[33,0,0,0];hits={33:22,85:35}
+  benchMoves[c]=[89,98 if chip else 0,0,0]
+  benchHits[89]=120;benchHits[98]=20;incomingBench[85]=response
+  powers[b,12]=60;powers[a,12]=62;powers[c,12]=speed
+  priority[89]=ours;priority[85]=theirs;priority[98]=2
+  accuracy[89]=acc
+  typeSeen=12
+  for m,t in ((33,0),(85,12),(89,4),(98,0)):
+   params[m,0]=t;params[m,2]=1;params[m,3]=80
+  if announced:last[b]=85
+  if absorb:powers[c,17]=10
+  if shown:
+   ability=shown;rank()
+  if hazards:layers[6]=hazards
+  choice=replacement()
+  assert sorted(cpu.mem_read(slots,2))==[1,2]
+  return choice
+ # 2: strong finisher. 1: less pressure, but a safe turn.
+ checks53={
+  'ordinary_fast_ko':after_faint(),
+  'revealed_priority':after_faint(theirs=1),
+  'speed_tie_not_safe':after_faint(speed=60),
+  'priority_beats_speed':after_faint(speed=40,ours=1),
+  'priority_tie_uses_speed':after_faint(ours=1,theirs=1),
+  'slower_matching_priority':after_faint(speed=40,ours=1,theirs=1),
+  'negative_priority':after_faint(ours=-1),
+  'priority_chip_not_lethal':after_faint(theirs=1,chip=True),
+  'no_pp':after_faint(pp=0),
+  'hidden_reply_not_read':after_faint(theirs=1,announced=False),
+  'miss_risk':after_faint(acc=90),
+  'immunity':after_faint(theirs=1,absorb=True),
+  'announced_mold_breaker':after_faint(theirs=1,absorb=True,shown=104),
+  'announced_turboblaze':after_faint(theirs=1,absorb=True,shown=163),
+  'announced_teravolt':after_faint(theirs=1,absorb=True,shown=164),
+  'before_spikes':after_faint(theirs=1,response=75),
+  'after_spikes':after_faint(theirs=1,response=75,hazards=3),
+  'double_unchanged':after_faint(theirs=1,style_id=1),
+ }
+ print('RELEVO53',checks53)
+ assert list(checks53.values())==[2,1,1,2,2,1,1,1,1,2,1,2,1,1,1,2,1,2],checks53
+ print('OK: ARM post-KO priority, speed ties, PP, known abilities, hazards, legal slots and doubles')

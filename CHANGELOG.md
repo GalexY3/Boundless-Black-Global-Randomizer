@@ -1,8 +1,18 @@
 # Historial de cambios
 
-Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.18).
+Cambios del randomizador para Boundless Black 2. [Descargar el ZIP actual de `main`](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) · [Publicaciones anteriores](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases).
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
+
+## 1.7.53 · IA Reto en individuales
+
+Cambios acumulados desde la 1.7.46, incluida la rama de pruebas 1.7.47 a 1.7.50:
+
+- **Relevos tras una baja.** Compara los PS que restan tras las trampas, la prioridad de ataques letales con PP y la respuesta que el rival ha mostrado. No da por ganado un empate de velocidad ni valora un duelo contra un objetivo ya debilitado. Mantiene el criterio anterior en dobles.
+- **Cambios voluntarios.** Revisa si un cambio consigue presión real, reduce las lecturas repetidas que fallan y evita potenciarse si un objeto de elección dejaría al atacante bloqueado. Corrige el uso de varios ataques condicionados.
+- **Actualización.** El generador y el actualizador llevan el mismo binario ARM. Se reconocen las revisiones anteriores de Reto hasta 1.7.50 y sus ajustes exportados. Reto sigue siendo opcional. Se comprueba el espacio del código y se rechazan enganches desconocidos.
+- **Laboratorio.** Compara dos versiones con los mismos equipos y órdenes hasta que toman decisiones distintas. El estudio incluye 93 cambios de resultado favorables y desfavorables al sustituir solo la primera orden distinta. Se separan las órdenes rechazadas, las bajas antes de actuar y los KO inmediatos.
+- **Verificación.** [Pruebas reproducibles](nativo/pruebas-showdown.md#1753), con comparación sintética, enfrentamientos directos, tres rivales externos al duelo y comprobaciones del código ARM. Se validó **Continuar** en melonDS, un combate y un relevo real después de una baja. No se distribuyen juegos, guardados ni estados.
 
 ## 1.7.46
 
