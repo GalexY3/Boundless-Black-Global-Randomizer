@@ -25,7 +25,7 @@ function engine(file,stop,api){
     input=result.rom;
     await up.validateUpdatedRom(input);
     const code=await gen.romEditor(input).code("ov170");
-    assert.equal(Buffer.from(code).readUInt32LE(code.length-4),0x5a494143);
+    assert.equal(Buffer.from(code).readUInt32LE(code.length-4),0x5d494143);
     assert.equal((await gen.romEditor(input).overlay(170)).entry[31],3);
   }
   console.log("OK: Challenge load flags, damaged header rejection, automatic repair and second update");

@@ -1,10 +1,10 @@
-Boundless Black 2 Randomizer 1.7.55
+Boundless Black 2 Randomizer 1.7.58
 
 En la Pokédex, Y recorre las Megas y vuelve a las habilidades de la forma normal. En Lucha, mantén SELECT para leer el ataque y pulsa Y para megaevolucionar.
 
 ENGLISH
 
-1.7.55: Challenge AI in singles estimates each usable attack before choosing a replacement and can reject an unsafe voluntary switch. Back up your game and normal save first. An existing Challenge run is recognized automatically.
+1.7.58: Rescate can reinstate a proposed voluntary switch in singles after checking hazards, HP and revealed attacks. Back up the ROM and normal save first. An existing Challenge run is recognized automatically.
 
 Open Randomizador-Boundless.html, choose English or Español, and select your clean Boundless Black 2 v1.0 or v1.0.1 ROM. Use the option descriptions to choose your settings. Export the settings to share your seed.
 
@@ -12,7 +12,7 @@ To update an existing run, use actualizar.html. Place a copy of your .sav alongs
 
 ESPAÑOL
 
-1.7.55: en individuales, Reto calcula el daño de cada ataque utilizable al elegir relevo y puede vetar un cambio voluntario inseguro. Haz una copia de la ROM y del guardado normal. Si ya tenías Reto, se reconoce automáticamente.
+1.7.58: en individuales, Rescate puede recuperar un cambio voluntario tras revisar trampas, PS y ataques observados. Haz una copia de la ROM y del guardado normal. Si ya tenías Reto, se reconoce automáticamente.
 
 Abre Randomizador-Boundless.html, elige English o Español y selecciona una ROM limpia de Boundless Black 2 v1.0 o v1.0.1. Consulta las ayudas antes de elegir las opciones. Exporta los ajustes para compartir la semilla.
 

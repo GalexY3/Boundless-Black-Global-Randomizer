@@ -110,7 +110,8 @@ def build(v,wasm):
     else:
         cmd=['cc','-O3']
         target=test.with_name('run-six')
-    subprocess.run([*cmd,*flags,test,'-o',target],check=True)
+    includes=['-I'+str(Path('nativo').resolve())]
+    subprocess.run([*cmd,*flags,*includes,test,'-o',target],check=True)
     if wasm:portable_wasm(target)
     return v,target
 

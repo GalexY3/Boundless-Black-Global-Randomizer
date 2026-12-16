@@ -1,0 +1,161 @@
+{
+  "version": "1.7.58",
+  "perfil": "rescate",
+  "simulador": "Showdown Gen 9 + adaptador de Reto",
+  "identidad": {
+    "experimentalUtc": "2026-12-16T22:14:26.502760+00:00",
+    "manifiestoCongeladoSha256": "e027676770ec7324f29151972fa35826468c1b73054de2b518b10b7b4a45d366",
+    "armSha256": "cc9f919e919760a474389515a3c832a8dbb04b5921b435f1be8659bfa3198846",
+    "armBytes": 20796,
+    "capacidadArmBytes": 21168,
+    "layoutArmBytes": 1024,
+    "marcaRom": "0x5d494143",
+    "marcaPruebaPrivada57": "0x5c494143",
+    "wasmSha256": "74bcbf1592202bcd63e0a13cd33c578af1524df2ae1e2f7c93642473f5fe11a5",
+    "fuentesCongeladas": {
+      "nativo/challenge.c": "c8aa28ba5c1352c3dd116a07da4076d20a17b3371a60783e775e1d691d5cf202",
+      "nativo/challenge.ld": "d8d1878ae3dec2f71ea7760c44c3a001f2548120ec725507ae68bc2554a8aad6",
+      "nativo/damage-1755.h": "56ca76e273ee17191922e2dda06a65fc344e4b59d04e9846eed0183f6be05233",
+      "nativo/competitiva.h": "9e83365f76c2c7ba700e0c90f0c848e08c20c6083f2b643ec291aad54a121d21",
+      "nativo/competitiva-pesos.h": "bf9d174320074407822749b08f34a67f5018f561c654b53ba16f8ac178c91fd4",
+      "nativo/perfil-reto-1755.py": "ff1eaa87b29a2f3f0eab77ecadec25f21715f7b8bbdcab48d409122dec113c69",
+      "nativo/test-showdown.c": "ea0445e097977c239b007091e6a01eb1135d32f281bc1db05c483e4b4ac5c150",
+      "nativo/showdown-engine.h": "ff4d11d0c74af45caa44a7697132a721100016ee05027d9a94343c604c1b203d",
+      "entradas/entrada59.h": "98849aaf3489a47b26b14e910d959d5f4970780843bda4dc8923856fba5d12a7",
+      "nativo/pesos59.h": "23427152b66766f03914628737a02016de1779fcaf141c1c3a6a3f9f2a279108"
+    }
+  },
+  "controles": {
+    "publica": {
+      "version": "1.7.55",
+      "commit": "89e40fb1da3257de2780137477bab032ce11a485",
+      "wasmSha256": "6675ad3bdbf59359dfef63a6076651a9e5ffb4d60fa6a26f48a38da3ffe54813"
+    },
+    "privada": {
+      "version": "alumno competitivo de la primera ronda",
+      "wasmSha256": "bd84df086fc355da1631422c94429d35ba0cb604b09919b3b7069a2eef806b03"
+    }
+  },
+  "reservas": {
+    "totalCombates": 69120,
+    "porPolitica": 23040,
+    "victorias": {
+      "rescate": 13639,
+      "publica": 13611,
+      "privada": 13645
+    },
+    "diseno": {
+      "primary": [
+        970100000,
+        720,
+        120,
+        [
+          "reference",
+          "rush",
+          "pivot",
+          "bulwark"
+        ],
+        [
+          "normal",
+          "remix"
+        ],
+        [
+          "base",
+          "reference",
+          "candidate"
+        ]
+      ],
+      "replication": [
+        985100000,
+        720,
+        120,
+        [
+          "reference",
+          "rush",
+          "pivot",
+          "bulwark"
+        ],
+        [
+          "normal",
+          "remix"
+        ],
+        [
+          "base",
+          "reference",
+          "candidate"
+        ]
+      ]
+    },
+    "comparaciones": [
+      {
+        "control": "reference",
+        "net": -6,
+        "pp": -0.026042,
+        "interval": [
+          -0.104948,
+          0.052865
+        ],
+        "exact": {
+          "net": -6,
+          "p": 0.5900356111485574,
+          "nNonzero": 86
+        },
+        "each": {
+          "primary": 0.034722,
+          "replication": -0.086806
+        },
+        "modes": {
+          "normal": -0.008681,
+          "remix": -0.043403
+        },
+        "passed": false
+      },
+      {
+        "control": "base",
+        "net": 28,
+        "pp": 0.121528,
+        "interval": [
+          -0.140221,
+          0.383277
+        ],
+        "exact": {
+          "net": 28,
+          "p": 0.3800836072200163,
+          "nNonzero": 829
+        },
+        "each": {
+          "primary": 0.017361,
+          "replication": 0.225694
+        },
+        "modes": {
+          "normal": 0.277778,
+          "remix": -0.034722
+        },
+        "passed": false
+      }
+    ],
+    "interpretacion": "Ninguno de los dos IC95 excluyó cero. El resultado no cumplió el criterio previo de superioridad; se publica por elección posterior del mantenedor."
+  },
+  "diagnostico": {
+    "bifurcacionesMismoTurnoDesarrollo": 1333,
+    "cambiosRecuperadosFrentePrivada": 394,
+    "bajasInmediatasAlEntrar": {
+      "rescate": 569,
+      "privada": 570,
+      "publica": 718
+    },
+    "matrizArm": {
+      "n": 2592,
+      "queried": 256,
+      "differ": 0,
+      "outside": 2336,
+      "stepsP95": 1342,
+      "callsP95": 27,
+      "inactiveStepsP95": 3
+    }
+  },
+  "instaladoresSha256": {
+    "actualizar.html": "277a7dbd8029e40b9b25ca956d33a1e7ccc1c013965487205598d830c01fc010",
+    "Randomizador-Boundless.html": "486e379f050e541c1bfbe6942a139da8425145d0533f079198dd473314385936"
+  }
+}

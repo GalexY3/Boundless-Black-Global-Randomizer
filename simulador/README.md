@@ -20,13 +20,14 @@ Node 22 o 24, Python 3.10+ y Zig 0.17.1 en el PATH. Desde la raíz de un clon Gi
     python nativo/evaluar-reto-1749.py prepare-wasm --tag referencias --variants 1.7.30 1.7.46 1.7.48 373
     python nativo/evaluar-reto-1750.py prepare-wasm --tag referencia --variants 1.7.49
     python nativo/evaluar-reto.py prepare-wasm --tag comparacion --variants 1.7.46 1.7.50 1.7.53 1.7.55
+    python nativo/compilar-challenge.py --wasm
     node simulador/test.cjs
     node simulador/test-comparacion.cjs
     node simulador/test-disponibilidad.cjs
     node simulador/test-reglas.cjs
     node simulador/servidor.cjs
 
-La preparación de referencias requiere un clon Git con historial y commit base. Si el ZIP ya trae dependencias y binarios WASM, solo necesitas Node para jugar. Showdown resuelve las acciones; el adaptador estima daño, velocidades y prioridades públicas. Cuando se comparan políticas de Reto se desactiva el atajo JS de Campo de Hierba para que no elija en su nombre. El laboratorio no permite teracristalizar y no reproduce formas/mecánicas exclusivas de la ROM. Corta un empate a 120 turnos o 300 fases. Un fallback o una orden rechazada debe interpretarse aparte.
+Con el último comando, Rescate aparece como primera opción y la 1.7.55 sigue disponible para comparar. La preparación de referencias requiere un clon Git con historial y commit base. Si el ZIP ya trae dependencias y binarios WASM, solo necesitas Node para jugar. Showdown resuelve las acciones; el adaptador estima daño, velocidades y prioridades públicas. Cuando se comparan políticas de Reto se desactiva el atajo JS de Campo de Hierba para que no elija en su nombre. El laboratorio no permite teracristalizar y no reproduce formas/mecánicas exclusivas de la ROM. Corta un empate a 120 turnos o 300 fases. Un fallback o una orden rechazada debe interpretarse aparte.
 
 ## Cómo contrastarlo con la IA real del juego
 
@@ -44,7 +45,7 @@ Para repetir el estudio completo, ejecuta desde la raíz en una terminal compati
     node nativo/bifurcar-reto.cjs 448130000 120 remix reference 0 eval53-1.7.53.wasm eval53-1.7.50.wasm > remix.jsonl
     python nativo/resumir-bifurcas.py normal.jsonl remix.jsonl --out resumen --study casos.json
 
-El [informe de pruebas](../nativo/pruebas-showdown.md#1755) explica por qué los porcentajes del laboratorio no miden la dificultad exacta de tu partida.
+El [informe de pruebas](../nativo/pruebas-showdown.md#1758) explica por qué los porcentajes del laboratorio no miden la dificultad exacta de tu partida.
 
 ## Caso Onda Trueno
 

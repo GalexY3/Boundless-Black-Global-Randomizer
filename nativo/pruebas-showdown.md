@@ -1,5 +1,29 @@
 # Prueba de Reto en individuales con Showdown
 
+## 1.7.58
+
+Rescate quedó congelado antes de abrir los dos bancos de reserva: misma política, código y pesos para ambos. El desarrollo incluyó 1.333 bifurcaciones en el mismo turno: quedarse/cambiar, antes de conocer el desenlace, contra la misma orden rival. La nueva capa solo puede reconsiderar un cambio voluntario propuesto y previamente vetado. No elimina protecciones, no cambia la lógica de relevo forzoso y no reduce los 16 pasos de memoria. En reserva recuperó 394 cambios frente al alumno anterior: 569 bajas nada más entrar, frente a 570.
+
+| Política | Victorias / 23.040 | Diferencia de Rescate (Rescate − control, IC95 %) |
+|---|---:|---:|
+| Rescate | 13.639 (59,20 %) | — |
+| 1.7.55 publicada | 13.611 (59,08 %) | +0,12 pp [−0,14; +0,38] |
+| Alumno privado anterior | 13.645 (59,22 %) | −0,03 pp [−0,10; +0,05] |
+
+El simulador usa Showdown Gen 9, rivales programados, dos asignaciones de equipo y equipos convencionales y recombinados. Se agruparon las diferencias por semilla; un empate o un tope no cuenta como victoria. Por separado, frente a 1.7.55 fueron +0,02 y +0,23 pp; frente al alumno, +0,03 y −0,09 pp. Son resultados pareados del simulador, no de la IA de la ROM original. No se alcanzó el criterio de superioridad del experimento. [Datos resumidos, grupos, comparaciones y huellas SHA-256](resultados-showdown-1.7.58.json).
+
+### Verificar el binario, sin ROM
+
+Desde la raíz, con Python, Node y Zig 0.17.1:
+
+    python nativo/compilar-challenge.py --wasm --wasm-audit
+    node nativo/test-instalacion-reto.cjs
+    python entradas/activacion-arm.py
+
+La compilación comprueba las fuentes congeladas, el hash Thumb y la igualdad de ambos HTML con él. El WASM de publicación se contrasta con el hash del banco; el WASM de auditoría solo inspecciona entradas y no se usa para jugar. Con las dependencias de [la guía del simulador](../simulador/README.md), ejecuta `node entradas/test-privacidad.cjs` para comprobar que cambiar los datos ocultos (incluida Ilusión) no cambia las entradas de la capa nueva. Los controles ARM usan Unicorn; no representan milisegundos en hardware.
+
+El actualizador se verificó en navegador sobre una copia privada 1.7.55, incluido el guardado idéntico y la ausencia de cambios al ejecutar una segunda actualización. En melonDS, **Continuar** llegó al combate, hizo un relevo tras un KO y volvió al menú. Esa ruta comprueba continuidad, no que la capa de Rescate se activara allí. No se distribuyen ROMs, partidas ni estados del emulador.
+
 ## 1.7.55
 
 El perfil del generador, el actualizador y el simulador local es **veto_fv**: relevo después de un KO y revisión defensiva de un cambio ya propuesto. No incluye las variantes agresivas, los ajustes de Explosión y Autodestrucción de 1.7.56 ni su índice de movimientos posibles.

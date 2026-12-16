@@ -100,8 +100,11 @@ static __attribute__((noinline)) u32 LAYERS(P flow,u8 side,u32 key){
 #ifndef RETO50_LAYOUT
 #define RETO50_LAYOUT 1
 #endif
-#define R50_ROSTER_BASE (RETO50_LAYOUT?0x02186d90:0x02186320)
-#define R50_HISTORY_BASE (RETO50_LAYOUT?0x02186e94:0x02186440)
+#ifndef RETO59_SPACE
+#define RETO59_SPACE 0
+#endif
+#define R50_ROSTER_BASE (RETO50_LAYOUT?(0x02186d90+RETO59_SPACE):0x02186320)
+#define R50_HISTORY_BASE (RETO50_LAYOUT?(0x02186e94+RETO59_SPACE):0x02186440)
 
 // Tune one decision family at a time; zero preserves the 1.7.48 baseline.
 #ifndef RETO49
@@ -239,7 +242,7 @@ static Memory memory;
 #else
 #define MEMORY ((Memory *)R50_HISTORY_BASE)
 _Static_assert(sizeof(Seen)*13<=R50_HISTORY_BASE-R50_ROSTER_BASE,"roster must fit before history");
-_Static_assert(sizeof(Memory)<=0x0218723c-R50_HISTORY_BASE,"history must fit before version");
+_Static_assert(sizeof(Memory)<=0x0218723c+RETO59_SPACE-R50_HISTORY_BASE,"history must fit before version");
 #define ROLL(ai) (*(u32 *)((u8 *)ai+0xcc))
 #endif
 _Static_assert(sizeof(Memory)<=0x800,"overlay memory");
@@ -1609,7 +1612,15 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     }
 #if D55_ENABLED
     if(D55_DEFENSIVE>=3&&!style&&high)
-        return defensive55(client,flow,a,b,seen,h,usable,slots,n,slot,self,index,turn,urgent,1);
+        return defensive55(client,flow,a,b,seen,h,usable,slots,n,slot,self,index,turn,urgent,
+#if RETO57
+            // The learner may not take away the engine's escape from
+            // dangerous setup, nor leave an active with negligible output.
+            1+2*(!reposition&&best*3>=hp)
+#else
+            1
+#endif
+        );
 #endif
     if(high){seen->lastOut=1+ID(a);MEMORY->switchedAt[index]=turn;MEMORY->switched[index]=1+ID(a);}
     return high!=0;

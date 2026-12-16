@@ -4,6 +4,13 @@
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
 
+## 1.7.58 · Challenge AI: Rescate
+
+In singles, the Rescate profile can reinstate a proposed voluntary switch after weighing entry hazards, HP left and revealed opposing attacks. It still respects urgent plays, forced replacements and the existing 16-action memory. Challenge AI stays optional and off in the four presets.
+
+- **Existing run:** make copies of your ROM and normal save. Open the new [updater](actualizar.html), add both copies and keep your current rules. Match the output filenames and choose **Continue** in melonDS (not an old save state).
+- **Evidence:** in 69,120 Showdown battles, Rescate scored **+0.12 percentage points** vs 1.7.55 (95% CI −0.14 to +0.38) and **−0.03** vs the private prototype (−0.10 to +0.05). Neither comparison establishes superiority. No benchmark against the original game AI or timing on physical hardware. [Method, checks and exact binary](nativo/pruebas-showdown.md#1758).
+
 ## 1.7.55 · Evaluating damage before switching
 
 In singles, **Challenge AI** evaluates available attacks before choosing a replacement after a knockout. It also checks whether a proposed defensive switch can survive entry and apply pressure. It uses revealed moves rather than the opponent's hidden move slots. The new evaluation leaves doubles unchanged.

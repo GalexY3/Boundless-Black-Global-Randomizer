@@ -26,8 +26,8 @@ if os.getenv('RETO_ARM_HTML'):archive=Path(os.environ['RETO_ARM_HTML'])
 text=(archive or Path('actualizar.html')).read_text('utf8')
 code=bytes.fromhex(re.search('const CHALLENGE_CODE="(.*?)"',text)[1])
 sym=json.loads(re.search('const CHALLENGE_ENTRY=(.*);',text)[1])
-roster_addr=0x2186d90 if sym.get('layout55') else 0x2186420 if sym.get('compact53') else 0x2186390 if sym.get('layout50') else 0x2186320
-history_addr=0x2186e94 if sym.get('layout55') else 0x2186524 if sym.get('compact53') else 0x2186494 if sym.get('layout50') else 0x2186440
+roster_addr=0x2186d90+sym.get('layout59',0) if sym.get('layout55') else 0x2186420 if sym.get('compact53') else 0x2186390 if sym.get('layout50') else 0x2186320
+history_addr=0x2186e94+sym.get('layout59',0) if sym.get('layout55') else 0x2186524 if sym.get('compact53') else 0x2186494 if sym.get('layout50') else 0x2186440
 assert len(code)<=roster_addr-0x2181ee0
 
 assert archive or code.hex() in Path('Randomizador-Boundless.html').read_text('utf8')
@@ -155,7 +155,7 @@ def switch():return run('switchChoice',client,a,b,client+0x300)
 def reset():
  global turn,foe,typeSeen,attackType,ability
  seen_base=roster_addr if 'effectiveMove' in sym else 0x2186000 if 'priorityThreat' in sym else 0x2185e00
- cpu.mem_write(seen_base,bytes((0x218723c if sym.get('layout55') else 0x218683c)-seen_base))
+ cpu.mem_write(seen_base,bytes((0x218723c+sym.get('layout59',0) if sym.get('layout55') else 0x218683c)-seen_base))
  for mon in (a,b,c,d):cpu.mem_write(mon+0xfc,bytes([6]*7))
  write(ctx+0x9c,1);write(ctx+0x98,0);write(ctx+0xcc,0)
  write(ctx+0x14,100,100,100,100)

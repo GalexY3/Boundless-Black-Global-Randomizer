@@ -26,7 +26,27 @@ static void explain(int *a,int foe){
     a[58]=h->lastContext;
 #endif
 }
+#if RETO59
+EXPORT int experiment59(void){return resultado59;}
+EXPORT S59 *features59(void){return datos59;}
+EXPORT void intervention59(int stay){recolectar59=stay;}
+// Isolated public feature seam: no proposal, prior turn memory or opponent
+// decision can change this test's approved inputs.
+EXPORT int probe59(int actor,int foe,int reserve,int m0,int m1,int stay){
+    Seen observed={.moves={m0,m1,0,0}};resultado59=0;
+    return riesgoEntrada59(0,1,data[actor],data[foe],data[reserve],&observed,stay);
+}
+#endif
+#if RETO57
+EXPORT int experiment57(void){return audit57;}
+#endif
 EXPORT int decide(int actor,int foe,int now,int rng,int forced,int trapped){
+#if RETO57
+    audit57=0;
+#endif
+#if RETO59
+    resultado59=0;
+#endif
     activeId=actor;engineTurn=now;roll=rng;count=0;
     int *a=data[actor],*b=data[foe];
     for(int i=50;i<62;i++)a[i]=0;

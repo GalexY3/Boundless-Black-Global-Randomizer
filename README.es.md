@@ -7,6 +7,13 @@ Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El g
 - [Descargar el ZIP actual de `main`](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip). Descomprime la carpeta y abre el HTML que corresponda. El generador y el actualizador no requieren instalación.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
+## 1.7.58 · IA Reto: Rescate
+
+En individuales, Rescate puede recuperar un cambio voluntario que la IA iba a vetar, tras evaluar las trampas, los PS que quedarían al entrar y los ataques que el rival ya ha mostrado. Respeta las jugadas urgentes, no cambia los relevos forzosos y conserva el historial de 16 acciones. Reto sigue siendo opcional y está desactivado en los cuatro perfiles.
+
+- **Partida en curso:** haz copias de la ROM y del guardado normal. Abre el nuevo [actualizador](actualizar.html), carga las dos copias y conserva las reglas. Mantén el mismo nombre base en ambos archivos y elige **Continuar** en melonDS, no un estado rápido anterior.
+- **Resultados:** en 69.120 combates de Showdown, Rescate obtuvo **+0,12 puntos porcentuales** frente a la 1.7.55 (IC del 95 %: −0,14 a +0,38) y **−0,03** frente al prototipo privado (−0,10 a +0,05). No se demostró superioridad en ninguna comparación. No mide victorias frente a la IA original ni latencia en una DS física. [Método, comprobaciones y binario exacto](nativo/pruebas-showdown.md#1758).
+
 ## 1.7.55 · Más precisión al evaluar un cambio
 
 En individuales, **IA Reto** revisa los ataques utilizables al elegir un relevo tras un KO. También puede vetar un cambio defensivo propuesto si el Pokémon que entra no sobrevive o no consigue amenazar al rival. Valora los ataques que ha observado, no las ranuras ocultas del rival. Este ajuste no cambia el evaluador de dobles.

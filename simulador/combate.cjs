@@ -4,7 +4,8 @@ const {randomUUID}=require('node:crypto');
 const fs=require('node:fs'),path=require('node:path');
 const {createHash}=require('node:crypto');
 const POLICIES=Object.freeze({
-  local:{file:'challenge.wasm',label:'1.7.55 · combinado'},
+  '1.7.58':{file:'challenge-1758.wasm',label:'1.7.58 · Rescate',version:'1.7.58'},
+  local:{file:'challenge.wasm',label:'1.7.55 · referencia',version:'1.7.55'},
   '1.7.53':{file:'eval53-1.7.53.wasm',label:'1.7.53 · referencia anterior'},
   '1.7.30':{file:'eval49-1.7.30.wasm',label:'1.7.30 · referencia histórica'},
   '1.7.46':{file:'eval49-1.7.46.wasm',label:'1.7.46 · referencia histórica'},
@@ -13,6 +14,7 @@ const POLICIES=Object.freeze({
   '1.7.49':{file:'eval50-1.7.49.wasm',label:'1.7.49 · referencia reciente'},
   '373-lab':{file:'eval49-373.wasm',label:'Experimental · reserva y segunda respuesta'},
 });
+const current=fs.existsSync(path.join(dir,POLICIES["1.7.58"].file))?"1.7.58":"local";
 function at(key){
  if(!Object.hasOwn(POLICIES,key))throw Error('Política no reconocida.');
  const config=POLICIES[key];
@@ -53,7 +55,7 @@ function controlEvidence(b,e,p,q){
  return {ours,theirs,after,orderFlips:after==null?null:ours<=theirs&&ours>after,
   typeBlocked,abilityBlocked,observedAbility,suppressed,inverted,state:q.status||null};
 }
-function make({seed,team='',opponent='',mirror=false,lead=1,scenario='normal',policy='local'},wasm,recordedTeams){
+function make({seed,team='',opponent='',mirror=false,lead=1,scenario='normal',policy=current},wasm,recordedTeams){
  const n=Number(seed);
  if(!Number.isInteger(n)||n<0||n>4294967295)throw Error('La semilla debe ser un entero de 0 a 4294967295.');
  if(!Number.isInteger(lead)||lead<1||lead>6)throw Error('Elige un líder válido.');
@@ -71,7 +73,7 @@ function make({seed,team='',opponent='',mirror=false,lead=1,scenario='normal',po
  teams.flat().forEach(p=>{p.name=p.species});
  const e=createEngine({wasm:cfg.file,nativePolicyOnly:true}), b=new Battle({formatid:'gen9customgame',seed:key.slice()});
  const caseId=createHash('sha256').update(JSON.stringify([key,lead,teams.map(t=>Teams.export(t))])).digest('hex').slice(0,12);
- const log={id:randomUUID(),date:new Date().toISOString(),version:'1.7.55',decisionProtocol:3,engine:'Showdown + adaptador de Reto',engineHash,
+ const log={id:randomUUID(),date:new Date().toISOString(),version:cfg.version||(wasm?'prueba':policy),decisionProtocol:3,engine:'Showdown + adaptador de Reto',engineHash,
   caseId,seed:n,mirror,lead,scenario,policy,policyLabel:cfg.label,
   teams:teams.map(t=>Teams.export(t)),teamData:structuredClone(teams),turns:[],comparisons:[],result:null};
  e.ai.resetBattle();

@@ -144,6 +144,8 @@ static __attribute__((noinline)) Plan55 attackPlan55(P flow,P c,P b,Seen *seen,H
 #endif
     return plan;
 }
+#include "competitiva.h"
+#include "../entradas/entrada59.h"
 static __attribute__((noinline)) int defensive55(P *client,P flow,P a,P b, Seen *seen,History *h,
                      const u8 *usable, u8 *slots,u32 n,u8 *pick,u32 self,u32 index,u16 turn,int urgent,int original){
     Plan55 own=attackPlan55(flow,a,b,seen,h,usable,HP(a),0);
@@ -169,6 +171,18 @@ static __attribute__((noinline)) int defensive55(P *client,P flow,P a,P b, Seen 
         if(D55_DEFENSIVE==5&&baseValue+D55_MARGIN<own.value&&!changed)return 0;
         if(retain||!changed){*pick=base;changed=1;}
     }
+#if RETO57
+    // Both alternatives come from the same viable proposal. Confirm the
+    // chosen switch before writing a switch into the existing history.
+    if(changed&&!urgent&&(original&2)&&own.viable){
+        P c=F(0x219d4f4,P,P,u32)(client[0x120/4],*pick);
+        int stay=c&&veto57(flow,self,a,b,c,usable,seen,h);
+#if RETO59
+        if(c&&riesgoEntrada59(flow,self,a,b,c,seen,stay))stay=!stay;
+#endif
+        if(stay)return 0;
+    }
+#endif
     if(changed){
         seen->lastOut=1+ID(a);
         MEMORY->switchedAt[index]=turn;

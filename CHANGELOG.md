@@ -4,6 +4,12 @@ Cambios del randomizador para Boundless Black 2. [Descargar el ZIP actual de `ma
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
 
+## 1.7.58 · IA Reto: Rescate
+
+- **Cambios voluntarios en individuales:** recupera algunos cambios que el prototipo vetaba, solo cuando la reserva pasa los controles de seguridad y el coste de quedarse parece mayor. La nueva evaluación se limita a los PS, las trampas propias, las subidas visibles y los ataques observados del rival; no usa su identidad oculta bajo Ilusión. No modifica dobles, relevos forzosos ni el historial de 16 acciones.
+- **Instalación:** ambos HTML usan el mismo código Thumb congelado. Se incrementa en 1 KiB el espacio del código de la IA sin aumentar el tamaño de la ROM. Se reconoce la partida de la 1.7.55 sin perder el guardado; una segunda actualización no cambia la ROM. La prueba privada 1.7.57 tiene una marca distinta; las versiones 1.7.56 y 1.7.57 no se publicaron.
+- **Resultados:** 69.120 combates de Showdown en dos reservas independientes. Estimación de **+0,12 pp** frente a 1.7.55 (IC95 %: −0,14 a +0,38) y **−0,03 pp** frente al prototipo privado (−0,10 a +0,05). El criterio de superioridad del experimento no se cumplió; se publica Rescate por elección posterior del mantenedor. No se midió rendimiento en hardware real ni se comparó con la IA original. [Pruebas y trazabilidad](nativo/pruebas-showdown.md#1758).
+
 ## 1.7.55 · Evaluación de daño en relevos y cambios defensivos
 
 - **Relevo tras KO:** comprueba PP, requisitos, daño estimado, prioridad, velocidad y trampas antes de valorar un ataque de la reserva. Usa la cobertura rival revelada, sin leer ranuras ocultas. La nueva evaluación no se aplica a dobles.
