@@ -4,7 +4,8 @@ const {randomUUID}=require('node:crypto');
 const fs=require('node:fs'),path=require('node:path');
 const {createHash}=require('node:crypto');
 const POLICIES=Object.freeze({
-  local:{file:'challenge.wasm',label:'1.7.53 · compilación local'},
+  local:{file:'challenge.wasm',label:'1.7.55 · combinado'},
+  '1.7.53':{file:'eval53-1.7.53.wasm',label:'1.7.53 · referencia anterior'},
   '1.7.30':{file:'eval49-1.7.30.wasm',label:'1.7.30 · referencia histórica'},
   '1.7.46':{file:'eval49-1.7.46.wasm',label:'1.7.46 · referencia histórica'},
   '1.7.48':{file:'eval49-1.7.48.wasm',label:'1.7.48 · base reciente'},
@@ -70,7 +71,7 @@ function make({seed,team='',opponent='',mirror=false,lead=1,scenario='normal',po
  teams.flat().forEach(p=>{p.name=p.species});
  const e=createEngine({wasm:cfg.file,nativePolicyOnly:true}), b=new Battle({formatid:'gen9customgame',seed:key.slice()});
  const caseId=createHash('sha256').update(JSON.stringify([key,lead,teams.map(t=>Teams.export(t))])).digest('hex').slice(0,12);
- const log={id:randomUUID(),date:new Date().toISOString(),version:'1.7.53',decisionProtocol:3,engine:'Showdown + adaptador de Reto',engineHash,
+ const log={id:randomUUID(),date:new Date().toISOString(),version:'1.7.55',decisionProtocol:3,engine:'Showdown + adaptador de Reto',engineHash,
   caseId,seed:n,mirror,lead,scenario,policy,policyLabel:cfg.label,
   teams:teams.map(t=>Teams.export(t)),teamData:structuredClone(teams),turns:[],comparisons:[],result:null};
  e.ai.resetBattle();

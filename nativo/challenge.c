@@ -75,6 +75,7 @@ static __attribute__((noinline)) u32 LAYERS(P flow,u8 side,u32 key){
     return F(0x21abe10,u32,P,u8,u32)(flow,side,key);
 }
 #define ENTRY __attribute__((used,noinline))
+#include "reto-1755.h"
 // Independent experiments; 0 reproduces the released 1.7.49 policy.
 #ifndef RETO50
 #define RETO50 53
@@ -99,8 +100,8 @@ static __attribute__((noinline)) u32 LAYERS(P flow,u8 side,u32 key){
 #ifndef RETO50_LAYOUT
 #define RETO50_LAYOUT 1
 #endif
-#define R50_ROSTER_BASE (RETO50_LAYOUT?0x02186390:0x02186320)
-#define R50_HISTORY_BASE (RETO50_LAYOUT?0x02186494:0x02186440)
+#define R50_ROSTER_BASE (RETO50_LAYOUT?0x02186d90:0x02186320)
+#define R50_HISTORY_BASE (RETO50_LAYOUT?0x02186e94:0x02186440)
 
 // Tune one decision family at a time; zero preserves the 1.7.48 baseline.
 #ifndef RETO49
@@ -238,7 +239,7 @@ static Memory memory;
 #else
 #define MEMORY ((Memory *)R50_HISTORY_BASE)
 _Static_assert(sizeof(Seen)*13<=R50_HISTORY_BASE-R50_ROSTER_BASE,"roster must fit before history");
-_Static_assert(sizeof(Memory)<=0x0218683c-R50_HISTORY_BASE,"history must fit before version");
+_Static_assert(sizeof(Memory)<=0x0218723c-R50_HISTORY_BASE,"history must fit before version");
 #define ROLL(ai) (*(u32 *)((u8 *)ai+0xcc))
 #endif
 _Static_assert(sizeof(Memory)<=0x800,"overlay memory");
@@ -1272,6 +1273,7 @@ static u32 revealedReply(P flow,P b,P c,Seen *seen,u32 initial,u32 max){
     }
     return initial;
 }
+#include "damage-1755.h"
 #if RETO49&2
 ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     if(ID(a)<12||!challenge(F(0x219bed4,u32,P)(*client)))
@@ -1450,6 +1452,12 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     Seen *seen=observe(b);
     History *h=lane(self,target);
     if(style<=1)learn(h,flow,a,b,turn,target,style==1,seen);
+#if D55_ENABLED
+    if(D55_DEFENSIVE&&!style){
+        u32 shown=F(0x21e04ec,u8,u8)(target);
+        if(shown)seen->ability=shown;
+    }
+#endif
     u32 hp=HP(b)*100,best=0;
     int disrupt=0;
     int finishTier=0,category=0,resisted=0;
@@ -1518,15 +1526,23 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
     if(known)type=threat==LAST(b)?F(0x21bbfb0,u8,P)(b):PARAM(threat,0);
     int risk=type<18?EFFECT(type,a):3;
     int danger=weak||risk>3||urgent;
+    // Extra defensive trigger only for an observed damaging threat. A
+    // typing guess alone is not a reason to burn a switch turn.
+    int observedRisk=D55_DEFENSIVE==2&&!style&&known&&
+                 damage(flow,b,a,threat)*5>=HP(a)*3;
     // Do not pay a whole turn for a merely neutral matchup or surrender
     // an existing boost. Under pressure, seek a resistance that hits back.
-    if(!window&&!urgent&&!reset){
+    if(!window&&!urgent&&!reset&&!observedRisk){
         if(!style&&offensive(a))return 0;
         if(!danger&&((!resisted&&type>=18)||best*2>=hp||risk<3))return 0;
     }
     u8 slots[6];
     u32 n=F(0x21b5bec,u32,P,u8 *)(client,slots),high=0;
     if(n>6)return 0;
+#if D55_ENABLED
+    if(D55_DEFENSIVE&&D55_DEFENSIVE<3&&!style)
+        return defensive55(client,flow,a,b,seen,h,usable,slots,n,slot,self,index,turn,urgent,0);
+#endif
     u32 future=0,any=0,shared=0,masks[6],choices[6];
     if(R48_TEAM&&!style){
         for(int k=0;k<12;k++)if(k!=ID(b)&&SEEN[k].hp)future|=SEEN[k].types;
@@ -1591,6 +1607,10 @@ ENTRY int switchChoice(P *client,P a,P b,u8 *slot){
         u32 score=choices[i]-((masks[i]&~shared)?(choices[i]>9?9:choices[i]-1):0);
         if(score>high){*slot=slots[i];high=score;}
     }
+#if D55_ENABLED
+    if(D55_DEFENSIVE>=3&&!style&&high)
+        return defensive55(client,flow,a,b,seen,h,usable,slots,n,slot,self,index,turn,urgent,1);
+#endif
     if(high){seen->lastOut=1+ID(a);MEMORY->switchedAt[index]=turn;MEMORY->switched[index]=1+ID(a);}
     return high!=0;
 }
@@ -1623,11 +1643,20 @@ ENTRY void replacements(P *client,u8 *slots,u32 n,P b){
     u32 style=F(0x219bd80,u32,P)(*client);
     if(style>1)return;
     const int duel=RETO53&&!style;
+#if D55_ENABLED
+    const int scan=D55_FORCED&&duel&&activeFainted55(client);
+#endif
     u32 hp=HP(b);
     if(duel&&!hp)return; // Double faint: no live target to race against.
     u32 foeSpeed=currentSpeed(b);
     Seen *seen=observe(b);
     if(!seen->types&&style)return;
+#if D55_ENABLED
+    if(scan){
+        u32 shown=F(0x21e04ec,u8,u8)(0);
+        if(shown)seen->ability=shown;
+    }
+#endif
     P flow=F(0x219e158,P,P)(*client);
     // Save a unique resistance to a different revealed opponent when
     // two replacements are otherwise close. Count only viable entries.
@@ -1647,12 +1676,24 @@ ENTRY void replacements(P *client,u8 *slots,u32 n,P b){
         u32 own=ownAbility(c),cost=entryCost(flow,1,c,own);
         u32 life=HP(c);
         if(life<=cost)continue;
+        int score;
+        u32 remaining=life-cost,max=maxHP(c),cover=own;
+        u32 speed=currentSpeed(c);
+        if(duel&&(seen->ability==104||seen->ability==163||seen->ability==164))cover=0;
+#if D55_ENABLED
+        Plan55 attack55={0};
+        if(scan)attack55=attackPlan55(flow,c,b,seen,0,0,remaining,0);
+        if(scan&&D55_FORCED==1){
+            score=attack55.value/2-(speed>128?128:speed)/16;
+            if(!attack55.viable)score-=20;
+        }else
+#endif
+        {
         int tier=-128;
-        u32 speed=currentSpeed(c),attack=benchPressureAt(flow,c,b,seen,&tier);
-        u32 remaining=life-cost,max=maxHP(c);
+        u32 attack=benchPressureAt(flow,c,b,seen,&tier);
         int fast=speed>foeSpeed;
         int lethal=attack&&attack>=hp*100;
-        int score=lethal?(duel?R_KO:32):
+        score=lethal?(duel?R_KO:32):
             attack>=hp*(duel?R_MIN_HIT:RETO_ATTACK)?(duel?R_CHUNK:12):attack?0:-65;
         if(fast&&attack)score+=duel?R_SPEED:(R49_REPLACE?28:RETO_FAST);
         int risk=exposure(b,c);
@@ -1663,11 +1704,7 @@ ENTRY void replacements(P *client,u8 *slots,u32 n,P b){
         if(keep>=2||(keep==1&&!seen->types))score-=(speed>128?128:speed)>>(keep==3?1:2);
         if(remaining*4>=max*3)score+=12;
         if(remaining*4<max)score-=2;
-        u32 cover=own;
         if(duel){
-            // A *shown* Mold Breaker, Turboblaze or Teravolt cancels the
-            // immunity bonus vs this opponent, not against the rest of the team.
-            if(seen->ability==104||seen->ability==163||seen->ability==164)cover=0;
             if(fast&&lethal)score+=R_FIRST;
             if(attack>=hp*75)score+=R_STRONG;
             if(R_DIE|R_TRADE|R_BULK){
@@ -1686,6 +1723,13 @@ ENTRY void replacements(P *client,u8 *slots,u32 n,P b){
                 else if(!fast&&!lethal&&answer*12>=remaining*5)score-=R_TRADE;
                 else if(answer&&answer*4<remaining)score+=R_BULK;
             }
+        }
+#if D55_ENABLED
+        // The narrowest variants never substitute a guess while all
+        // four opposing slots are still unknown.
+        if(scan&&(D55_FORCED<4||seen->moves[0]))
+            score+=attack55.value/(D55_FORCED==2||D55_FORCED==5?4:8);
+#endif
         }
         for(int t=0;t<18;t++)if(seen->types&(1u<<t)){
             u32 eff=immune(t,cover)?0:EFFECT(t,c);

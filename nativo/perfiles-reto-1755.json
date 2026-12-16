@@ -1,0 +1,255 @@
+{
+  "unchanged": {},
+  "floor_f": {
+    "D55_FORCED": 1,
+    "D55_DEFENSIVE": 0,
+    "D55_DAMAGE": 0,
+    "D55_FALLBACK": 0,
+    "D55_RISK": 0,
+    "D55_BLIND": 0,
+    "D55_MARGIN": 12,
+    "D55_SHELTER": 0
+  },
+  "floor_v": {
+    "D55_FORCED": 0,
+    "D55_DEFENSIVE": 1,
+    "D55_DAMAGE": 0,
+    "D55_FALLBACK": 0,
+    "D55_RISK": 0,
+    "D55_BLIND": 0,
+    "D55_MARGIN": 12,
+    "D55_SHELTER": 0
+  },
+  "floor_fv": {
+    "D55_FORCED": 1,
+    "D55_DEFENSIVE": 1,
+    "D55_DAMAGE": 0,
+    "D55_FALLBACK": 0,
+    "D55_RISK": 0,
+    "D55_BLIND": 0,
+    "D55_MARGIN": 12,
+    "D55_SHELTER": 0
+  },
+  "race_f": {
+    "D55_FORCED": 1,
+    "D55_DEFENSIVE": 0,
+    "D55_DAMAGE": 1,
+    "D55_FALLBACK": 0,
+    "D55_RISK": 1,
+    "D55_BLIND": 1,
+    "D55_MARGIN": 14,
+    "D55_SHELTER": 0
+  },
+  "race_v": {
+    "D55_FORCED": 0,
+    "D55_DEFENSIVE": 1,
+    "D55_DAMAGE": 1,
+    "D55_FALLBACK": 0,
+    "D55_RISK": 1,
+    "D55_BLIND": 1,
+    "D55_MARGIN": 14,
+    "D55_SHELTER": 0
+  },
+  "race_fv": {
+    "D55_FORCED": 1,
+    "D55_DEFENSIVE": 1,
+    "D55_DAMAGE": 1,
+    "D55_FALLBACK": 0,
+    "D55_RISK": 1,
+    "D55_BLIND": 1,
+    "D55_MARGIN": 14,
+    "D55_SHELTER": 0
+  },
+  "depth_f": {
+    "D55_FORCED": 1,
+    "D55_DEFENSIVE": 0,
+    "D55_DAMAGE": 1,
+    "D55_FALLBACK": 1,
+    "D55_RISK": 1,
+    "D55_BLIND": 1,
+    "D55_MARGIN": 14,
+    "D55_SHELTER": 0
+  },
+  "depth_v": {
+    "D55_FORCED": 0,
+    "D55_DEFENSIVE": 1,
+    "D55_DAMAGE": 1,
+    "D55_FALLBACK": 1,
+    "D55_RISK": 1,
+    "D55_BLIND": 1,
+    "D55_MARGIN": 14,
+    "D55_SHELTER": 0
+  },
+  "depth_fv": {
+    "D55_FORCED": 1,
+    "D55_DEFENSIVE": 1,
+    "D55_DAMAGE": 1,
+    "D55_FALLBACK": 1,
+    "D55_RISK": 1,
+    "D55_BLIND": 1,
+    "D55_MARGIN": 14,
+    "D55_SHELTER": 0
+  },
+  "robust_f": {
+    "D55_FORCED": 1,
+    "D55_DEFENSIVE": 0,
+    "D55_DAMAGE": 2,
+    "D55_FALLBACK": 2,
+    "D55_RISK": 2,
+    "D55_BLIND": 2,
+    "D55_MARGIN": 22,
+    "D55_SHELTER": 0
+  },
+  "robust_v": {
+    "D55_FORCED": 0,
+    "D55_DEFENSIVE": 2,
+    "D55_DAMAGE": 2,
+    "D55_FALLBACK": 2,
+    "D55_RISK": 2,
+    "D55_BLIND": 2,
+    "D55_MARGIN": 22,
+    "D55_SHELTER": 0
+  },
+  "robust_fv": {
+    "D55_FORCED": 1,
+    "D55_DEFENSIVE": 2,
+    "D55_DAMAGE": 2,
+    "D55_FALLBACK": 2,
+    "D55_RISK": 2,
+    "D55_BLIND": 2,
+    "D55_MARGIN": 22,
+    "D55_SHELTER": 0
+  },
+  "blend_f": {
+    "D55_FORCED": 2,
+    "D55_DEFENSIVE": 0,
+    "D55_DAMAGE": 1,
+    "D55_FALLBACK": 1,
+    "D55_RISK": 1,
+    "D55_BLIND": 1,
+    "D55_MARGIN": 18,
+    "D55_SHELTER": 0
+  },
+  "blend_v": {
+    "D55_FORCED": 0,
+    "D55_DEFENSIVE": 1,
+    "D55_DAMAGE": 1,
+    "D55_FALLBACK": 1,
+    "D55_RISK": 1,
+    "D55_BLIND": 1,
+    "D55_MARGIN": 18,
+    "D55_SHELTER": 0
+  },
+  "blend_fv": {
+    "D55_FORCED": 2,
+    "D55_DEFENSIVE": 1,
+    "D55_DAMAGE": 1,
+    "D55_FALLBACK": 1,
+    "D55_RISK": 1,
+    "D55_BLIND": 1,
+    "D55_MARGIN": 18,
+    "D55_SHELTER": 0
+  },
+  "cautious_f": {
+    "D55_FORCED": 2,
+    "D55_DEFENSIVE": 0,
+    "D55_DAMAGE": 1,
+    "D55_FALLBACK": 0,
+    "D55_RISK": 1,
+    "D55_BLIND": 1,
+    "D55_MARGIN": 22,
+    "D55_SHELTER": 1
+  },
+  "cautious_v": {
+    "D55_FORCED": 0,
+    "D55_DEFENSIVE": 2,
+    "D55_DAMAGE": 1,
+    "D55_FALLBACK": 0,
+    "D55_RISK": 1,
+    "D55_BLIND": 1,
+    "D55_MARGIN": 22,
+    "D55_SHELTER": 1
+  },
+  "cautious_fv": {
+    "D55_FORCED": 2,
+    "D55_DEFENSIVE": 2,
+    "D55_DAMAGE": 1,
+    "D55_FALLBACK": 0,
+    "D55_RISK": 1,
+    "D55_BLIND": 1,
+    "D55_MARGIN": 22,
+    "D55_SHELTER": 1
+  },
+  "veto_v": {
+    "D55_DEFENSIVE": 3,
+    "D55_DAMAGE": 1,
+    "D55_RISK": 1,
+    "D55_FALLBACK": 0,
+    "D55_BLIND": 0,
+    "D55_MARGIN": 16
+  },
+  "veto_fv": {
+    "D55_DEFENSIVE": 3,
+    "D55_DAMAGE": 1,
+    "D55_RISK": 1,
+    "D55_FALLBACK": 0,
+    "D55_BLIND": 0,
+    "D55_MARGIN": 16,
+    "D55_FORCED": 4
+  },
+  "agree_v": {
+    "D55_DEFENSIVE": 4,
+    "D55_DAMAGE": 1,
+    "D55_RISK": 1,
+    "D55_FALLBACK": 0,
+    "D55_BLIND": 1,
+    "D55_MARGIN": 28
+  },
+  "agree_fv": {
+    "D55_DEFENSIVE": 4,
+    "D55_DAMAGE": 1,
+    "D55_RISK": 1,
+    "D55_FALLBACK": 0,
+    "D55_BLIND": 1,
+    "D55_MARGIN": 28,
+    "D55_FORCED": 4
+  },
+  "keep_v": {
+    "D55_DEFENSIVE": 5,
+    "D55_DAMAGE": 1,
+    "D55_RISK": 1,
+    "D55_FALLBACK": 0,
+    "D55_BLIND": 1,
+    "D55_MARGIN": 34
+  },
+  "keep_fv": {
+    "D55_DEFENSIVE": 5,
+    "D55_DAMAGE": 1,
+    "D55_RISK": 1,
+    "D55_FALLBACK": 0,
+    "D55_BLIND": 1,
+    "D55_MARGIN": 34,
+    "D55_FORCED": 4
+  },
+  "shown_f": {
+    "D55_FORCED": 4,
+    "D55_DAMAGE": 1,
+    "D55_RISK": 1,
+    "D55_FALLBACK": 0,
+    "D55_BLIND": 0
+  },
+  "shownheavy_f": {
+    "D55_FORCED": 5,
+    "D55_DAMAGE": 1,
+    "D55_RISK": 1,
+    "D55_FALLBACK": 0,
+    "D55_BLIND": 0
+  },
+  "refine_f": {
+    "D55_FORCED": 2,
+    "D55_DAMAGE": 1,
+    "D55_FALLBACK": 0,
+    "D55_BLIND": 1,
+    "D55_RISK": 0
+  }
+}

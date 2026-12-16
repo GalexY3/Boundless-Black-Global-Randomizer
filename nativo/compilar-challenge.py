@@ -1,5 +1,6 @@
 from pathlib import Path
-import struct,json
+import struct,json,runpy,hashlib
+profile=runpy.run_path("nativo/perfil-reto-1755.py")
 # Run from the repository root with Zig 0.17.1 on PATH.
 import subprocess
 from tempfile import TemporaryDirectory
@@ -7,7 +8,7 @@ with TemporaryDirectory() as tmp:
  binary=Path(tmp)/'challenge.elf'
  subprocess.run(['zig','cc','-target','thumb-freestanding-eabi','-mcpu=arm946e_s',
                  '-Oz','-g','-fno-unwind-tables','-fno-stack-protector','-nostdlib',
-                 '-Wl,-e,setupHook','-T','nativo/challenge.ld','nativo/challenge.c','-o',str(binary)],check=True)
+                 '-Wl,-e,setupHook','-T','nativo/challenge.ld',*profile['FLAGS'],'nativo/challenge.c','-o',str(binary)],check=True)
  elf=binary.read_bytes()
 off=struct.unpack_from('<I',elf,32)[0]
 secs=[struct.unpack_from('<10I',elf,off+i*40) for i in range(struct.unpack_from('<H',elf,48)[0])]
@@ -31,9 +32,11 @@ for s in secs:
 
 import re
 compact=int(re.search(r'^#define RETO50_LAYOUT ([01])$',Path('nativo/challenge.c').read_text(),re.M)[1])
-assert len(code)<=(0x6d90 if compact else 0x6d20)-0x28e0 and code.count(bytes.fromhex('efbecefa'))==1
-if compact:sym['layout50']=1
+assert compact and len(code)<=profile['CODE_LIMIT'] and code.count(bytes.fromhex('efbecefa'))==1
 sym['gentle']=code.index(bytes.fromhex('efbecefa'))
+sym['layout50']=1
+sym['layout55']=1
+print('1.7.55',len(code),'bytes, ARM SHA-256',hashlib.sha256(code).hexdigest())
 for name in ['Randomizador-Boundless.html','actualizar.html']:
  p=Path(name);s=p.read_text(encoding="utf-8")
  s=re.sub('const CHALLENGE_CODE=.*','const CHALLENGE_CODE="'+code.hex()+'";',s)

@@ -28,6 +28,9 @@ wasm_dir=a.binary_dir or Path('local/real6')
 refs=runpy.run_path('nativo/calibrar-reto.py')['REFS']
 refs.update({f'1.7.{n}':None for n in (48,49,50,53) if n<=SERIES})
 if not re.fullmatch(r'[A-Za-z0-9_-]+',a.tag):ap.error('Use a plain output tag.')
+if SERIES==53:
+    refs.update({'1.7.53':'5ac8b3486cf3a63eb5963b40378894db5e65ff39','1.7.55':None})
+release55=runpy.run_path('nativo/perfil-reto-1755.py')['FLAGS']
 base=Path(f'local/eval{SERIES}')
 out=base/a.tag
 out.mkdir(parents=True, exist_ok=True)
@@ -38,6 +41,7 @@ if not all(v in refs or (v.isascii() and v.isdigit() and 0<int(v)<limit) for v i
 if len(set(a.variants))!=len(a.variants):ap.error('Duplicate variants.')
 
 def flags(v):
+    if v=='1.7.55':return list(release55)
     if refs.get(v) or v=='1.7.53':return []
     # Earlier betas share one code base. Explicitly turn off every later
     # rule so a new default cannot silently contaminate the control.
@@ -62,13 +66,15 @@ def prepare(v,wasm):
                         'static int stage(P mon,int offset){\n#ifdef SHOWDOWN_TEST\n    return M(mon)[32+offset-0xfc];\n#elif defined(SIX_TEST)')
         bridge=bridge.replace('memory.lane[0].pivot','0')
     (p/'challenge.c').write_text(src)
+    if not ref:
+        for h in ('reto-1755.h','damage-1755.h'):shutil.copyfile(Path('nativo',h),p/h)
     (p/test).write_text(bridge)
     header='showdown-engine.h' if wasm else 'six-engine.h'
     shutil.copyfile(Path('nativo',header),p/header)
     return p/test,flags(v)
 
 def wasm_path(v):
-    return wasm_dir/('challenge.wasm' if v=='1.7.53' else f'eval{SERIES}-{v}.wasm')
+    return wasm_dir/('challenge.wasm' if v=='1.7.55' else f'eval{SERIES}-{v}.wasm')
 
 def portable_wasm(target):
     # Compile with the benchmark flags, then drop custom sections including

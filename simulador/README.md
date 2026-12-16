@@ -19,7 +19,7 @@ Node 22 o 24, Python 3.10+ y Zig 0.17.1 en el PATH. Desde la raíz de un clon Gi
     npm install --prefix local/real6 --ignore-scripts --no-audit --no-fund @pkmn/sim@0.11.3 @pkmn/randoms@0.11.3
     python nativo/evaluar-reto-1749.py prepare-wasm --tag referencias --variants 1.7.30 1.7.46 1.7.48 373
     python nativo/evaluar-reto-1750.py prepare-wasm --tag referencia --variants 1.7.49
-    python nativo/evaluar-reto.py prepare-wasm --tag comparacion --variants 1.7.46 1.7.50 1.7.53
+    python nativo/evaluar-reto.py prepare-wasm --tag comparacion --variants 1.7.46 1.7.50 1.7.53 1.7.55
     node simulador/test.cjs
     node simulador/test-comparacion.cjs
     node simulador/test-disponibilidad.cjs
@@ -40,11 +40,11 @@ El selector muestra las 93 inversiones de resultado de la muestra, tanto a favor
 
 Para repetir el estudio completo, ejecuta desde la raíz en una terminal compatible con redirección UTF-8:
 
-    node nativo/bifurcar-reto.cjs 448130000 120 normal reference 0 challenge.wasm eval53-1.7.50.wasm > normal.jsonl
-    node nativo/bifurcar-reto.cjs 448130000 120 remix reference 0 challenge.wasm eval53-1.7.50.wasm > remix.jsonl
+    node nativo/bifurcar-reto.cjs 448130000 120 normal reference 0 eval53-1.7.53.wasm eval53-1.7.50.wasm > normal.jsonl
+    node nativo/bifurcar-reto.cjs 448130000 120 remix reference 0 eval53-1.7.53.wasm eval53-1.7.50.wasm > remix.jsonl
     python nativo/resumir-bifurcas.py normal.jsonl remix.jsonl --out resumen --study casos.json
 
-El [informe de pruebas](../nativo/pruebas-showdown.md#1753) explica por qué los porcentajes del laboratorio no miden la dificultad exacta de tu partida.
+El [informe de pruebas](../nativo/pruebas-showdown.md#1755) explica por qué los porcentajes del laboratorio no miden la dificultad exacta de tu partida.
 
 ## Caso Onda Trueno
 

@@ -5,7 +5,7 @@ const {createHash}=require('node:crypto'),fs=require('node:fs'),path=require('no
 const {Battle,TeamGenerators,createEngine,root,reviving}=require('./showdown-adapter.cjs');
 const {makeRival}=require('./showdown-rival.cjs');
 const PHASE_CAP=300,TURN_CAP=120;
-const filenames={base:'challenge.wasm',old:'eval53-1.7.50.wasm'};
+const filenames={base:'eval53-1.7.53.wasm',old:'eval53-1.7.50.wasm'};
 const ready=s=>s.activeRequest&&!s.activeRequest.wait;
 const normalLog=ls=>ls.map(l=>l.startsWith('|t:|')?'|t:|':l);
 const digest=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');

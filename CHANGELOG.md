@@ -4,6 +4,13 @@ Cambios del randomizador para Boundless Black 2. [Descargar el ZIP actual de `ma
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
 
+## 1.7.55 · Evaluación de daño en relevos y cambios defensivos
+
+- **Relevo tras KO:** comprueba PP, requisitos, daño estimado, prioridad, velocidad y trampas antes de valorar un ataque de la reserva. Usa la cobertura rival revelada, sin leer ranuras ocultas. La nueva evaluación no se aplica a dobles.
+- **Cambio voluntario:** vuelve a valorar el cambio defensivo que propone el motor. Puede conservar al activo o elegir una reserva viable si la propuesta no tiene una respuesta utilizable.
+- **Espacio:** reubica la zona de memoria de la IA y amplía el overlay sin recortar el historial de 16 acciones ni eliminar zonas. El tamaño de la ROM no cambia. Generador y actualizador llevan el mismo binario.
+- **Pruebas:** +1,82 puntos de victoria frente a 1.7.53 en el primer banco de Showdown; +0,14 en la réplica, sin ventaja concluyente. [Datos, comandos y límites](nativo/pruebas-showdown.md#1755). Reto se mantiene opcional.
+
 ## 1.7.53 · IA Reto en individuales
 
 Cambios acumulados desde la 1.7.46, incluida la rama de pruebas 1.7.47 a 1.7.50:

@@ -4,6 +4,14 @@
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
 
+## 1.7.55 · Evaluating damage before switching
+
+In singles, **Challenge AI** evaluates available attacks before choosing a replacement after a knockout. It also checks whether a proposed defensive switch can survive entry and apply pressure. It uses revealed moves rather than the opponent's hidden move slots. The new evaluation leaves doubles unchanged.
+
+- **Existing run:** back up your ROM and normal save. Open `actualizar.html`, select copies of both files and keep your current rules. Match their base filenames and choose **Continue** in melonDS, not an old save state.
+- **New run:** Challenge AI remains off in all four presets. Enable it explicitly in `Randomizador-Boundless.html`.
+- **Evidence:** 1.7.55 beat 1.7.53 by 1.82 percentage points in the first Showdown test and by 0.14 in a separate repeat. The repeat did not establish superiority. See the [tests and limitations](nativo/pruebas-showdown.md#1755).
+
 ## 1.7.53 · Choosing a replacement after a knockout
 
 In singles, **Challenge AI** compares the HP left after entry hazards with the opposing attacks it has seen. A faster finisher is not safe against a revealed priority move. A weak priority hit does not count as a knockout, and a speed tie is not a guaranteed win. The AI also tries to save a unique resistance for later.

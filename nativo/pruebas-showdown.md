@@ -1,5 +1,28 @@
 # Prueba de Reto en individuales con Showdown
 
+## 1.7.55
+
+El perfil del generador, el actualizador y el simulador local es **veto_fv**: relevo después de un KO y revisión defensiva de un cambio ya propuesto. No incluye las variantes agresivas, los ajustes de Explosión y Autodestrucción de 1.7.56 ni su índice de movimientos posibles.
+
+| Banco Showdown | 1.7.53 | 1.7.55 | Diferencia (IC 95 %) |
+| --- | ---: | ---: | --- |
+| Primera reserva | 3.270 / 5.760 | 3.375 / 5.760 | +1,82 pp [+0,95; +2,69] |
+| Réplica | 1.622 / 2.880 | 1.626 / 2.880 | +0,14 pp [−1,05; +1,32] |
+
+Se usaron tres rivales programados, dos orientaciones y equipos convencionales o con movimientos y habilidades recombinados. Se conservaron empates, topes y órdenes rechazadas en los resultados. El IC agrupa por semilla y rival. Los datos no prueban una ventaja replicada ni miden victorias frente a la IA original de la ROM. [Resultados completos](resultados-showdown-1.7.55.json).
+
+Para reproducir, prepara el [laboratorio](../simulador/README.md) y ejecuta estos comandos desde el clon:
+
+```sh
+python3 nativo/compilar-challenge.py
+node nativo/test-instalacion-reto.cjs
+RETO_EXPECT_POLICY49=1 RETO_EXPECT_POLICY50=53 RETO_FORCED55=1 python3 nativo/test-challenge.py
+python3 nativo/comparar-dano-1755.py run eval53-1.7.53 challenge --bank first --start 614610000 --pairs 480 --chunk 160 --ref eval53-1.7.53
+python3 nativo/comparar-dano-1755.py run eval53-1.7.53 challenge --bank repeat --start 618610000 --pairs 240 --chunk 120 --ref eval53-1.7.53
+```
+
+El ARM ocupa 19.368 de 20.144 bytes disponibles. El overlay 170 pasa de 29.248 a 31.808 bytes en RAM, sin variar el tamaño del cartucho. En melonDS se comprobó Continuar desde un guardado normal y el relevo después de un KO; se preservó el guardado. No es una prueba de toda la campaña, de una Nintendo DS física ni de generación completa desde una ROM limpia.
+
 ## 1.7.53
 
 **Qué cambia.** En individuales, al elegir el relevo después de una baja, no basta con comparar tipos o velocidades. La IA estima si un ataque con PP puede rematar antes de que el rival responda, sin sumar la prioridad de un movimiento débil al daño de otro. Usa los ataques ya revelados, los PS tras entrar y las habilidades observadas que anulan inmunidades. Un empate de velocidad no se trata como una victoria segura. Si ambos activos han caído se conserva el orden legal del juego. En dobles se mantiene el criterio de 1.7.50.

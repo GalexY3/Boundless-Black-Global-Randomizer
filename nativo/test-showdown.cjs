@@ -14,6 +14,7 @@ const player=makeRival({opts,legal,move,danger,speed,hazard,bestHit,estimate,sta
 stats.requests={p1:{},p2:{}};
 stats.rejectReasons={p1:{},p2:{}};
 stats.replacements={};
+stats.defensive={};
 function battle(seed,teams,mirror){
  const audit={};
  let lastSwap=-10,previous;
@@ -45,7 +46,7 @@ function battle(seed,teams,mirror){
    else cmd=cpuChoice(p,q,forced,rng>>>8);
    inc(stats.requests[s.id],forced?'forced':'normal');
    if(cmd==='default')inc(stats.requests[s.id],reviving(p)?'revival':'default');
-   if(s===b.p1&&forced&&!reviving(p)&&cmd.startsWith('switch '))replacing=true;
+   if(s===b.p1&&forced&&!reviving(p)&&cmd.startsWith('switch ')&&!p?.hp)replacing=true;
    choices.push([s,cmd,forced]);
   }
   if(!choices.length)throw Error('No requests');
@@ -70,10 +71,15 @@ function battle(seed,teams,mirror){
   const ko=choicesNow.some(m=>project(lead,foe,m)>=foe.hp&&(faster&&m.priority>=0||m.priority>0));
   const quick=choicesNow.some(m=>m.priority>0&&project(lead,foe,m)>0);
   const enemyBoost=request&&Math.max(foe.boosts.atk,foe.boosts.spa)>0;
-  let sw=false;
+  let sw=false, defEntry=null, defHP=0;
+  if(request&&request[1].startsWith('switch ')){
+   defEntry=b.p1.pokemon[Number(request[1].slice(7))-1];
+   defHP=defEntry?.hp||0;
+  }
   for(const [s,cmd,forced] of choices){
    stats.decisions++;
    if(!b.choose(s.id,cmd)){
+    if(s===b.p1&&forced)replacing=false;
     stats.rejected++;
     inc(stats.requests[s.id],'rejected');
     const why=s.choice.error?.includes('trapped')?'trapDisclosed':(s.choice.error||'invalid').split(':')[0];
@@ -83,14 +89,36 @@ function battle(seed,teams,mirror){
    }else if(!forced&&s===b.p1&&cmd.startsWith('switch')){stats.switches++;sw=true;}
   }
   const lines=b.log.slice(startLog);
+  // Metrics cannot feed back into a choice; only accepted switches count.
+  const lostToHazards=lines.some(l=>/^\|-damage\|p1a:.*\|0 fnt(?:\||$)/.test(l)&&l.includes('[from]')&&
+                                   /Spikes|Stealth Rock|Steel Surge/.test(l));
+  if(sw){
+   inc(stats.defensive,'chosen');
+   const entered=b.p1.active[0];
+   if(entered===defEntry&&entered?.hp===defHP)inc(stats.defensive,'noHPLossEntry');
+   if(!entered||!entered.hp){
+    inc(stats.defensive,'failed');
+    if(lostToHazards)inc(stats.defensive,'hazardKO');
+   }else entered.probeDefensiveTurn=b.turn;
+  }
   if(replacing){
    inc(stats.replacements,'chosen');
    const entered=b.p1.active[0];
-   if(!entered||!entered.hp)inc(stats.replacements,'failed');
-   else entered.probeReplacementTurn=b.turn;
+   if(!entered||!entered.hp){
+    inc(stats.replacements,'failed');
+    if(lostToHazards)inc(stats.replacements,'hazardKO');
+   }else entered.probeReplacementTurn=b.turn;
   }
   const acted=lines.find(l=>l.startsWith('|move|p1a:'));
   const died=lines.some(l=>l.startsWith('|faint|p1a:'));
+  if(request&&lead?.probeDefensiveTurn!==undefined){
+   delete lead.probeDefensiveTurn;
+   inc(stats.defensive,'firstAction');
+   if(sw)inc(stats.defensive,'immediatelySwitched');
+   if(acted)inc(stats.defensive,'acted');
+   if(!acted&&died)inc(stats.defensive,'lostWithoutActing');
+   if(acted&&lines.some(l=>l.startsWith('|faint|p2a:')))inc(stats.defensive,'immediateKO');
+  }
   if(request&&lead?.probeReplacementTurn!==undefined){
    delete lead.probeReplacementTurn;
    inc(stats.replacements,'firstAction');

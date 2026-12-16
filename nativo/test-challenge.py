@@ -26,8 +26,8 @@ if os.getenv('RETO_ARM_HTML'):archive=Path(os.environ['RETO_ARM_HTML'])
 text=(archive or Path('actualizar.html')).read_text('utf8')
 code=bytes.fromhex(re.search('const CHALLENGE_CODE="(.*?)"',text)[1])
 sym=json.loads(re.search('const CHALLENGE_ENTRY=(.*);',text)[1])
-roster_addr=0x2186390 if sym.get('layout50') else 0x2186320
-history_addr=0x2186494 if sym.get('layout50') else 0x2186440
+roster_addr=0x2186d90 if sym.get('layout55') else 0x2186420 if sym.get('compact53') else 0x2186390 if sym.get('layout50') else 0x2186320
+history_addr=0x2186e94 if sym.get('layout55') else 0x2186524 if sym.get('compact53') else 0x2186494 if sym.get('layout50') else 0x2186440
 assert len(code)<=roster_addr-0x2181ee0
 
 assert archive or code.hex() in Path('Randomizador-Boundless.html').read_text('utf8')
@@ -60,7 +60,7 @@ reservePP=[10]*4
 moves=[1,2,3,4]
 benchMoves[c]=[33,0,0,0]
 hits={1:30,2:100,3:110,4:0}
-priority={};accuracy={};last={};params={};powers={};ability=0;typeSeen=9;effects={};allyhit=0
+priority={};accuracy={};last={};params={};powers={};ability=0;typeSeen=9;effects={};allyhit=0;current_fainted55=d
 def mock(cpu,pc,size,user):
  if base<=pc<base+len(code):return
  calls[pc]=calls.get(pc,0)+1
@@ -109,7 +109,7 @@ def mock(cpu,pc,size,user):
  elif pc==0x219bd80:r=read(ctx+0x98)[0]
  elif pc==0x219c5f8:r=1 if z==12 else 0
  elif pc==0x21bbfc4:r=0
- elif pc==0x219d188:r=d
+ elif pc==0x219d188:r=(current_fainted55 if y==1 else d)
  elif pc==0x219e158:r=client
  elif pc==0x21b4a24:cpu.mem_write(z,bytes(usable));r=0
  elif pc==0x21baffc:r=100+foe if x==b else x
@@ -155,7 +155,7 @@ def switch():return run('switchChoice',client,a,b,client+0x300)
 def reset():
  global turn,foe,typeSeen,attackType,ability
  seen_base=roster_addr if 'effectiveMove' in sym else 0x2186000 if 'priorityThreat' in sym else 0x2185e00
- cpu.mem_write(seen_base,bytes(0x218683c-seen_base))
+ cpu.mem_write(seen_base,bytes((0x218723c if sym.get('layout55') else 0x218683c)-seen_base))
  for mon in (a,b,c,d):cpu.mem_write(mon+0xfc,bytes([6]*7))
  write(ctx+0x9c,1);write(ctx+0x98,0);write(ctx+0xcc,0)
  write(ctx+0x14,100,100,100,100)
@@ -1384,8 +1384,9 @@ if 'benchPressureAt' in sym:
  def after_faint(speed=80,ours=0,theirs=0,response=100,announced=True,
                  pp=10,chip=False,shown=0,absorb=False,hazards=0,
                  style_id=0,acc=100):
-  global moves,hits,typeSeen,ability,item,turn,mode
+  global moves,hits,typeSeen,ability,item,turn,mode,current_fainted55
   reset();layers.clear();item=0;turn=1;mode=2
+  current_fainted55=0 if os.getenv('RETO_FORCED55') else d
   write(ctx+0x98,style_id)
   activePP[:]=[10]*4;reservePP[:]=[pp,10,10,10]
   moves=[33,0,0,0];hits={33:22,85:35}

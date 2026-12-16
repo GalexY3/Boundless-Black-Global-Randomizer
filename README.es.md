@@ -7,6 +7,14 @@ Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El g
 - [Descargar el ZIP actual de `main`](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip). Descomprime la carpeta y abre el HTML que corresponda. El generador y el actualizador no requieren instalación.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
+## 1.7.55 · Más precisión al evaluar un cambio
+
+En individuales, **IA Reto** revisa los ataques utilizables al elegir un relevo tras un KO. También puede vetar un cambio defensivo propuesto si el Pokémon que entra no sobrevive o no consigue amenazar al rival. Valora los ataques que ha observado, no las ranuras ocultas del rival. Este ajuste no cambia el evaluador de dobles.
+
+- **Partida en curso:** guarda copias de la ROM y del guardado normal. Ábrelas en `actualizar.html` y conserva las reglas. Usa el mismo nombre base para ambos archivos y elige **Continuar** en melonDS. No cargues un estado rápido de una versión anterior.
+- **Partida nueva:** activa Reto en `Randomizador-Boundless.html` si lo quieres. Sigue desactivado en los cuatro perfiles.
+- **Resultados:** +1,82 puntos porcentuales frente a 1.7.53 en la primera prueba de Showdown y +0,14 en la réplica, que no confirmó una ventaja. [Pruebas y límites](nativo/pruebas-showdown.md#1755).
+
 ## 1.7.53 · A quién sacar tras una baja
 
 En individuales, la **IA Reto** calcula cuántos PS le quedarán al relevo después de las trampas y qué ataques ha enseñado el rival. Por ejemplo, si el rival ya ha usado un ataque de prioridad, ser más rápido puede no bastar para rematarlo. Tener un ataque de prioridad débil tampoco garantiza un KO. La IA tiene en cuenta los empates de velocidad y procura conservar una resistencia única para más adelante.
