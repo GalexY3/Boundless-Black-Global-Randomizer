@@ -7,10 +7,14 @@ with TemporaryDirectory() as tmp:
  binary=Path(tmp)/'challenge.elf'
  subprocess.run(['zig','cc','-target','thumb-freestanding-eabi','-mcpu=arm946e_s',
                  '-Oz','-g','-fno-unwind-tables','-fno-stack-protector','-nostdlib',
-                 '-Wl,-e,setupHook','nativo/challenge.c','-o',str(binary)],check=True)
+                 '-Wl,-e,setupHook','-T','nativo/challenge.ld','nativo/challenge.c','-o',str(binary)],check=True)
  elf=binary.read_bytes()
 off=struct.unpack_from('<I',elf,32)[0]
 secs=[struct.unpack_from('<10I',elf,off+i*40) for i in range(struct.unpack_from('<H',elf,48)[0])]
+# Move-class tables are linked into .text. ARM references them by their
+# final address in overlay 170, not by their position in this ELF file.
+allocated=[s for s in secs if s[2]&2]
+assert len(allocated)==1 and allocated[0][3]==0x02181ee0, allocated
 for s in secs:
  if s[2]&2:print(s[1:6])
  if s[1]!=2:continue
@@ -26,7 +30,9 @@ for s in secs:
 
 
 import re
-assert len(code)<=0x6d20-0x28e0 and code.count(bytes.fromhex('efbecefa'))==1
+compact=int(re.search(r'^#define RETO50_LAYOUT ([01])$',Path('nativo/challenge.c').read_text(),re.M)[1])
+assert len(code)<=(0x6d90 if compact else 0x6d20)-0x28e0 and code.count(bytes.fromhex('efbecefa'))==1
+if compact:sym['layout50']=1
 sym['gentle']=code.index(bytes.fromhex('efbecefa'))
 for name in ['Randomizador-Boundless.html','actualizar.html']:
  p=Path(name);s=p.read_text(encoding="utf-8")

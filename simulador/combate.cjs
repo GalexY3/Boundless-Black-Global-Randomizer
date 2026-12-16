@@ -1,7 +1,33 @@
 'use strict';
-const {Battle,Teams,Dex,TeamGenerators,createEngine}=require('../nativo/showdown-adapter.cjs');
+const {Battle,Teams,Dex,TeamGenerators,createEngine,reviving,root:dir}=require('../nativo/showdown-adapter.cjs');
 const {randomUUID}=require('node:crypto');
+const fs=require('node:fs'),path=require('node:path');
+const {createHash}=require('node:crypto');
+const POLICIES=Object.freeze({
+  local:{file:'challenge.wasm',label:'1.7.53 · compilación local'},
+  '1.7.30':{file:'eval49-1.7.30.wasm',label:'1.7.30 · referencia histórica'},
+  '1.7.46':{file:'eval49-1.7.46.wasm',label:'1.7.46 · referencia histórica'},
+  '1.7.48':{file:'eval49-1.7.48.wasm',label:'1.7.48 · base reciente'},
+  '1.7.50':{file:'eval53-1.7.50.wasm',label:'1.7.50 · referencia anterior'},
+  '1.7.49':{file:'eval50-1.7.49.wasm',label:'1.7.49 · referencia reciente'},
+  '373-lab':{file:'eval49-373.wasm',label:'Experimental · reserva y segunda respuesta'},
+});
+function at(key){
+ if(!Object.hasOwn(POLICIES,key))throw Error('Política no reconocida.');
+ const config=POLICIES[key];
+ if(!fs.existsSync(path.join(dir,config.file)))throw Error('Falta el binario de '+config.label+'. Consulta simulador/README.md.');
+ return config;
+}
+function policies(){return Object.entries(POLICIES).filter(([,v])=>fs.existsSync(path.join(dir,v.file))).map(([id,v])=>({id,label:v.label}));}
+function remix(teams,seed){
+ const roster=teams.flat(),sets=roster.map(x=>x.moves.slice()),abilities=roster.map(x=>x.ability);
+ roster.forEach((x,i)=>{
+  x.moves=sets[(i+1+seed%11)%12].slice();
+  x.ability=abilities[(i+1+Math.floor(seed/11)%11)%12];
+ });
+}
 const label=p=>p.species.name;
+const MOVE_NAMES=new Map(Dex.moves.all().map(m=>[m.num,m.name]));
 function parse(text,fallback){
  if(!text?.trim())return fallback;
  const team=Teams.import(text);
@@ -16,17 +42,37 @@ function parse(text,fallback){
  if(new Set(team.map(p=>p.name)).size!==6)throw Error('Usa seis especies distintas.');
  return team;
 }
-function make({seed,team='',opponent='',mirror=false,lead=1},wasm){
+// Explanation only: never feeds scores, policy memory, or move availability.
+function controlEvidence(b,e,p,q){
+ const typeBlocked=!e.eff({type:'Electric'},q),suppressed=!!q.volatiles?.gastroacid;
+ const observedAbility=q.shown||null,ownBypass=['moldbreaker','teravolt','turboblaze'].includes(p.ability);
+ const abilityBlocked=!!observedAbility&&!suppressed&&!ownBypass&&['limber','voltabsorb','lightningrod','motordrive'].includes(observedAbility);
+ const inverted=!!b.field.getPseudoWeather('trickroom'),ours=e.speed(p),theirs=e.speed(q);
+ const after=inverted||q.status||typeBlocked||abilityBlocked?null:Math.max(1,Math.floor(theirs/2));
+ return {ours,theirs,after,orderFlips:after==null?null:ours<=theirs&&ours>after,
+  typeBlocked,abilityBlocked,observedAbility,suppressed,inverted,state:q.status||null};
+}
+function make({seed,team='',opponent='',mirror=false,lead=1,scenario='normal',policy='local'},wasm,recordedTeams){
  const n=Number(seed);
  if(!Number.isInteger(n)||n<0||n>4294967295)throw Error('La semilla debe ser un entero de 0 a 4294967295.');
  if(!Number.isInteger(lead)||lead<1||lead>6)throw Error('Elige un líder válido.');
+ if(typeof mirror!=='boolean')throw Error('Espejo no válido.');
+ if(!['normal','remix'].includes(scenario))throw Error('Escenario no reconocido.');
+ const cfg=wasm?{file:wasm,label:'Binario de prueba'}:at(policy);
+ const engineHash=createHash('sha256').update(fs.readFileSync(path.join(dir,cfg.file))).digest('hex');
  const key=[23,n>>>16,n&65535,Math.imul(n,40503)&65535];
  const gen=TeamGenerators.getTeamGenerator('gen9randombattle',key.slice());
  const pool=[gen.getTeam(),gen.getTeam()];
- const teams=[parse(opponent,pool[+!!mirror]),parse(team,pool[+!mirror])];
- const e=createEngine({wasm}), b=new Battle({formatid:'gen9customgame',seed:key.slice()});
- const log={id:randomUUID(),date:new Date().toISOString(),version:'1.7.46',decisionProtocol:2,seed:n,mirror,lead,
-  teams:teams.map(t=>Teams.export(t)),turns:[],result:null};
+ if(scenario==='remix')remix(pool,n);
+ const initial=recordedTeams?structuredClone(recordedTeams):[parse(opponent,pool[+!!mirror]),parse(team,pool[+!mirror])];
+ const teams=initial.map(raw=>Teams.import(Teams.export(raw)));
+ if(teams.some(t=>t.length!==6))throw Error('No se pudo normalizar el caso.');
+ teams.flat().forEach(p=>{p.name=p.species});
+ const e=createEngine({wasm:cfg.file,nativePolicyOnly:true}), b=new Battle({formatid:'gen9customgame',seed:key.slice()});
+ const caseId=createHash('sha256').update(JSON.stringify([key,lead,teams.map(t=>Teams.export(t))])).digest('hex').slice(0,12);
+ const log={id:randomUUID(),date:new Date().toISOString(),version:'1.7.53',decisionProtocol:3,engine:'Showdown + adaptador de Reto',engineHash,
+  caseId,seed:n,mirror,lead,scenario,policy,policyLabel:cfg.label,
+  teams:teams.map(t=>Teams.export(t)),teamData:structuredClone(teams),turns:[],comparisons:[],result:null};
  e.ai.resetBattle();
  for(const [i,name] of ['p1','p2'].entries()){
   b.setPlayer(name,{name,team:structuredClone(teams[i])});
@@ -45,7 +91,7 @@ function make({seed,team='',opponent='',mirror=false,lead=1},wasm){
      power:m.basePower,accuracy:m.accuracy===true?'—':m.accuracy,info:m.shortDesc});
   }
   if(req.forceSwitch||!req.active?.[0]?.trapped) s.pokemon.forEach((x,i)=>{
-   if(x!==p&&(p.volatiles.reviving?x.fainted:!!x.hp))out.push({cmd:'switch '+(i+1),name:label(x),hp:x.hp,max:x.maxhp});
+   if(x!==p&&(reviving(p)?x.fainted:!!x.hp))out.push({cmd:'switch '+(i+1),name:label(x),hp:x.hp,max:x.maxhp});
   });
   return out.length?out:[{cmd:'default',name:'Resolver acción obligatoria'}];
  }
@@ -53,19 +99,29 @@ function make({seed,team='',opponent='',mirror=false,lead=1},wasm){
   if(!ready(b.p1))return null;
   const p=b.p1.active[0],q=b.p2.active[0],forced=!!b.p1.activeRequest.forceSwitch;
   const rng=(Math.imul(key[3]+step+1,2654435761)>>>0)>>>8;
-  const cmd=forced&&p.volatiles.reviving?'default':e.cpuChoice(p,q,forced,rng);
+  const cmd=forced&&reviving(p)?'default':e.cpuChoice(p,q,forced,rng);
   const j=e.id(p)*64, switching=cmd.startsWith('switch');
   const scores=forced?[]:e.opts(p).map((v,i)=>{
    const m=e.move(v.id);
-   return {name:m.name,legal:e.legal(v)&&!e.fails(p,q,m),reason:e.fails(p,q,m),initial:e.mon[j+28+i],score:switching?null:e.mon[j+42+i],
-    damage:e.damage[1100+m.num],priority:e.priority(p,m)};
+   const slot=e.availability(p,q,v),legal=slot.state==='ready';
+   const initial=e.mon[j+28+i],score=switching?null:e.mon[j+42+i];
+   const ruledOut=legal&&initial>0&&score===0;
+   return {name:m.name,legal,availability:slot.state,pp:slot.pp,maxPP:slot.maxPP,
+    reason:slot.reason||(ruledOut?'Descartado por los requisitos de Reto':''),cause:slot.cause,lockedTo:slot.locked,initial,score,
+    damage:legal&&!ruledOut?e.damage[1100+m.num]:null,hypotheticalDamage:legal?undefined:e.damage[1100+m.num],priority:e.priority(p,m),tempo:m.id==='thunderwave'?controlEvidence(b,e,p,q):undefined};
   });
   const entry=switching?p.side.pokemon[Number(cmd.split(' ')[1])-1]:null;
-  const matchup=entry?{hp:entry.hp,max:entry.maxhp,speed:e.speed(entry),hazard:e.hazard(entry),
-   revealed:q.shownMoves.filter(m=>m.category!=='Status').map(m=>({name:m.name,multiplier:e.eff(m,entry)}))}:null;
-  return {actor:label(p),target:label(q),cmd,forced,scores,matchup,read:!!e.mon[j+50],
+  const matchup=entry?{hp:entry.hp,max:entry.maxhp,speed:e.speed(entry),hazard:entry.item==='heavydutyboots'||entry.ability==='magicguard'?0:e.hazard(entry),
+   revealed:q.shownMoves.filter(m=>m.category!=='Status').map(m=>({name:m.name,multiplier:e.eff(m,entry),
+    estimated:e.fails(q,entry,m,true)?0:e.estimate(q,entry,m,true)}))}:null;
+  return {actor:label(p),target:label(q),cmd,forced,scores,matchup,read:!!e.mon[j+50],prediction:!forced&&!switching&&!!e.mon[j+51],
    ...(forced?null:e.priorityRead),observedThrough:b.log.length,
    name:choices(b.p1).find(x=>x.cmd===cmd)?.name||cmd,
+   learning:forced?null:{forecast:e.mon[j+52]?MOVE_NAMES.get(e.mon[j+52])||null:null,
+    confidence:e.mon[j+53],misses:e.mon[j+54],pivots:e.mon[j+55],confirmationsOwed:e.mon[j+56],
+    hpContext:e.mon[j+58],repositioning:!!e.mon[j+59]&&switching,
+    activePressure:e.mon[j+60]?Math.round(e.mon[j+60]/100):0,
+    reservePressure:switching?Math.round(e.mon[j+61]/100):null},
    speed:[e.speed(p),e.speed(q)],hp:[p.hp,q.hp],known:q.shownMoves.map(m=>m.name),
    knownTeam:q.side.pokemon.filter(x=>x.revealed).map(x=>({name:label(x),moves:x.shownMoves.map(m=>m.name),ability:x.shown||'',out:x.fainted}))};
  }
@@ -112,7 +168,7 @@ function make({seed,team='',opponent='',mirror=false,lead=1},wasm){
  }
  function view(){
   const s=b.p2,r=b.p1;
-  return {id:log.id,seed:n,turn:b.turn,step,result:log.result,history:log.turns,
+  return {id:log.id,seed:n,scenario,policy,policyLabel:cfg.label,caseId,turn:b.turn,step,result:log.result,history:log.turns,comparisons:log.comparisons,
    field:[b.field.weather,b.field.terrain,...Object.keys(b.field.pseudoWeather)].filter(Boolean),
    own:s.pokemon.map(p=>card(p,true)),foe:card(r.active[0],false),left:r.pokemonLeft,
    conditions:[s,r].map(x=>Object.keys(x.sideConditions)),forced:!!s.activeRequest?.forceSwitch,
@@ -126,4 +182,43 @@ function make({seed,team='',opponent='',mirror=false,lead=1},wasm){
   resolve(choice,String(note).slice(0,2000));advance();return view();
  }};
 }
-module.exports={make};
+// Exact same initial teams, seed and player's recorded orders. After the
+// first difference the states are no longer paired; stop there.
+function compare(log,key){
+ if(key===log.policy)throw Error('Elige una política distinta.');
+ if(!log.teamData||!log.turns.length)throw Error('Juega al menos una fase antes de comparar.');
+ const alt=make({seed:log.seed,lead:log.lead,mirror:log.mirror,scenario:log.scenario,policy:key},undefined,log.teamData);
+ try{
+  if(alt.log.caseId!==log.caseId)throw Error('El caso no pudo reproducirse exactamente.');
+  const out={caseId:log.caseId,seed:log.seed,scenario:log.scenario,base:log.policyLabel,other:alt.log.policyLabel,
+    originHash:log.engineHash,otherHash:alt.log.engineHash,compared:0,kind:'same-so-far'};
+  const card=a=>a?{actor:a.actor,target:a.target,cmd:a.cmd,name:a.name,matchup:a.matchup,
+    known:a.known,forced:a.forced,prediction:a.prediction,learning:a.learning,scores:a.scores,fallback:!!a.fallback}:null;
+  function inspect(){
+   while(out.compared<log.turns.length&&out.compared<alt.log.turns.length){
+    const one=log.turns[out.compared],two=alt.log.turns[out.compared];
+    if(one.ai?.cmd!==two.ai?.cmd||!!one.ai?.fallback!==!!two.ai?.fallback||one.ai?.actor!==two.ai?.actor){
+     Object.assign(out,{kind:'decision',turn:one.turn,phase:one.phase,left:card(one.ai),right:card(two.ai)});return true;
+    }
+    if(one.turn!==two.turn||one.phase!==two.phase||JSON.stringify(one.events)!==JSON.stringify(two.events)){
+     Object.assign(out,{kind:'state',turn:one.turn,phase:one.phase,left:card(one.ai),right:card(two.ai)});return true;
+    }
+    out.compared++;
+   }
+   return false;
+  }
+  if(inspect())return out;
+  for(const row of log.turns){
+   if(!row.human)continue;
+   const v=alt.view();
+   if(!v.choices.some(c=>c.cmd===row.human.cmd&&c.name===row.human.name)){
+    Object.assign(out,{kind:'unavailable',turn:row.turn,missing:row.human.name});return out;
+   }
+   alt.play(row.human.cmd,'',v.step);
+   if(inspect())return out;
+  }
+  if(out.compared!==log.turns.length)Object.assign(out,{kind:'state',turn:log.turns[out.compared]?.turn});
+  return out;
+ }finally{alt.close();}
+}
+module.exports={make,compare,policies,controlEvidence};

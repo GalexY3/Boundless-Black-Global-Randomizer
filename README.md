@@ -1,8 +1,18 @@
 # Boundless Black Global Randomizer
 
-[Download v1.7.18](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.18) · [Guía en español](README.es.md) · [Changelog](CHANGELOG.md)
+[Download the current ZIP (main)](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) · [Guía en español](README.es.md) · [Changelog](CHANGELOG.md)
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
+
+## 1.7.53 · Choosing a replacement after a knockout
+
+In singles, **Challenge AI** compares the HP left after entry hazards with the opposing attacks it has seen. A faster finisher is not safe against a revealed priority move. A weak priority hit does not count as a knockout, and a speed tie is not a guaranteed win. The AI also tries to save a unique resistance for later.
+
+- **Existing run:** back up your ROM and normal save. Open `actualizar.html`, select copies of both files and keep your current rules. A run that already uses Challenge AI is upgraded automatically. Match the names of the new ROM and save and use **Continue** in melonDS, not an old save state.
+- **New run:** open `Randomizador-Boundless.html` and explicitly enable Challenge AI. It is off in all four presets.
+- **Tests:** [methods and results](nativo/pruebas-showdown.md#1753) · [interactive lab](simulador/README.md). The source ZIP includes the offline HTML tools. Running the lab from source also requires Node and the preparation steps in its guide.
+
+In 4,800 direct Showdown battles, 1.7.53 won 52.31% against 1.7.50. Against three other opponents, the win rates were 56.28% (1.7.53), 56.12% (1.7.50) and 53.90% (1.7.46). The latter comparison does not establish a clear advantage over 1.7.50. These are simulator results, not measured in-game win rates.
 
 ## 1.7.46
 

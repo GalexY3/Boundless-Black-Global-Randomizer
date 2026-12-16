@@ -1,14 +1,18 @@
-Boundless Black 2 Randomizer 1.7.46
+Boundless Black 2 Randomizer 1.7.53
 
 En la Pokédex, Y recorre las Megas y vuelve a las habilidades de la forma normal. En Lucha, mantén SELECT para leer el ataque y pulsa Y para megaevolucionar.
 
 ENGLISH
+
+1.7.53: Challenge AI in singles considers entry hazards, speed ties and revealed priority before sending in a replacement. Back up your game and normal save first. An existing Challenge run is recognized automatically.
 
 Open Randomizador-Boundless.html, choose English or Español, and select your clean Boundless Black 2 v1.0 or v1.0.1 ROM. Use the option descriptions to choose your settings. Export the settings to share your seed.
 
 To update an existing run, use actualizar.html. Place a copy of your .sav alongside the updated ROM with the same base filename and choose Continue in melonDS. The party menu entry is POKEDEX. Text added in the game is in English.
 
 ESPAÑOL
+
+1.7.53: en individuales, Reto valora las trampas, los empates de velocidad y la prioridad observada antes de sacar un relevo. Haz una copia de la ROM y del guardado normal. Si ya tenías Reto, se reconoce automáticamente.
 
 Abre Randomizador-Boundless.html, elige English o Español y selecciona una ROM limpia de Boundless Black 2 v1.0 o v1.0.1. Consulta las ayudas antes de elegir las opciones. Exporta los ajustes para compartir la semilla.
 

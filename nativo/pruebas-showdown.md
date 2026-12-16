@@ -1,5 +1,49 @@
 # Prueba de Reto en individuales con Showdown
 
+## 1.7.53
+
+**Qué cambia.** En individuales, al elegir el relevo después de una baja, no basta con comparar tipos o velocidades. La IA estima si un ataque con PP puede rematar antes de que el rival responda, sin sumar la prioridad de un movimiento débil al daño de otro. Usa los ataques ya revelados, los PS tras entrar y las habilidades observadas que anulan inmunidades. Un empate de velocidad no se trata como una victoria segura. Si ambos activos han caído se conserva el orden legal del juego. En dobles se mantiene el criterio de 1.7.50.
+
+**Cómo se eligió.** Cuatro pasadas del simulador sintético: 5.832 combinaciones iniciales y un control, 112 perfiles reevaluados, 972 variantes de cambios voluntarios y dos controles, y 1.728 variantes de relevo y dos controles. Se probaron respectivamente 288, 4.200, 600 y 540 semillas por rival, ocho rivales, ambos repartos de equipos y dos escenarios: 117.404.928 partidas del modelo rápido. No son combates emulados, ni observaciones independientes, ni todas las secuencias posibles del juego. La última matriz se reproduce con `python nativo/barrido-relevos-1753.py`. El perfil 599 llegó a la validación después de una criba adicional con Showdown y de comprobar que cabía en el juego. La política quedó fijada antes de la validación.
+
+### Pruebas independientes
+
+Los porcentajes cuentan las victorias sobre **todas** las partidas, incluidos los empates en el denominador. Convencional usa equipos generados en Showdown. Recombinado reparte movimientos y habilidades entre los doce miembros de esos equipos. Este último es una prueba de estrés; no reproduce el randomizador del juego.
+
+| Versión | Convencional / 7.200 | Recombinado / 7.200 | Victorias / 14.400 | Empates por límite |
+|:--|--:|--:|--:|--:|
+| 1.7.46 | 4.105 | 3.657 | 7.762 (53,90 %) | 14 |
+| 1.7.50 | 4.215 | 3.866 | 8.081 (56,12 %) | 5 |
+| 1.7.53 | 4.277 | 3.827 | 8.104 (56,28 %) | 13 |
+
+- [43.200 combates Showdown](resultados-showdown-1.7.53.json). Tres rivales de control: `reference`, `builder` y `counterread`. Cada uno usa 1.200 semillas distintas y se juegan ambos lados. Se compara la misma semilla entre versiones, se agrupan los dos lados y los dos escenarios y se calcula un intervalo normal aproximado por estrato. La diferencia conjunta es **+2,375 puntos** sobre 1.7.46 (IC 95 %: +1,448 a +3,302) y **+0,160** sobre 1.7.50 (−0,545 a +0,865). Contra esta última no se distingue una mejora global de la variación muestral: hay 62 victorias más en convencional y 39 menos en recombinado.
+- [4.800 duelos directos contra 1.7.50](resultados-duelo-1.7.53.json). La 1.7.53 ganó 2.511 (52,31 %; IC 95 %: 50,94 a 53,68 %). Fueron 1.214/2.400 en convencional y 1.297/2.400 en recombinado. Se intercambiaron tanto los equipos como el controlador de cada lado. El intervalo se calcula agrupando las ocho partidas de cada una de las 600 semillas. Es un duelo específico, no una estimación frente a todos los rivales.
+- [4.800.000 partidas sintéticas de validación](resultados-6v6-1.7.53.csv). Con 50.000 nuevas semillas, ocho políticas, dos repartos y dos escenarios por versión, la tasa de victoria fue 66,74 % en 1.7.46, 69,11 % en 1.7.50 y 70,40 % en 1.7.53. Este modelo rápido no usa Showdown y sus tasas no son comparables con las anteriores.
+
+### Qué se gana y qué se pierde
+
+Frente a los tres rivales, los relevos que llegaron a su primer turno y cayeron sin actuar pasaron de 3.815/59.449 (6,42 %) en 1.7.50 a 3.553/59.236 (6,00 %) en 1.7.53. A cambio, los KO inmediatos bajaron de 14.262 a 13.529 y las entradas fallidas subieron de 197 a 229. La versión nueva evita parte de las bajas rápidas, pero no siempre convierte esa supervivencia en una victoria.
+
+El adaptador no ejecuta la ROM. Estima daño y orden; Showdown resuelve las acciones. La 1.7.53 recibió 138 rechazos en 420.324 solicitudes propias, para los que se usó la acción predeterminada. Se contaron también los rechazos del otro lado y los empates por límite (120 turnos o 300 fases); no se borraron partidas por este motivo. En los duelos hubo 73 rechazos entre ambos lados y ningún empate. Los resultados son estimaciones, no una garantía de dificultad ni un óptimo universal.
+
+El [laboratorio](../simulador/README.md) permite ver qué ocurre al cambiar **una sola elección**. En una muestra separada de 480 emparejamientos, 340 mostraron una primera diferencia. Se excluyeron dos comparaciones por límites o rechazo y se muestran los 93 casos en que cambió el resultado. No se usaron esos ejemplos para volver a ajustar la política.
+
+### Reproducción
+
+Desde la raíz, tras la [preparación de referencias](../simulador/README.md#preparar-desde-el-código-fuente):
+
+    python nativo/evaluar-reto.py six --tag validacion --variants 1.7.46 1.7.50 1.7.53 --start 438210000 --pairs 50000
+    python nativo/validar-reto-1753.py --jobs 4
+    python nativo/validar-duelo-1753.py --jobs 4
+    node nativo/test-instalacion-reto.cjs
+    RETO_EXPECT_POLICY49=97 RETO_EXPECT_POLICY50=53 python nativo/test-challenge.py
+    RETO_EXPECT_POLICY49=97 python nativo/test-challenge.py --priority-switch
+    RETO_EXPECT_POLICY49=97 python nativo/test-challenge.py --matriz-relevos-1749
+
+Las pruebas de ARM requieren Unicorn. La compilación con Zig 0.17.1 ocupa 17.548 de los 17.584 bytes reservados en el overlay 170, con 36 libres. El instalador comprueba el espacio, la versión y los enganches antes de escribir en la copia. Se verificaron los dos HTML con datos sintéticos, la migración de copias ya aleatorizadas desde 1.7.46 y 1.7.50, la identidad del guardado y la segunda actualización sin cambios. Con una copia privada se probó **Continuar** en melonDS, el acceso a un combate de entrenador, una baja y la selección del siguiente Pokémon. Las tres versiones eligieron el mismo relevo en ese combate: es una prueba de funcionamiento, no de superioridad táctica. La generación completa desde una ROM limpia no se probó con una imagen real en esta tanda.
+
+Para verificar la reparación de cabeceras sin escribir en disco, usa `node nativo/test-challenge-load.cjs --updated copia.nds` con una copia que ya tenga Reto, o quita `--updated` para probar también la generación desde una copia limpia.
+
 ## 1.7.46
 
 En individuales, Reto valora dormir al rival cuando es más rápido y sus ataques directos hacen poco daño. No bonifica Somnífero ni Espora contra tipos Planta. El simulador descarta Poltergeist tras observar la pérdida del objeto rival.
