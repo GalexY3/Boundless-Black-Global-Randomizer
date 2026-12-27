@@ -4,6 +4,10 @@
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
 
+## 1.7.59 · Route 14, rewards and experimental Challenge AI
+
+Pickup and gift rolls exclude medicine, Repels and escape items. Route 14 includes the local Mega Stone event. Shared per-run tables retain their slot indices and can also affect shops. Challenge adjusts Thunder Wave and support moves. Both versions won 863 of 2,200 validation battles. [Benchmark and limitations in Spanish](AVENTURA.md).
+
 ## 1.7.58 · Challenge AI: Rescate
 
 In singles, the Rescate profile can reinstate a proposed voluntary switch after weighing entry hazards, HP left and revealed opposing attacks. It still respects urgent plays, forced replacements and the existing 16-action memory. Challenge AI stays optional and off in the four presets.

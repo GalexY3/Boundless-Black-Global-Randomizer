@@ -4,6 +4,10 @@ Cambios del randomizador para Boundless Black 2. [Descargar el ZIP actual de `ma
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
 
+## 1.7.59 · Ruta 14, recompensas e IA Reto experimental
+
+El sorteo de campo y regalos excluye medicinas, repelentes y objetos de huida. La Ruta 14 incluye la megapiedra del evento local. Al actualizar, los catálogos por partida conservan los índices y pueden afectar a tiendas compartidas. En Challenge se ajustan Onda Trueno y los movimientos de apoyo. Las dos series de validación empataron en 863 victorias de 2.200 por versión. [Pruebas, compatibilidad y límites](AVENTURA.md).
+
 ## 1.7.58 · IA Reto: Rescate
 
 - **Cambios voluntarios en individuales:** recupera algunos cambios que el prototipo vetaba, solo cuando la reserva pasa los controles de seguridad y el coste de quedarse parece mayor. La nueva evaluación se limita a los PS, las trampas propias, las subidas visibles y los ataques observados del rival; no usa su identidad oculta bajo Ilusión. No modifica dobles, relevos forzosos ni el historial de 16 acciones.
