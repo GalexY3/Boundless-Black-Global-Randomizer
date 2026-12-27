@@ -7,6 +7,10 @@ Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El g
 - [Descargar el ZIP actual de `main`](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip). Descomprime la carpeta y abre el HTML que corresponda. El generador y el actualizador no requieren instalación.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
+## 1.7.59 · Ruta 14, recompensas e IA Reto experimental
+
+El sorteo de campo y regalos excluye medicinas, repelentes y objetos de huida. La Ruta 14 incluye la megapiedra del evento local. Al actualizar, los catálogos por partida conservan los índices y pueden afectar a tiendas compartidas. En Challenge se ajustan Onda Trueno y los movimientos de apoyo. Las dos series de validación empataron en 863 victorias de 2.200 por versión. [Pruebas, compatibilidad y límites](AVENTURA.md).
+
 ## 1.7.58 · IA Reto: Rescate
 
 En individuales, Rescate puede recuperar un cambio voluntario que la IA iba a vetar, tras evaluar las trampas, los PS que quedarían al entrar y los ataques que el rival ya ha mostrado. Respeta las jugadas urgentes, no cambia los relevos forzosos y conserva el historial de 16 acciones. Reto sigue siendo opcional y está desactivado en los cuatro perfiles.

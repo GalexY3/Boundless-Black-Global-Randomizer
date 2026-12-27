@@ -1,4 +1,4 @@
-"""Reproduce the frozen 1.7.58 Challenge engines with Zig 0.17.1."""
+"""Reproduce the experimental 1.7.59 Challenge engines with Zig 0.17.1."""
 import argparse
 import hashlib
 import json
@@ -19,6 +19,7 @@ zig=os.environ.get('ZIG','zig')
 info=json.loads(Path('nativo/resultados-showdown-1.7.58.json').read_text())
 expected=info['identidad']
 flags=[*runpy.run_path('nativo/perfil-reto-1755.py')['FLAGS'],'-DRETO57=2','-DRETO59=2','-Inativo']
+flags=["-DRETO52=6","-DRETO51_UTILITY=1"]+flags
 space=expected['layoutArmBytes']
 
 def run(*cmd):
@@ -57,7 +58,7 @@ with TemporaryDirectory() as tmp:
     assert len(alloc)==1 and alloc[0][3]==0x02181ee0
     s=alloc[0];code=elf[s[4]:s[4]+s[5]]
     assert code.count(bytes.fromhex('efbecefa'))==1
-    if len(code)!=expected['armBytes'] or sha(code)!=expected['armSha256']:
+    if len(code)>expected['capacidadArmBytes'] or sha(code)!='947983be81bbab1b379b035cb00de55577cb608ec26495b01a0a9a20543f1e87':
         raise SystemExit('Rebuilt Thumb code does not match the frozen release')
     sym={}
     for row in (x for x in secs if x[1]==2):
@@ -67,14 +68,14 @@ with TemporaryDirectory() as tmp:
             if typ&15==2:sym[elf[offset+name:].split(b'\0',1)[0].decode()]=(v&~1)-s[3]
     sym.update(layout55=1,layout50=1,layout59=space,gentle=code.index(bytes.fromhex('efbecefa')))
     for name in ('Randomizador-Boundless.html','actualizar.html'):
-        p=Path(name);text=p.read_text()
+        p=Path(name);text=p.read_text(encoding="utf8")
         if a.write:
             text=re.sub(r'^const CHALLENGE_CODE=.*;$','const CHALLENGE_CODE="'+code.hex()+'";',text,flags=re.M)
             text=re.sub(r'^const CHALLENGE_ENTRY=.*;$','const CHALLENGE_ENTRY='+json.dumps(sym)+';',text,flags=re.M)
-            p.write_text(text)
+            p.write_bytes(text.encode())
         assert re.search(r'^const CHALLENGE_CODE="([a-f0-9]+)";$',text,re.M)[1]==code.hex(),name
         assert json.loads(re.search(r'^const CHALLENGE_ENTRY=(.*);$',text,re.M)[1])==sym,name
-    print(f"1.7.58: Thumb {len(code)} bytes, SHA-256 {sha(code)}; both HTML files match")
+    print(f"1.7.59: Thumb {len(code)} bytes, SHA-256 {sha(code)}; both HTML files match")
     for enabled,mode in [(a.wasm,'release'),(a.wasm_audit,'audit')]:
         if not enabled:continue
         target=Path(tmp)/(mode+'.wasm')
@@ -83,8 +84,8 @@ with TemporaryDirectory() as tmp:
             '-Wl,--no-entry','-Wl,--export-dynamic','-Wl,--export-memory','-mbulk-memory',*f,
             'nativo/test-showdown.c','-o',str(target))
         buf=strip_wasm(target.read_bytes())
-        if mode=='release' and sha(buf)!=expected['wasmSha256']:
+        if mode=='release' and sha(buf)!='12ee754b797d32d9f4fe6ce1d4319591a9cce91c56a48878161d89eea4ec0551':
             raise SystemExit('Rebuilt WASM code does not match the frozen benchmark')
-        path=Path('local/real6')/('challenge-1758.wasm' if mode=='release' else 'audit59-test.wasm')
+        path=Path('local/real6')/('challenge-1759.wasm' if mode=='release' else 'audit1759-test.wasm')
         path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(buf)
         print(path,sha(buf))
