@@ -5,6 +5,10 @@ let state,pick='',busy=false;
 const chips=items=>'<div class="chips">'+items.filter(Boolean).map(t=>'<span class="chip">'+esc(t)+'</span>').join('')+'</div>';
 function error(e){$('error').hidden=!e;$('error').textContent=e?.message||'';if(e)$('error').scrollIntoView()}
 async function api(url,data){
+ if(url==='/note'&&$('draft')){
+  $('draft').hidden=true;$('agree').checked=false;$('next').textContent='';
+ }
+ if(window.retoWeb)return window.retoWeb(url,data);
  const r=await fetch(url,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});
  const json=await r.json();if(!r.ok)throw Error(json.error||'No se pudo completar la acción.');return json;
 }
@@ -22,7 +26,7 @@ $('config').onsubmit=event=>{
  event.preventDefault();
  if(state&&!state.result&&!confirm('¿Cerrar el combate en curso? El registro se conservará.'))return;
  request(async()=>{
-  state=await api('/start',{seed:Number($('seed').value),lead:Number($('lead').value),team:$('team').value,opponent:$('opponent').value,mirror:$('mirror').checked});
+  state=await api('/start',{seed:Number($('seed').value),lead:Number($('lead').value),team:$('team').value,opponent:$('opponent').value,mirror:$('mirror').checked,remix:$('remix').checked});
   render();
  });
 };
@@ -85,7 +89,7 @@ function entry(t,i){
 function render(){
  pick='';showConfig(false);
  const s=state,p=s.own.find(v=>v.active)||s.own[0],actions=s.choices.filter(c=>!c.cmd.startsWith('switch')),bench=s.choices.filter(c=>c.cmd.startsWith('switch'));
- $('battle').innerHTML='<div class="grid"><div class="stack"><div class="row"><strong class="big">'+(s.result||'Turno '+s.turn)+'</strong><small>Semilla '+s.seed+' · Tú '+s.own.filter(x=>x.hp).length+'/6 · IA '+s.left+'/6</small></div>'+
+ $('battle').innerHTML='<div class="grid"><div class="stack"><div class="row"><strong class="big">'+(s.result||'Turno '+s.turn)+'</strong><small>Semilla '+s.seed+(s.remix?' · Randomlocke':'')+' · Tú '+s.own.filter(x=>x.hp).length+'/6 · IA '+s.left+'/6</small></div>'+
  '<div class="two">'+card(p,true)+card(s.foe,false)+'</div>'+chips([...s.field,...s.conditions[0].map(x=>'Tú · '+x),...s.conditions[1].map(x=>'IA · '+x)])+
  (s.result?'<div class="panel"><h2>'+s.result+'</h2><p>Ya puedes revisar todas las puntuaciones del combate.</p><button id="rematch" class="primary">Repetir con los mismos equipos</button></div>':
  '<div class="panel stack"><h3>'+(s.forced?'Elige relevo':'Elige tu acción')+'</h3><div class="two">'+actions.map(action).join('')+'</div><div class="bench">'+bench.map(action).join('')+'</div><div id="preview" class="muted">Selecciona una acción para ver los detalles.</div><label>Predicción o plan del turno<textarea id="note" rows="2" maxlength="2000" placeholder="Espero que cambie porque…"></textarea></label><button class="primary" id="commit" disabled>Confirmar jugada</button></div>')+
@@ -98,8 +102,8 @@ function render(){
   link.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
   link.download='Reto-'+s.seed+'-'+s.id.slice(0,8)+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);
  });
- if(s.result){$('rematch').onclick=()=>request(async()=>{
-  const g=await api('/log');state=await api('/start',{seed:g.seed,lead:g.lead,team:g.teams[1],opponent:g.teams[0]});render();
+ if(s.result){sharing();$('rematch').onclick=()=>request(async()=>{
+  const g=await api('/log');state=await api('/start',{seed:g.seed,lead:g.lead,remix:g.remix,team:g.teams[1],opponent:g.teams[0]});render();
  });return}
  document.querySelectorAll('[data-pick]').forEach(btn=>btn.onclick=()=>{
   pick=btn.dataset.pick;
@@ -131,4 +135,56 @@ function historyView(){
   if(note!==null)request(async()=>{state=await api('/note',{id:state.id,index,note});historyView()});
  });
 }
-request(async()=>{state=await api('/state');if(state){$('seed').value=state.seed;render()}});
+request(async()=>{state=await api('/state');if(state){$('seed').value=state.seed;$('remix').checked=!!state.remix;render()}});
+
+// Export commands rather than internal scores. A replay includes the actual
+// teams, so imported sets and mirrored games are unambiguous.
+function publicRecord(g){
+ if(!g.result)throw Error('Termina el combate antes de compartirlo.');
+ const {version,id,decisionProtocol,seed,mirror,lead,remix,teams,result}=g;
+ return {version,id,decisionProtocol,seed,mirror,lead,remix,teams,result,
+  turns:g.turns.map(t=>({turn:t.turn,phase:t.phase,player:t.human?.cmd,ai:t.ai?.cmd,
+   fallback:t.ai?.fallback||undefined,note:t.note||undefined,rating:t.rating||undefined,review:t.review||undefined}))};
+}
+function issueDraft(record){
+ const title='[Reto '+record.version+'] '+(record.remix?'Randomlocke':'6v6')+' · '+record.result+' · '+record.id.slice(0,8);
+ const json=JSON.stringify(record).replaceAll('`','\\u0060').replaceAll('@','\\u0040');
+ const body='Partida contra Reto · Semilla '+record.seed+' · '+record.turns.length+' fases\n\n```json\n'+json+'\n```';
+ const link='https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/new?title='+encodeURIComponent(title);
+ const url=link+'&body='+encodeURIComponent(body);
+ return {body,link,short:url.length<=6500?url:null};
+}
+function sharing(){
+ const panel=document.createElement('details');
+ panel.className='panel share';
+ panel.innerHTML='<summary>Compartir partida en GitHub</summary><p>Opcional. Se publicarán los equipos, jugadas, resultado, predicciones, notas y valoraciones junto a tu usuario de GitHub. Revisa el contenido y retira cualquier dato personal. El registro privado completo sigue disponible en Guardar JSON.</p><button id="reviewShare">Revisar publicación</button><div id="draft" hidden><label>Contenido público<textarea readonly id="publicData"></textarea></label><label><input id="agree" type="checkbox" autocomplete="off"> Acepto publicar esta partida, incluidas mis notas y valoraciones, en un repositorio público.</label><p id="steps"></p><button id="prepare" disabled>Preparar para GitHub</button><p id="next"></p></div>';
+ $('rematch').parentElement.appendChild(panel);
+ const clear=()=>{$('agree').checked=false;$('prepare').disabled=true;$('next').textContent='';$('draft').hidden=true};
+ $('reviewShare').onclick=()=>request(async()=>{
+  clear();
+  const record=publicRecord(await api('/log'));
+  const draft=issueDraft(record);
+  $('publicData').value=JSON.stringify(record,null,2);
+  $('draft').hidden=false;
+  $('steps').textContent=draft.short?'Se abrirá un borrador con los datos en su URL. Revisa y confirma en GitHub.':
+   draft.body.length>60000?'Descarga el JSON público, adjúntalo a la incidencia y confirma en GitHub.':'Copia el registro, pégalo en la descripción de la incidencia y confirma en GitHub.';
+  $('agree').onchange=()=>{$('prepare').disabled=!$('agree').checked;$('next').textContent=''};
+  $('prepare').onclick=async()=>{
+   if(!$('agree').checked)return;
+   const next=$('next');next.textContent='';
+   if(!draft.short&&draft.body.length>60000){
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(record)],{type:'application/json'}));
+    a.download='reto-'+record.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+    next.textContent='Adjunta el JSON descargado. ';
+   }else if(!draft.short){
+    try{await navigator.clipboard.writeText(draft.body);next.textContent='Registro copiado. Pégalo en la descripción. '}
+    catch{$('publicData').value=draft.body;$('publicData').select();next.textContent='Copia el texto seleccionado y pégalo en la descripción. '}
+   }
+   if(!$('agree').checked)return;
+   const a=document.createElement('a');a.textContent='Abrir GitHub y confirmar publicación ↗';
+   a.href=draft.short||draft.link;a.target='_blank';a.rel='noopener noreferrer';
+   next.append(a);
+  };
+ });
+}

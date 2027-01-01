@@ -9,6 +9,10 @@ Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El g
 - **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
 - [Historial de cambios y versiones](CHANGELOG.md).
 
+## 1.7.47
+
+[Descargar el laboratorio web 6 contra 6](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/raw/refs/heads/main/docs/index.html). Abre el HTML en el navegador sin instalar Node ni cargar una ROM. Randomlocke es opcional y conserva objetos y niveles. Al terminar puedes revisar el registro y compartirlo en una incidencia pública de GitHub con tus notas y valoraciones. El randomizador y el actualizador incluyen el enlace al laboratorio.
+
 ## 1.7.46
 
 En individuales, Reto valora dormir al rival cuando es más rápido y sus ataques directos hacen poco daño. No bonifica Somnífero ni Espora contra tipos Planta. El simulador descarta Poltergeist tras observar la pérdida del objeto rival.

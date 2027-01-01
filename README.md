@@ -4,6 +4,10 @@
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
 
+## 1.7.47
+
+[Download the 6v6 web lab](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/raw/refs/heads/main/docs/index.html) and open the HTML in a browser. No Node installation or ROM is needed. Optional Randomlocke shuffles abilities and movesets separately. After a match you can review and publish your teams, decisions, notes and ratings in a public GitHub issue. Both the generator and updater link to the lab.
+
 ## 1.7.46
 
 Challenge singles consider sleep when faster and direct damage is low. Grass targets receive no Sleep Powder or Spore bonus. The simulator rules out Poltergeist after observing item loss.

@@ -16,16 +16,17 @@ function parse(text,fallback){
  if(new Set(team.map(p=>p.name)).size!==6)throw Error('Usa seis especies distintas.');
  return team;
 }
-function make({seed,team='',opponent='',mirror=false,lead=1},wasm){
+function make({seed,team='',opponent='',mirror=false,lead=1,remix=false},wasm){
  const n=Number(seed);
  if(!Number.isInteger(n)||n<0||n>4294967295)throw Error('La semilla debe ser un entero de 0 a 4294967295.');
  if(!Number.isInteger(lead)||lead<1||lead>6)throw Error('Elige un líder válido.');
  const key=[23,n>>>16,n&65535,Math.imul(n,40503)&65535];
  const gen=TeamGenerators.getTeamGenerator('gen9randombattle',key.slice());
  const pool=[gen.getTeam(),gen.getTeam()];
+ if(remix===true)require('../nativo/remix.cjs')(pool,n);
  const teams=[parse(opponent,pool[+!!mirror]),parse(team,pool[+!mirror])];
  const e=createEngine({wasm}), b=new Battle({formatid:'gen9customgame',seed:key.slice()});
- const log={id:randomUUID(),date:new Date().toISOString(),version:'1.7.46',decisionProtocol:2,seed:n,mirror,lead,
+ const log={id:randomUUID(),date:new Date().toISOString(),version:'1.7.47',decisionProtocol:2,seed:n,mirror,lead,remix:remix===true,
   teams:teams.map(t=>Teams.export(t)),turns:[],result:null};
  e.ai.resetBattle();
  for(const [i,name] of ['p1','p2'].entries()){
