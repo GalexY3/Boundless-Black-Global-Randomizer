@@ -3201,18 +3201,44 @@ const FIELD_PROGRESS_CODE="f8b5040015006ef775f80600002e1dd0022e1bd82068e4f52dffd
 const FIELD_PROGRESS_HOOKS=[[136800, 4291360767, 4283363473]];
 const speciesBands=o=>o.noProgress?PROGRESS_BANDS.map(()=>[0,9999]):PROGRESS_BANDS;
 const PROGRESS_BANDS=[[0,400],[0,400],[0,440],[350,480],[375,520],[420,560],[440,600],[460,800]];
+// With unrestricted encounters the eight badge counts use one uniform pool.
+// Store contiguous runs of packed species/form IDs instead of every ID.
+function compactWildPool(ids,seed){
+  const runs=[];
+  for(const id of [...ids].sort((a,b)=>a-b)){
+    const last=runs.at(-1);
+    if(last&&last[0]+last[1]===id)last[1]++;
+    else runs.push([id,1]);
+  }
+  if(4*runs.length>=2*ids.length)return null;
+  const out=new Uint8Array(192+4*runs.length);
+  out.set(bbDexHex(FIELD_PROGRESS_CODE));
+  // After RNG(count), load the pool pointer and branch into unused padding.
+  // Subtract run lengths until the index falls in [0,length), add start,
+  // then rejoin the original form/species stores at offset 0x3c.
+  putWord(out,0x32,0x4908); // ldr r1,[pc,#32]
+  putWord(out,0x34,0xe010); // b 0x58
+  [0x884a,0x4290,0xd302,0x1a80,0x3104,0xe7f9,0x8809,0x1840,0xe7e8]
+    .forEach((op,i)=>putWord(out,0x58+2*i,op));
+  shuffle(runs,generator(seed,"wild-runs")).forEach(([start,count],i)=>{
+    putWord(out,192+4*i,start);
+    putWord(out,194+4*i,count);
+  });
+  return out;
+}
 function progressPayload(pool,overlay,o,r){
   // Shuffle ties so the seed contributes to the game RNG's choice in every band.
   const ids=shuffle([...new Set(pool)],generator(o.seed,"progresivo")).sort((a,b)=>mon(a)[1]-mon(b)[1]);
-  const out=new Uint8Array(192+2*ids.length);
-  out.set(Uint8Array.from(FIELD_PROGRESS_CODE.match(/../g),h=>parseInt(h,16)));
+  const compact=o.noProgress&&compactWildPool(ids,o.seed);
+  const out=compact||new Uint8Array(192+2*ids.length);
+  if(!compact)out.set(bbDexHex(FIELD_PROGRESS_CODE));
   for(const [i,[min,max]] of speciesBands(o).entries()){
     const first=ids.findIndex(id=>mon(id)[1]>=min),count=ids.filter(id=>mon(id)[1]>=min&&mon(id)[1]<=max).length;
     insist(first>=0 && count,"Los filtros dejan una etapa sin Pokémon posibles.");
     putWord(out,160+4*i,first);putWord(out,162+4*i,count);
     r.lines.push(["Salvajes progresivos",i,"Medallas · estadísticas base",min,max,count+" candidatos"]);
   }
-  ids.forEach((id,i)=>putWord(out,192+2*i,id));
+  if(!compact)ids.forEach((id,i)=>putWord(out,192+2*i,id));
   const v=new DataView(overlay.buffer,overlay.byteOffset,overlay.byteLength);
   for(const [off,old,next] of FIELD_PROGRESS_HOOKS){
     insist(v.getUint32(off,true)===old,"No se reconoce el sorteo de encuentros de Boundless.");
