@@ -1,0 +1,5972 @@
+{
+  "comparison": "Reto 1.7.53 frente a 1.7.50; tras la primera diferencia, 1.7.53 sigue en las dos ramas",
+  "summaries": {
+    "normal": {
+      "n": 240,
+      "base": 144,
+      "other": 144,
+      "better": 28,
+      "worse": 23,
+      "same": 116,
+      "diverged": 167,
+      "excluded": 0,
+      "ci": [
+        -5.83,
+        5.83
+      ],
+      "hash": [
+        "4a914730199602f9c09ed91b129fd61491a8dea35a4cb841d4c628b9f8dc9946",
+        "fddc4728abf2f9ae4f52ac0f1878359416897e24e9e044de0b8c89eb84544ae4"
+      ]
+    },
+    "remix": {
+      "n": 240,
+      "base": 127,
+      "other": 130,
+      "better": 21,
+      "worse": 21,
+      "same": 129,
+      "diverged": 173,
+      "excluded": 2,
+      "ci": [
+        -5.83,
+        3.75
+      ],
+      "hash": [
+        "4a914730199602f9c09ed91b129fd61491a8dea35a4cb841d4c628b9f8dc9946",
+        "fddc4728abf2f9ae4f52ac0f1878359416897e24e9e044de0b8c89eb84544ae4"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "seed": 448130004,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 7,
+      "actor": "Qwilfish-Hisui",
+      "target": "Oricorio-Pom-Pom",
+      "base": "Gastrodon-East",
+      "alternative": "Umbreon",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 7,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Gastrodon|Gastrodon-East, L86, F|331/331",
+          "|switch|p1a: Gastrodon|Gastrodon-East, L86, F|331/331"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 7,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Umbreon|Umbreon, L84, M|297/297",
+          "|switch|p1a: Umbreon|Umbreon, L84, M|297/297"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          162
+        ],
+        "speed": [
+          189,
+          500
+        ],
+        "visible": [
+          "Quiver Dance",
+          "Roost",
+          "Hurricane"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        3,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130004 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130006,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 4,
+      "actor": "Zekrom",
+      "target": "Falinks",
+      "base": "Chandelure",
+      "alternative": "Ribombee",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 4,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Chandelure|Chandelure, L83, F|235/235",
+          "|switch|p1a: Chandelure|Chandelure, L83, F|235/235"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 4,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Ribombee|Ribombee, L83, M|235/235",
+          "|switch|p1a: Ribombee|Ribombee, L83, M|235/235"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          222
+        ],
+        "speed": [
+          169,
+          174
+        ],
+        "visible": [
+          "Close Combat"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        1,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130006 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130008,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 1,
+      "actor": "Porygon-Z",
+      "target": "Slither Wing",
+      "base": "Galvantula",
+      "alternative": "Staraptor",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 1,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Galvantula|Galvantula, L82, M|249/249",
+          "|switch|p1a: Galvantula|Galvantula, L82, M|249/249"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 1,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Staraptor|Staraptor, L79, F|263/263",
+          "|switch|p1a: Staraptor|Staraptor, L79, F|263/263"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          98
+        ],
+        "speed": [
+          197,
+          178
+        ],
+        "visible": [
+          "Close Combat"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        1,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130008 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130009,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 8,
+      "actor": "Wo-Chien",
+      "target": "Appletun",
+      "base": "Leavanny",
+      "alternative": "Regice",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 8,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Leavanny|Leavanny, L86, F|269/269",
+          "|switch|p1a: Leavanny|Leavanny, L86, F|269/269"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 8,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Regice|Regice, L88|284/284",
+          "|switch|p1a: Regice|Regice, L88|284/284"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          255
+        ],
+        "speed": [
+          164,
+          108
+        ],
+        "visible": [
+          "Apple Acid"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        4,
+        4
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130009 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130012,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 6,
+      "actor": "Ninetales",
+      "target": "Minun",
+      "base": "Snorlax",
+      "alternative": "Swampert",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 6,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Snorlax|Snorlax, L82, F|397/397",
+          "|switch|p1a: Snorlax|Snorlax, L82, F|397/397"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 6,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Swampert|Swampert, L82, M|298/298",
+          "|switch|p1a: Swampert|Swampert, L82, M|298/298"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          242
+        ],
+        "speed": [
+          219,
+          234
+        ],
+        "visible": [
+          "Thunderbolt"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        1,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130012 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130012,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 9,
+      "actor": "Meganium",
+      "target": "Pyroar",
+      "base": "Zebstrika",
+      "alternative": "Ursaring",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 9,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Zebstrika|Zebstrika, L87, M|272/272",
+          "|switch|p1a: Zebstrika|Zebstrika, L87, M|272/272"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 9,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Ursaring|Ursaring, L84, F|288/288",
+          "|switch|p1a: Ursaring|Ursaring, L84, F|288/288"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          161
+        ],
+        "speed": [
+          195,
+          237
+        ],
+        "visible": [
+          "Work Up",
+          "Fire Blast"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        3,
+        3
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130012 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130014,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 6,
+      "actor": "Floatzel",
+      "target": "Deoxys",
+      "base": "Scizor",
+      "alternative": "Tyranitar",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 6,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Scizor|Scizor, L79, M|240/240",
+          "|switch|p1a: Scizor|Scizor, L79, M|240/240"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 6,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Tyranitar|Tyranitar, L78, F|284/284",
+          "|switch|p1a: Tyranitar|Tyranitar, L78, F|284/284"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          177
+        ],
+        "speed": [
+          247,
+          265
+        ],
+        "visible": [
+          "Psycho Boost"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        1,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130014 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130016,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 4,
+      "actor": "Zebstrika",
+      "target": "Banette",
+      "base": "Snorlax",
+      "alternative": "Eelektross",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 4,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Snorlax|Snorlax, L82, M|397/397",
+          "|switch|p1a: Snorlax|Snorlax, L82, M|397/397"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 4,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Eelektross|Eelektross, L87, F|290/290",
+          "|switch|p1a: Eelektross|Eelektross, L87, F|290/290"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          92
+        ],
+        "speed": [
+          252,
+          174
+        ],
+        "visible": [
+          "Gunk Shot",
+          "Poltergeist"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        1,
+        3
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130016 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130017,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 7,
+      "actor": "Minun",
+      "target": "Sylveon",
+      "base": "Meloetta",
+      "alternative": "Palafin",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 7,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Meloetta|Meloetta, L82|298/298",
+          "|switch|p1a: Meloetta|Meloetta, L82|298/298"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 7,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Palafin|Palafin, L77, F|281/281",
+          "|switch|p1a: Palafin|Palafin, L77, F|281/281"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          98
+        ],
+        "speed": [
+          234,
+          151
+        ],
+        "visible": [
+          "Hyper Voice"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        0,
+        0
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130017 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130018,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 3,
+      "actor": "Decidueye",
+      "target": "Leavanny",
+      "base": "Iron Treads",
+      "alternative": "Minior-Green",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 3,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Iron Treads|Iron Treads, L77|265/265",
+          "|switch|p1a: Iron Treads|Iron Treads, L77|265/265"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 3,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Minior|Minior-Green, L79|224/224",
+          "|switch|p1a: Minior|Minior-Green, L79|224/224"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          269
+        ],
+        "speed": [
+          173,
+          207
+        ],
+        "visible": [
+          "Knock Off"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        2,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130018 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130020,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 2,
+      "actor": "Sawsbuck-Summer",
+      "target": "Breloom",
+      "base": "Haxorus",
+      "alternative": "Emboar",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 2,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Haxorus|Haxorus, L78, M|247/247",
+          "|switch|p1a: Haxorus|Haxorus, L78, M|247/247"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 2,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Emboar|Emboar, L84, M|322/322",
+          "|switch|p1a: Emboar|Emboar, L84, M|322/322"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          212
+        ],
+        "speed": [
+          217,
+          164
+        ],
+        "visible": [
+          "Swords Dance",
+          "Mach Punch"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        1,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130020 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130020,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 9,
+      "actor": "Slaking",
+      "target": "Sawsbuck-Summer",
+      "base": "Arceus-Rock",
+      "alternative": "Breloom",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 9,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Arceus|Arceus-Rock, L74|300/300",
+          "|switch|p1a: Arceus|Arceus-Rock, L74|300/300"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 9,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Breloom|Breloom, L83, F|212/235",
+          "|switch|p1a: Breloom|Breloom, L83, F|212/235"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          164
+        ],
+        "speed": [
+          216,
+          217
+        ],
+        "visible": [
+          "Swords Dance",
+          "Double-Edge"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        1,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130020 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130022,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 3,
+      "actor": "Pyroar",
+      "target": "Minior-Violet",
+      "base": "Scyther",
+      "alternative": "Komala",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 3,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Scyther|Scyther, L82, M|249/249",
+          "|switch|p1a: Scyther|Scyther, L82, M|249/249"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 3,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Komala|Komala, L87, F|255/255",
+          "|switch|p1a: Komala|Komala, L87, F|255/255"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          68
+        ],
+        "speed": [
+          237,
+          705
+        ],
+        "visible": [
+          "Shell Smash",
+          "Earthquake"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        0,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130022 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130025,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 10,
+      "actor": "Qwilfish",
+      "target": "Dusknoir",
+      "base": "Dipplin",
+      "alternative": "Sandy Shocks",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 10,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Dipplin|Dipplin, L88, M|284/284",
+          "|switch|p1a: Dipplin|Dipplin, L88, M|284/284",
+          "|move|p2a: Dusknoir|Poltergeist|p1a: Dipplin"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 10,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Sandy Shocks|Sandy Shocks, L80|209/267",
+          "|switch|p1a: Sandy Shocks|Sandy Shocks, L80|209/267",
+          "|move|p2a: Dusknoir|Poltergeist|p1a: Sandy Shocks"
+        ]
+      },
+      "public": {
+        "hp": [
+          252,
+          129
+        ],
+        "speed": [
+          195,
+          131
+        ],
+        "visible": [
+          "Poltergeist"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        4,
+        3
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130025 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130028,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 9,
+      "actor": "Garchomp",
+      "target": "Persian",
+      "base": "Vaporeon",
+      "alternative": "Rillaboom",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 9,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Vaporeon|Vaporeon, L86, F|364/364",
+          "|switch|p1a: Vaporeon|Vaporeon, L86, F|364/364"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 9,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Rillaboom|Rillaboom, L79, M|117/288",
+          "|switch|p1a: Rillaboom|Rillaboom, L79, M|117/288"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          165
+        ],
+        "speed": [
+          194,
+          264
+        ],
+        "visible": [
+          "Double-Edge"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        4,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130028 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130031,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 4,
+      "actor": "Sandaconda",
+      "target": "Giratina-Origin",
+      "base": "Espathra",
+      "alternative": "Primarina",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 4,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Espathra|Espathra, L80, M|283/283",
+          "|switch|p1a: Espathra|Espathra, L80, M|283/283"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 4,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Primarina|Primarina, L83, M|268/268",
+          "|switch|p1a: Primarina|Primarina, L83, M|268/268"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          224
+        ],
+        "speed": [
+          167,
+          172
+        ],
+        "visible": [
+          "Draco Meteor"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        2,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130031 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130035,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 1,
+      "actor": "Pachirisu",
+      "target": "Lilligant",
+      "base": "Shaymin-Sky",
+      "alternative": "Baxcalibur",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 1,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": true,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Shaymin|Shaymin-Sky, L73|266/266",
+          "|switch|p1a: Shaymin|Shaymin-Sky, L73|266/266",
+          "|move|p2a: Lilligant|Quiver Dance|p2a: Lilligant",
+          "|-boost|p2a: Lilligant|spa|1",
+          "|-boost|p2a: Lilligant|spd|1",
+          "|-boost|p2a: Lilligant|spe|1"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 1,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": true,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Baxcalibur|Baxcalibur, L75, F|295/295",
+          "|switch|p1a: Baxcalibur|Baxcalibur, L75, F|295/295",
+          "|move|p2a: Lilligant|Quiver Dance|p2a: Lilligant",
+          "|-boost|p2a: Lilligant|spa|1",
+          "|-boost|p2a: Lilligant|spd|1",
+          "|-boost|p2a: Lilligant|spe|1"
+        ]
+      },
+      "public": {
+        "hp": [
+          271,
+          171
+        ],
+        "speed": [
+          237,
+          204
+        ],
+        "visible": []
+      },
+      "effect": -2,
+      "switches": [
+        0,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130035 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130039,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 4,
+      "actor": "Honchkrow",
+      "target": "Orthworm",
+      "base": "Skeledirge",
+      "alternative": "Tentacruel",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 4,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Skeledirge|Skeledirge, L79, F|294/294",
+          "|switch|p1a: Skeledirge|Skeledirge, L79, F|294/294"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 4,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Tentacruel|Tentacruel, L84, F|272/272",
+          "|switch|p1a: Tentacruel|Tentacruel, L84, F|272/272"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          266
+        ],
+        "speed": [
+          171,
+          165
+        ],
+        "visible": [
+          "Heavy Slam"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        2,
+        4
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130039 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130045,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 1,
+      "actor": "Basculin-Blue-Striped",
+      "target": "Miraidon",
+      "base": "Florges-Orange",
+      "alternative": "Mabosstiff",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 1,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Florges|Florges-Orange, L85, F|271/271",
+          "|switch|p1a: Florges|Florges-Orange, L85, F|271/271"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 1,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Mabosstiff|Mabosstiff, L86, F|278/278",
+          "|switch|p1a: Mabosstiff|Mabosstiff, L86, F|278/278"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          75
+        ],
+        "speed": [
+          218,
+          214
+        ],
+        "visible": [
+          "Electro Drift"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        2,
+        0
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130045 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130048,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 3,
+      "actor": "Luvdisc",
+      "target": "Mandibuzz",
+      "base": "Raging Bolt",
+      "alternative": "Floatzel",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 3,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Raging Bolt|Raging Bolt, L78|323/323",
+          "|switch|p1a: Raging Bolt|Raging Bolt, L78|323/323"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 3,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Floatzel|Floatzel, L86, M|286/286",
+          "|switch|p1a: Floatzel|Floatzel, L86, M|286/286"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          24
+        ],
+        "speed": [
+          251,
+          185
+        ],
+        "visible": [
+          "Brave Bird",
+          "Knock Off"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        1,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130048 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130048,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 10,
+      "actor": "Stonjourner",
+      "target": "Luvdisc",
+      "base": "Glalie",
+      "alternative": "Pecharunt",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 10,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Glalie|Glalie, L96, M|309/309",
+          "|switch|p1a: Glalie|Glalie, L96, M|309/309"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 10,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Pecharunt|Pecharunt, L77|262/262",
+          "|switch|p1a: Pecharunt|Pecharunt, L77|262/262"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          81
+        ],
+        "speed": [
+          179,
+          251
+        ],
+        "visible": [
+          "Flip Turn",
+          "Surf"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        1,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130048 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130049,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 8,
+      "actor": "Quaquaval",
+      "target": "Lugia",
+      "base": "Hoopa",
+      "alternative": "Typhlosion-Hisui",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 8,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Hoopa|Hoopa, L85|275/275",
+          "|switch|p1a: Hoopa|Hoopa, L85|275/275"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 8,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Typhlosion|Typhlosion-Hisui, L83, M|124/257",
+          "|switch|p1a: Typhlosion|Typhlosion-Hisui, L83, M|124/257"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          275
+        ],
+        "speed": [
+          180,
+          203
+        ],
+        "visible": [
+          "Aeroblast"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        5,
+        3
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130049 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130052,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 5,
+      "actor": "Archaludon",
+      "target": "Zapdos",
+      "base": "Luxray",
+      "alternative": "Kingdra",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 5,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Luxray|Luxray, L88, F|283/283",
+          "|switch|p1a: Luxray|Luxray, L88, F|283/283"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 5,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Kingdra|Kingdra, L84, M|263/263",
+          "|switch|p1a: Kingdra|Kingdra, L84, M|263/263"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          160
+        ],
+        "speed": [
+          175,
+          201
+        ],
+        "visible": [
+          "Hurricane",
+          "Heat Wave"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        2,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130052 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130055,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 7,
+      "actor": "Okidogi",
+      "target": "Duraludon",
+      "base": "Ninetales",
+      "alternative": "Perrserker",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 7,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Ninetales|Ninetales, L85, M|263/263",
+          "|switch|p1a: Ninetales|Ninetales, L85, M|263/263"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 7,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Perrserker|Perrserker, L89, F|269/269",
+          "|switch|p1a: Perrserker|Perrserker, L89, F|269/269"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          159
+        ],
+        "speed": [
+          168,
+          187
+        ],
+        "visible": [
+          "Flash Cannon"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        3,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130055 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130056,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 2,
+      "actor": "Moltres",
+      "target": "Garchomp",
+      "base": "Gastrodon",
+      "alternative": "Pelipper",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 2,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Gastrodon|Gastrodon, L86, M|331/331",
+          "|switch|p1a: Gastrodon|Gastrodon, L86, M|331/331"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 2,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Pelipper|Pelipper, L86, M|243/243",
+          "|switch|p1a: Pelipper|Pelipper, L86, M|243/243"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          164
+        ],
+        "speed": [
+          192,
+          291
+        ],
+        "visible": [
+          "Swords Dance",
+          "Scale Shot"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        0,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130056 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130064,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 9,
+      "actor": "Kilowattrel",
+      "target": "Groudon",
+      "base": "Chi-Yu",
+      "alternative": "Spiritomb",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 9,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Chi-Yu|Chi-Yu, L77|211/211",
+          "|switch|p1a: Chi-Yu|Chi-Yu, L77|211/211"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 9,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Spiritomb|Spiritomb, L89, F|234/234",
+          "|switch|p1a: Spiritomb|Spiritomb, L89, F|234/234"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          146
+        ],
+        "speed": [
+          255,
+          172
+        ],
+        "visible": [
+          "Precipice Blades",
+          "Swords Dance",
+          "Stone Edge"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        2,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130064 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130068,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 4,
+      "actor": "Roaring Moon",
+      "target": "Iron Treads",
+      "base": "Bellossom",
+      "alternative": "Dragapult",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 4,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Bellossom|Bellossom, L84, F|263/263",
+          "|switch|p1a: Bellossom|Bellossom, L84, F|263/263"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 4,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Dragapult|Dragapult, L77, F|262/262",
+          "|switch|p1a: Dragapult|Dragapult, L77, F|262/262"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          161
+        ],
+        "speed": [
+          213,
+          208
+        ],
+        "visible": [
+          "Earthquake"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        2,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130068 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130068,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 20,
+      "actor": "Walking Wake",
+      "target": "Zangoose",
+      "base": "Groudon",
+      "alternative": "Dusknoir",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 20,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Groudon|Groudon, L72|263/263",
+          "|switch|p1a: Groudon|Groudon, L72|263/263",
+          "|switch|p2a: Porygon2|Porygon2, L81|155/270",
+          "|switch|p2a: Porygon2|Porygon2, L81|155/270",
+          "|-boost|p2a: Porygon2|spa|1"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 20,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Dusknoir|Dusknoir, L89, F|141/225",
+          "|switch|p1a: Dusknoir|Dusknoir, L89, F|141/225",
+          "|switch|p2a: Porygon2|Porygon2, L81|155/270",
+          "|switch|p2a: Porygon2|Porygon2, L81|155/270",
+          "|-boost|p2a: Porygon2|spa|1"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          0
+        ],
+        "speed": [
+          218,
+          202
+        ],
+        "visible": [
+          "Facade"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        4,
+        4
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130068 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130073,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 15,
+      "actor": "Basculegion-F",
+      "target": "Kleavor",
+      "base": "Oricorio-Sensu",
+      "alternative": "Mewtwo",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 15,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Oricorio|Oricorio-Sensu, L85, F|266/266",
+          "|switch|p1a: Oricorio|Oricorio-Sensu, L85, F|266/266"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 15,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Mewtwo|Mewtwo, L72|272/272",
+          "|switch|p1a: Mewtwo|Mewtwo, L72|272/272"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          141
+        ],
+        "speed": [
+          177,
+          178
+        ],
+        "visible": [
+          "X-Scissor"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        5,
+        5
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130073 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130077,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 1,
+      "actor": "Swalot",
+      "target": "Veluza",
+      "base": "Kingdra",
+      "alternative": "Scovillain",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 1,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Kingdra|Kingdra, L84, M|263/263",
+          "|switch|p1a: Kingdra|Kingdra, L84, M|263/263"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 1,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Scovillain|Scovillain, L91, M|266/266",
+          "|switch|p1a: Scovillain|Scovillain, L91, M|266/266"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          292
+        ],
+        "speed": [
+          150,
+          168
+        ],
+        "visible": [
+          "Psycho Cut"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        1,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130077 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130077,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 7,
+      "actor": "Veluza",
+      "target": "Kingdra",
+      "base": "Toxapex",
+      "alternative": "Raikou",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 7,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Toxapex|Toxapex, L82, M|216/216",
+          "|switch|p1a: Toxapex|Toxapex, L82, M|216/216"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 7,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Raikou|Raikou, L82|282/282",
+          "|switch|p1a: Raikou|Raikou, L82|282/282"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          31
+        ],
+        "speed": [
+          168,
+          191
+        ],
+        "visible": [
+          "Draco Meteor"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        1,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130077 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130080,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 4,
+      "actor": "Bronzong",
+      "target": "Bruxish",
+      "base": "Amoonguss",
+      "alternative": "Pawmot",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 4,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Amoonguss|Amoonguss, L82, F|321/321",
+          "|switch|p1a: Amoonguss|Amoonguss, L82, F|321/321"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 4,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Pawmot|Pawmot, L80, F|243/243",
+          "|switch|p1a: Pawmot|Pawmot, L80, F|243/243"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          220
+        ],
+        "speed": [
+          108,
+          205
+        ],
+        "visible": [
+          "Wave Crash"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        4,
+        4
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130080 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130082,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 8,
+      "actor": "Zapdos",
+      "target": "Coalossal",
+      "base": "Iron Leaves",
+      "alternative": "Morpeko",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 8,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Iron Leaves|Iron Leaves, L80|275/275",
+          "|switch|p1a: Iron Leaves|Iron Leaves, L80|275/275"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 8,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Morpeko|Morpeko, L88, M|245/245",
+          "|switch|p1a: Morpeko|Morpeko, L88, M|245/245"
+        ]
+      },
+      "public": {
+        "hp": [
+          112,
+          327
+        ],
+        "speed": [
+          201,
+          104
+        ],
+        "visible": []
+      },
+      "effect": -2,
+      "switches": [
+        1,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130082 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130084,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 10,
+      "actor": "Goodra",
+      "target": "Azumarill",
+      "base": "Vigoroth",
+      "alternative": "Ogerpon-Wellspring",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 10,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Vigoroth|Vigoroth, L85, F|275/275",
+          "|switch|p1a: Vigoroth|Vigoroth, L85, F|275/275"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 10,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Ogerpon|Ogerpon-Wellspring, L76, F|247/247",
+          "|switch|p1a: Ogerpon|Ogerpon-Wellspring, L76, F|247/247"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          78
+        ],
+        "speed": [
+          185,
+          129
+        ],
+        "visible": [
+          "Play Rough",
+          "Liquidation",
+          "Aqua Jet"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        2,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130084 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130085,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 8,
+      "actor": "Weavile",
+      "target": "Milotic",
+      "base": "Klefki",
+      "alternative": "Crawdaunt",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 8,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Klefki|Klefki, L84, F|233/233",
+          "|switch|p1a: Klefki|Klefki, L84, F|233/233"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 8,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Crawdaunt|Crawdaunt, L84, M|243/243",
+          "|switch|p1a: Crawdaunt|Crawdaunt, L84, M|243/243"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          6
+        ],
+        "speed": [
+          243,
+          182
+        ],
+        "visible": [
+          "Ice Beam"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        2,
+        3
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130085 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130086,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 3,
+      "actor": "Metagross",
+      "target": "Iron Jugulis",
+      "base": "Infernape",
+      "alternative": "Gardevoir",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 3,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Infernape|Infernape, L82, M|259/259",
+          "|switch|p1a: Infernape|Infernape, L82, M|259/259"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 3,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Gardevoir|Gardevoir, L83, M|249/249",
+          "|switch|p1a: Gardevoir|Gardevoir, L83, M|249/249"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          271
+        ],
+        "speed": [
+          156,
+          211
+        ],
+        "visible": [
+          "Dark Pulse"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        1,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130086 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130088,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 6,
+      "actor": "Latios",
+      "target": "Swanna",
+      "base": "Avalugg",
+      "alternative": "Enamorus-Therian",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 6,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Avalugg|Avalugg, L89, M|314/314",
+          "|switch|p1a: Avalugg|Avalugg, L89, M|314/314"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 6,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Enamorus|Enamorus-Therian, L83, F|259/259",
+          "|switch|p1a: Enamorus|Enamorus-Therian, L83, F|259/259"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          137
+        ],
+        "speed": [
+          217,
+          225
+        ],
+        "visible": [
+          "Brave Bird"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        1,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130088 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130090,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 11,
+      "actor": "Eelektross",
+      "target": "Meloetta-Pirouette",
+      "base": "Eternatus",
+      "alternative": "Tauros-Paldea-Combat",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 11,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Eternatus|Eternatus, L69|308/308",
+          "|switch|p1a: Eternatus|Eternatus, L69|308/308"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 11,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Tauros|Tauros-Paldea-Combat, L82, M|257/257",
+          "|switch|p1a: Tauros|Tauros-Paldea-Combat, L82, M|257/257"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          185
+        ],
+        "speed": [
+          137,
+          257
+        ],
+        "visible": [
+          "Relic Song",
+          "Close Combat"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        4,
+        3
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130090 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130093,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 4,
+      "actor": "Oricorio-Pom-Pom",
+      "target": "Espeon",
+      "base": "Greedent",
+      "alternative": "Eiscue",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 4,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Greedent|Greedent, L86, M|347/347",
+          "|switch|p1a: Greedent|Greedent, L86, M|347/347"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 4,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Eiscue|Eiscue, L88, F|274/274",
+          "|switch|p1a: Eiscue|Eiscue, L88, F|274/274"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          60
+        ],
+        "speed": [
+          200,
+          233
+        ],
+        "visible": [
+          "Calm Mind",
+          "Psychic"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        1,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130093 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130095,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 7,
+      "actor": "Enamorus-Therian",
+      "target": "Snorlax",
+      "base": "Blaziken",
+      "alternative": "Basculegion-F",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 7,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Blaziken|Blaziken, L76, M|247/247",
+          "|switch|p1a: Blaziken|Blaziken, L76, M|247/247"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 7,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Basculegion|Basculegion-F, L83, F|335/335",
+          "|switch|p1a: Basculegion|Basculegion-F, L83, F|335/335"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          397
+        ],
+        "speed": [
+          124,
+          96
+        ],
+        "visible": []
+      },
+      "effect": -2,
+      "switches": [
+        1,
+        5
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130095 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130096,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 9,
+      "actor": "Arcanine",
+      "target": "Diancie",
+      "base": "Regirock",
+      "alternative": "Rillaboom",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 9,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Regirock|Regirock, L83|268/268",
+          "|switch|p1a: Regirock|Regirock, L83|268/268"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 9,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Rillaboom|Rillaboom, L79, F|61/288",
+          "|switch|p1a: Rillaboom|Rillaboom, L79, F|61/288"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          195
+        ],
+        "speed": [
+          208,
+          129
+        ],
+        "visible": [
+          "Diamond Storm"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        3,
+        3
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130096 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130097,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 9,
+      "actor": "Golduck",
+      "target": "Slither Wing",
+      "base": "Slaking",
+      "alternative": "Ceruledge",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 9,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Slaking|Slaking, L84, M|389/389",
+          "|switch|p1a: Slaking|Slaking, L84, M|389/389",
+          "|switch|p2a: Uxie|Uxie, L83|206/260",
+          "|switch|p2a: Uxie|Uxie, L83|206/260"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 9,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Ceruledge|Ceruledge, L78, F|245/245",
+          "|switch|p1a: Ceruledge|Ceruledge, L78, F|245/245",
+          "|switch|p2a: Uxie|Uxie, L83|206/260",
+          "|switch|p2a: Uxie|Uxie, L83|206/260"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          0
+        ],
+        "speed": [
+          204,
+          178
+        ],
+        "visible": [
+          "Close Combat"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        1,
+        0
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130097 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130098,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 7,
+      "actor": "Thundurus-Therian",
+      "target": "Arboliva",
+      "base": "Slowking-Galar",
+      "alternative": "Porygon2",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 7,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Slowking|Slowking-Galar, L85, M|300/300",
+          "|switch|p1a: Slowking|Slowking-Galar, L85, M|300/300"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 7,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Porygon2|Porygon2, L81|270/270",
+          "|switch|p1a: Porygon2|Porygon2, L81|270/270",
+          "|-boost|p1a: Porygon2|atk|1"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          257
+        ],
+        "speed": [
+          208,
+          123
+        ],
+        "visible": [
+          "Hyper Voice"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        3,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130098 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130099,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 9,
+      "actor": "Piloswine",
+      "target": "Kommo-o",
+      "base": "Rayquaza",
+      "alternative": "Ceruledge",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 9,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Rayquaza|Rayquaza, L72|270/270",
+          "|switch|p1a: Rayquaza|Rayquaza, L72|270/270"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 9,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Ceruledge|Ceruledge, L78, M|245/245",
+          "|switch|p1a: Ceruledge|Ceruledge, L78, M|245/245"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          242
+        ],
+        "speed": [
+          134,
+          175
+        ],
+        "visible": [
+          "Iron Head"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        1,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130099 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130102,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 10,
+      "actor": "Raikou",
+      "target": "Gumshoos",
+      "base": "Vigoroth",
+      "alternative": "Gumshoos",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 10,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Vigoroth|Vigoroth, L85, M|275/275",
+          "|switch|p1a: Vigoroth|Vigoroth, L85, M|275/275"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 10,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Gumshoos|Gumshoos, L95, M|321/321",
+          "|switch|p1a: Gumshoos|Gumshoos, L95, M|321/321"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          146
+        ],
+        "speed": [
+          236,
+          139
+        ],
+        "visible": [
+          "Earthquake"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        3,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130102 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130102,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 1,
+      "actor": "Slither Wing",
+      "target": "Shaymin-Sky",
+      "base": "Eelektross",
+      "alternative": "Cryogonal",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 1,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Eelektross|Eelektross, L87, F|290/290",
+          "|switch|p1a: Eelektross|Eelektross, L87, F|290/290"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 1,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Cryogonal|Cryogonal, L89|287/287",
+          "|switch|p1a: Cryogonal|Cryogonal, L89|287/287"
+        ]
+      },
+      "public": {
+        "hp": [
+          30,
+          157
+        ],
+        "speed": [
+          178,
+          228
+        ],
+        "visible": [
+          "Air Slash"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        2,
+        3
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130102 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130103,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 6,
+      "actor": "Regice",
+      "target": "Samurott-Hisui",
+      "base": "Salamence",
+      "alternative": "Flamigo",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 6,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Salamence|Salamence, L77, M|273/273",
+          "|switch|p1a: Salamence|Salamence, L77, M|273/273"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 6,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Flamigo|Flamigo, L82, M|243/269",
+          "|switch|p1a: Flamigo|Flamigo, L82, M|243/269"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          195
+        ],
+        "speed": [
+          138,
+          175
+        ],
+        "visible": [
+          "Sacred Sword"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        1,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130103 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130109,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 2,
+      "actor": "Keldeo-Resolute",
+      "target": "Sinistcha",
+      "base": "Spectrier",
+      "alternative": "Magcargo",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 2,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Spectrier|Spectrier, L75|274/274",
+          "|switch|p1a: Spectrier|Spectrier, L75|274/274"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 2,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Magcargo|Magcargo, L95, F|268/268",
+          "|switch|p1a: Magcargo|Magcargo, L95, F|268/268"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          254
+        ],
+        "speed": [
+          216,
+          164
+        ],
+        "visible": [
+          "Calm Mind",
+          "Matcha Gotcha"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        1,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130109 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130110,
+      "mirror": 0,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 5,
+      "actor": "Golurk",
+      "target": "Squawkabilly",
+      "base": "Sylveon",
+      "alternative": "Kingdra",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 5,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Sylveon|Sylveon, L85, F|300/300",
+          "|switch|p1a: Sylveon|Sylveon, L85, F|300/300"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 5,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Kingdra|Kingdra, L84, M|263/263",
+          "|switch|p1a: Kingdra|Kingdra, L84, M|263/263"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          163
+        ],
+        "speed": [
+          145,
+          205
+        ],
+        "visible": [
+          "Brave Bird"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        0,
+        0
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130110 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130112,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 10,
+      "actor": "Overqwil",
+      "target": "Iron Hands",
+      "base": "Sableye",
+      "alternative": "Mudsdale",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 10,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Sableye|Sableye, L87, M|229/229",
+          "|switch|p1a: Sableye|Sableye, L87, M|229/229",
+          "|switch|p2a: Weavile|Weavile, L79, F|240/240",
+          "|switch|p2a: Weavile|Weavile, L79, F|240/240"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 10,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Mudsdale|Mudsdale, L82, F|298/298",
+          "|switch|p1a: Mudsdale|Mudsdale, L82, F|298/298",
+          "|switch|p2a: Weavile|Weavile, L79, F|240/240",
+          "|switch|p2a: Weavile|Weavile, L79, F|240/240"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          0
+        ],
+        "speed": [
+          187,
+          125
+        ],
+        "visible": [
+          "Swords Dance",
+          "Wild Charge"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        3,
+        3
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130112 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130119,
+      "mirror": 1,
+      "scenario": "normal",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 4,
+      "actor": "Scovillain",
+      "target": "Baxcalibur",
+      "base": "Hydreigon",
+      "alternative": "Blastoise",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 4,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Hydreigon|Hydreigon, L79, F|275/275",
+          "|switch|p1a: Hydreigon|Hydreigon, L79, F|275/275"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 4,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Blastoise|Blastoise, L80, M|258/258",
+          "|switch|p1a: Blastoise|Blastoise, L80, M|258/258"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          38
+        ],
+        "speed": [
+          188,
+          174
+        ],
+        "visible": [
+          "Earthquake"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        0,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130119 1 normal reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130001,
+      "mirror": 1,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 18,
+      "actor": "Dragapult",
+      "target": "Regieleki",
+      "base": "Beartic",
+      "alternative": "Zangoose",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 18,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Beartic|Beartic, L91, M|321/321",
+          "|switch|p1a: Beartic|Beartic, L91, M|321/321"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 18,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Zangoose|Zangoose, L85, M|263/263",
+          "|switch|p1a: Zangoose|Zangoose, L85, M|263/263"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          189
+        ],
+        "speed": [
+          263,
+          362
+        ],
+        "visible": [
+          "Shadow Ball"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        1,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130001 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130002,
+      "mirror": 0,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 4,
+      "actor": "Copperajah",
+      "target": "Komala",
+      "base": "Palafin",
+      "alternative": "Conkeldurr",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 4,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Palafin|Palafin, L77, F|281/281",
+          "|switch|p1a: Palafin|Palafin, L77, F|281/281"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 4,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Conkeldurr|Conkeldurr, L80, M|299/299",
+          "|switch|p1a: Conkeldurr|Conkeldurr, L80, M|299/299"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          139
+        ],
+        "speed": [
+          101,
+          163
+        ],
+        "visible": [
+          "Close Combat"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        2,
+        0
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130002 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130003,
+      "mirror": 0,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 3,
+      "actor": "Skarmory",
+      "target": "Keldeo-Resolute",
+      "base": "Lugia",
+      "alternative": "Amoonguss",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 3,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Lugia|Lugia, L73|275/275",
+          "|switch|p1a: Lugia|Lugia, L73|275/275"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 3,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Amoonguss|Amoonguss, L82, M|321/321",
+          "|switch|p1a: Amoonguss|Amoonguss, L82, M|321/321"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          127
+        ],
+        "speed": [
+          158,
+          216
+        ],
+        "visible": [
+          "Nasty Plot",
+          "Focus Blast"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        2,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130003 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130006,
+      "mirror": 0,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 5,
+      "actor": "Lycanroc",
+      "target": "Falinks",
+      "base": "Ribombee",
+      "alternative": "Chandelure",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 5,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Ribombee|Ribombee, L83, M|235/235",
+          "|switch|p1a: Ribombee|Ribombee, L83, M|235/235"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 5,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Chandelure|Chandelure, L83, F|61/235",
+          "|switch|p1a: Chandelure|Chandelure, L83, F|61/235"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          106
+        ],
+        "speed": [
+          242,
+          174
+        ],
+        "visible": [
+          "Close Combat"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        3,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130006 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130008,
+      "mirror": 1,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 5,
+      "actor": "Galvantula",
+      "target": "Slither Wing",
+      "base": "Falinks",
+      "alternative": "Staraptor",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 5,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Falinks|Falinks, L84|246/246",
+          "|switch|p1a: Falinks|Falinks, L84|246/246"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 5,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Staraptor|Staraptor, L79, F|247/263",
+          "|switch|p1a: Staraptor|Staraptor, L79, F|247/263"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          178
+        ],
+        "speed": [
+          224,
+          267
+        ],
+        "visible": [
+          "Close Combat",
+          "No Retreat"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        2,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130008 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130013,
+      "mirror": 1,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 6,
+      "actor": "Gengar",
+      "target": "Tauros",
+      "base": "Toedscruel",
+      "alternative": "Golurk",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 6,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Toedscruel|Toedscruel, L87, F|281/281",
+          "|switch|p1a: Toedscruel|Toedscruel, L87, F|281/281"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 6,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Golurk|Golurk, L87|297/297",
+          "|switch|p1a: Golurk|Golurk, L87|297/297"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          102
+        ],
+        "speed": [
+          225,
+          228
+        ],
+        "visible": [
+          "Earthquake"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        1,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130013 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130014,
+      "mirror": 0,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 2,
+      "actor": "Sylveon",
+      "target": "Ho-Oh",
+      "base": "Sneasler",
+      "alternative": "Deoxys",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 2,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Sneasler|Sneasler, L74, F|240/240",
+          "|switch|p1a: Sneasler|Sneasler, L74, F|240/240"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 2,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Deoxys|Deoxys, L74|196/196",
+          "|switch|p1a: Deoxys|Deoxys, L74|196/196"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          158
+        ],
+        "speed": [
+          151,
+          169
+        ],
+        "visible": [
+          "Gunk Shot"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        1,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130014 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130015,
+      "mirror": 1,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 20,
+      "actor": "Basculin",
+      "target": "Toxapex",
+      "base": "Exeggutor",
+      "alternative": "Basculegion-F",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 20,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Exeggutor|Exeggutor, L89, F|312/312",
+          "|switch|p1a: Exeggutor|Exeggutor, L89, F|312/312"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 20,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Basculegion|Basculegion-F, L83, F|335/335",
+          "|switch|p1a: Basculegion|Basculegion-F, L83, F|335/335"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          121
+        ],
+        "speed": [
+          218,
+          105
+        ],
+        "visible": [
+          "Coil",
+          "Earthquake"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        4,
+        3
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130015 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130017,
+      "mirror": 0,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 26,
+      "actor": "Rotom-Wash",
+      "target": "Darkrai",
+      "base": "Skarmory",
+      "alternative": "Sylveon",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 26,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Skarmory|Skarmory, L80, M|235/235",
+          "|switch|p1a: Skarmory|Skarmory, L80, M|235/235"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 26,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Sylveon|Sylveon, L85, M|127/300 brn",
+          "|switch|p1a: Sylveon|Sylveon, L85, M|127/300 brn"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          16
+        ],
+        "speed": [
+          188,
+          237
+        ],
+        "visible": [
+          "Draco Meteor"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        3,
+        3
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130017 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130023,
+      "mirror": 0,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 25,
+      "actor": "Sylveon",
+      "target": "Zarude-Dada",
+      "base": "Tentacruel",
+      "alternative": "Crabominable",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 25,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Tentacruel|Tentacruel, L84, F|272/272",
+          "|switch|p1a: Tentacruel|Tentacruel, L84, F|272/272"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 25,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Crabominable|Crabominable, L90, F|65/321",
+          "|switch|p1a: Crabominable|Crabominable, L90, F|65/321"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          160
+        ],
+        "speed": [
+          151,
+          206
+        ],
+        "visible": [
+          "Origin Pulse",
+          "Calm Mind",
+          "Ice Beam",
+          "Thunder"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        5,
+        5
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130023 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130025,
+      "mirror": 0,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 4,
+      "actor": "Victreebel",
+      "target": "Scream Tail",
+      "base": "Dusknoir",
+      "alternative": "Klefki",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 4,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Dusknoir|Dusknoir, L89, F|225/225",
+          "|switch|p1a: Dusknoir|Dusknoir, L89, F|225/225"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 4,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Klefki|Klefki, L84, F|233/233",
+          "|switch|p1a: Klefki|Klefki, L84, F|233/233"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          144
+        ],
+        "speed": [
+          177,
+          235
+        ],
+        "visible": [
+          "Zen Headbutt"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        2,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130025 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130027,
+      "mirror": 1,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 16,
+      "actor": "Persian",
+      "target": "Araquanid",
+      "base": "Volbeat",
+      "alternative": "Dragalge",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 16,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Volbeat|Volbeat, L90, M|263/263",
+          "|switch|p1a: Volbeat|Volbeat, L90, M|263/263"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 16,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Dragalge|Dragalge, L88, F|108/258",
+          "|switch|p1a: Dragalge|Dragalge, L88, F|108/258"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          156
+        ],
+        "speed": [
+          264,
+          116
+        ],
+        "visible": [
+          "Lunge"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        4,
+        6
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130027 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130038,
+      "mirror": 0,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 3,
+      "actor": "Mabosstiff",
+      "target": "Keldeo-Resolute",
+      "base": "Vikavolt",
+      "alternative": "Quaquaval",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 3,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Vikavolt|Vikavolt, L83, M|263/263",
+          "|switch|p1a: Vikavolt|Vikavolt, L83, M|263/263"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 3,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Quaquaval|Quaquaval, L79, M|264/264",
+          "|switch|p1a: Quaquaval|Quaquaval, L79, M|264/264"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          219
+        ],
+        "speed": [
+          195,
+          216
+        ],
+        "visible": [
+          "Close Combat",
+          "Mach Punch"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        2,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130038 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130038,
+      "mirror": 1,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 20,
+      "actor": "Ursaring",
+      "target": "Piloswine",
+      "base": "Jumpluff",
+      "alternative": "Passimian",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 20,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Jumpluff|Jumpluff, L87, M|271/271",
+          "|switch|p1a: Jumpluff|Jumpluff, L87, M|271/271"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 20,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Passimian|Passimian, L83, M|302/302",
+          "|switch|p1a: Passimian|Passimian, L83, M|302/302"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          96
+        ],
+        "speed": [
+          141,
+          134
+        ],
+        "visible": [
+          "Calm Mind",
+          "Secret Sword"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        2,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130038 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130043,
+      "mirror": 0,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 4,
+      "actor": "Landorus",
+      "target": "Carbink",
+      "base": "Weezing",
+      "alternative": "Deoxys-Attack",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 4,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Weezing|Weezing, L88, F|258/258",
+          "|switch|p1a: Weezing|Weezing, L88, F|258/258"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 4,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Deoxys|Deoxys-Attack, L72|191/191",
+          "|switch|p1a: Deoxys|Deoxys-Attack, L72|191/191"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          236
+        ],
+        "speed": [
+          195,
+          141
+        ],
+        "visible": [
+          "Surf"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        0,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130043 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130046,
+      "mirror": 1,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 8,
+      "actor": "Archaludon",
+      "target": "Luxray",
+      "base": "Infernape",
+      "alternative": "Malamar",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 8,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Infernape|Infernape, L82, M|259/259",
+          "|switch|p1a: Infernape|Infernape, L82, M|259/259"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 8,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Malamar|Malamar, L82, M|275/275",
+          "|switch|p1a: Malamar|Malamar, L82, M|275/275"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          128
+        ],
+        "speed": [
+          175,
+          173
+        ],
+        "visible": [
+          "Earthquake"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        1,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130046 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130047,
+      "mirror": 1,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 14,
+      "actor": "Dusknoir",
+      "target": "Slither Wing",
+      "base": "Espeon",
+      "alternative": "Regidrago",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 14,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p2a: Zapdos|Zapdos, L78|268/268",
+          "|switch|p2a: Zapdos|Zapdos, L78|268/268",
+          "|switch|p1a: Espeon|Espeon, L84, M|222/246",
+          "|switch|p1a: Espeon|Espeon, L84, M|222/246"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 14,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p2a: Zapdos|Zapdos, L78|268/268",
+          "|switch|p2a: Zapdos|Zapdos, L78|268/268",
+          "|switch|p1a: Regidrago|Regidrago, L77|340/435",
+          "|switch|p1a: Regidrago|Regidrago, L77|340/435"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          0
+        ],
+        "speed": [
+          131,
+          178
+        ],
+        "visible": [
+          "Swords Dance",
+          "Brave Bird"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        1,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130047 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130049,
+      "mirror": 1,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 7,
+      "actor": "Quagsire",
+      "target": "Comfey",
+      "base": "Lugia",
+      "alternative": "Vivillon-Tundra",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 7,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Lugia|Lugia, L73|275/275",
+          "|switch|p1a: Lugia|Lugia, L73|275/275"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 7,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Vivillon|Vivillon-Tundra, L83, F|268/268",
+          "|switch|p1a: Vivillon|Vivillon-Tundra, L83, F|268/268"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          81
+        ],
+        "speed": [
+          107,
+          219
+        ],
+        "visible": [
+          "Nasty Plot",
+          "Focus Blast"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        0,
+        0
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130049 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130054,
+      "mirror": 0,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 17,
+      "actor": "Blastoise",
+      "target": "Slowking",
+      "base": "Snorlax",
+      "alternative": "Archaludon",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 17,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Snorlax|Snorlax, L82, M|397/397",
+          "|switch|p1a: Snorlax|Snorlax, L82, M|397/397"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 17,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Archaludon|Archaludon, L77, M|265/265",
+          "|switch|p1a: Archaludon|Archaludon, L77, M|265/265"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          238
+        ],
+        "speed": [
+          171,
+          103
+        ],
+        "visible": [
+          "Nasty Plot",
+          "Dark Pulse",
+          "Alluring Voice",
+          "Psyshock"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        3,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130054 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130059,
+      "mirror": 1,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 27,
+      "actor": "Regice",
+      "target": "Kleavor",
+      "base": "Girafarig",
+      "alternative": "Gholdengo",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 27,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Girafarig|Girafarig, L89, M|269/269",
+          "|switch|p1a: Girafarig|Girafarig, L89, M|269/269"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 27,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Gholdengo|Gholdengo, L77|261/261",
+          "|switch|p1a: Gholdengo|Gholdengo, L77|261/261"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          105
+        ],
+        "speed": [
+          138,
+          178
+        ],
+        "visible": [
+          "Strength Sap",
+          "Acrobatics"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        2,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130059 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130063,
+      "mirror": 0,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 1,
+      "actor": "Whimsicott",
+      "target": "Delphox",
+      "base": "Froslass",
+      "alternative": "Eelektross",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 1,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Froslass|Froslass, L87, F|263/263",
+          "|switch|p1a: Froslass|Froslass, L87, F|263/263"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 1,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Eelektross|Eelektross, L87, F|290/290",
+          "|switch|p1a: Eelektross|Eelektross, L87, F|290/290"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          171
+        ],
+        "speed": [
+          243,
+          223
+        ],
+        "visible": [
+          "Malignant Chain"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        2,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130063 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130064,
+      "mirror": 1,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 4,
+      "actor": "Palkia-Origin",
+      "target": "Spiritomb",
+      "base": "Solgaleo",
+      "alternative": "Groudon",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 4,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Solgaleo|Solgaleo, L74|325/325",
+          "|switch|p1a: Solgaleo|Solgaleo, L74|325/325"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 4,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Groudon|Groudon, L72|263/263",
+          "|switch|p1a: Groudon|Groudon, L72|263/263"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          84
+        ],
+        "speed": [
+          215,
+          113
+        ],
+        "visible": [
+          "Outrage"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        2,
+        5
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130064 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130073,
+      "mirror": 1,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 11,
+      "actor": "Tentacruel",
+      "target": "Chien-Pao",
+      "base": "Krookodile",
+      "alternative": "Salazzle",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 11,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Krookodile|Krookodile, L79, M|280/280",
+          "|switch|p1a: Krookodile|Krookodile, L79, M|280/280"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 11,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Salazzle|Salazzle, L83, F|46/249",
+          "|switch|p1a: Salazzle|Salazzle, L83, F|46/249"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          104
+        ],
+        "speed": [
+          216,
+          236
+        ],
+        "visible": [
+          "Knock Off"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        3,
+        3
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130073 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130077,
+      "mirror": 1,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 6,
+      "actor": "Sneasler",
+      "target": "Kingdra",
+      "base": "Eiscue",
+      "alternative": "Komala",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 6,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Eiscue|Eiscue, L88, M|274/274",
+          "|switch|p1a: Eiscue|Eiscue, L88, M|274/274"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 6,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Komala|Komala, L87, F|255/255",
+          "|switch|p1a: Komala|Komala, L87, F|255/255"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          133
+        ],
+        "speed": [
+          221,
+          95
+        ],
+        "visible": [
+          "Knock Off",
+          "Earthquake"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        1,
+        0
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130077 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130078,
+      "mirror": 0,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 3,
+      "actor": "Emboar",
+      "target": "Infernape",
+      "base": "Ludicolo",
+      "alternative": "Tentacruel",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 3,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Ludicolo|Ludicolo, L90, F|290/290",
+          "|switch|p1a: Ludicolo|Ludicolo, L90, F|290/290"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 3,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Tentacruel|Tentacruel, L84, F|272/272",
+          "|switch|p1a: Tentacruel|Tentacruel, L84, F|272/272"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          234
+        ],
+        "speed": [
+          157,
+          224
+        ],
+        "visible": [
+          "Hydro Pump"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        2,
+        2
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130078 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130080,
+      "mirror": 0,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 7,
+      "actor": "Bruxish",
+      "target": "Farigiraf",
+      "base": "Flamigo",
+      "alternative": "Dedenne",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 7,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Flamigo|Flamigo, L82, F|269/269",
+          "|switch|p1a: Flamigo|Flamigo, L82, F|269/269"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 7,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Dedenne|Dedenne, L88, F|261/261",
+          "|switch|p1a: Dedenne|Dedenne, L88, F|261/261"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          252
+        ],
+        "speed": [
+          205,
+          158
+        ],
+        "visible": [
+          "Lunge"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        3,
+        4
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130080 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130081,
+      "mirror": 1,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 5,
+      "actor": "Basculin-Blue-Striped",
+      "target": "Copperajah",
+      "base": "Spidops",
+      "alternative": "Lunala",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 5,
+        "dmg": 35,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Spidops|Spidops, L96, M|271/271",
+          "|switch|p1a: Spidops|Spidops, L96, M|271/271",
+          "|move|p2a: Copperajah|Close Combat|p1a: Spidops"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 5,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Lunala|Lunala, L70|308/308",
+          "|switch|p1a: Lunala|Lunala, L70|308/308",
+          "|move|p2a: Copperajah|Close Combat|p1a: Lunala",
+          "|-immune|p1a: Lunala"
+        ]
+      },
+      "public": {
+        "hp": [
+          261,
+          112
+        ],
+        "speed": [
+          218,
+          101
+        ],
+        "visible": [
+          "Swords Dance"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        3,
+        3
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130081 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130085,
+      "mirror": 0,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 3,
+      "actor": "Solgaleo",
+      "target": "Lycanroc-Midnight",
+      "base": "Farigiraf",
+      "alternative": "Crawdaunt",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 3,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Farigiraf|Farigiraf, L89, M|358/358",
+          "|switch|p1a: Farigiraf|Farigiraf, L89, M|358/358"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 3,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Crawdaunt|Crawdaunt, L84, M|243/243",
+          "|switch|p1a: Crawdaunt|Crawdaunt, L84, M|243/243"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          264
+        ],
+        "speed": [
+          187,
+          195
+        ],
+        "visible": [
+          "Coil",
+          "Earthquake"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        3,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130085 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130089,
+      "mirror": 0,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 6,
+      "actor": "Granbull",
+      "target": "Regice",
+      "base": "Necrozma-Dawn-Wings",
+      "alternative": "Klawf",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 6,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Necrozma|Necrozma-Dawn-Wings, L76|272/272",
+          "|switch|p1a: Necrozma|Necrozma-Dawn-Wings, L76|272/272"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 6,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Klawf|Klawf, L90, F|272/272",
+          "|switch|p1a: Klawf|Klawf, L90, F|272/272"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          85
+        ],
+        "speed": [
+          129,
+          345
+        ],
+        "visible": [
+          "Quiver Dance",
+          "Revelation Dance"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        2,
+        3
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130089 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130091,
+      "mirror": 0,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 10,
+      "actor": "Grafaiai",
+      "target": "Spidops",
+      "base": "Giratina",
+      "alternative": "Clodsire",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 10,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Giratina|Giratina, L75|349/349",
+          "|switch|p1a: Giratina|Giratina, L75|349/349"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 10,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Clodsire|Clodsire, L81, F|343/343",
+          "|switch|p1a: Clodsire|Clodsire, L81, F|343/343"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          64
+        ],
+        "speed": [
+          238,
+          122
+        ],
+        "visible": [
+          "Swords Dance",
+          "Knock Off"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        2,
+        5
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130091 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130095,
+      "mirror": 1,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 2,
+      "actor": "Urshifu-Rapid-Strike",
+      "target": "Altaria",
+      "base": "Snorlax",
+      "alternative": "Magnezone",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 2,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Snorlax|Snorlax, L82, M|397/397",
+          "|switch|p1a: Snorlax|Snorlax, L82, M|397/397"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 2,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Magnezone|Magnezone, L84|255/255",
+          "|switch|p1a: Magnezone|Magnezone, L84|255/255"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          101
+        ],
+        "speed": [
+          189,
+          193
+        ],
+        "visible": []
+      },
+      "effect": -2,
+      "switches": [
+        1,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130095 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130097,
+      "mirror": 1,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 9,
+      "actor": "Golduck",
+      "target": "Uxie",
+      "base": "Pincurchin",
+      "alternative": "Gumshoos",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 9,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Pincurchin|Pincurchin, F|258/258",
+          "|switch|p1a: Pincurchin|Pincurchin, F|258/258"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 9,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Gumshoos|Gumshoos, L95, M|321/321",
+          "|switch|p1a: Gumshoos|Gumshoos, L95, M|321/321"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          127
+        ],
+        "speed": [
+          204,
+          205
+        ],
+        "visible": [
+          "Nasty Plot",
+          "Dark Pulse"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        1,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130097 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130099,
+      "mirror": 1,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 8,
+      "actor": "Sunflora",
+      "target": "Rayquaza",
+      "base": "Kommo-o",
+      "alternative": "Glaceon",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 8,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p2a: Ceruledge|Ceruledge, L78, M|245/245",
+          "|switch|p2a: Ceruledge|Ceruledge, L78, M|245/245",
+          "|switch|p1a: Kommo-o|Kommo-o, L77, M|242/242",
+          "|switch|p1a: Kommo-o|Kommo-o, L77, M|242/242"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 8,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p2a: Ceruledge|Ceruledge, L78, M|245/245",
+          "|switch|p2a: Ceruledge|Ceruledge, L78, M|245/245",
+          "|switch|p1a: Glaceon|Glaceon, L94, F|275/275",
+          "|switch|p1a: Glaceon|Glaceon, L94, F|275/275"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          0
+        ],
+        "speed": [
+          117,
+          179
+        ],
+        "visible": [
+          "Double-Edge"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        0,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130099 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130100,
+      "mirror": 0,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 12,
+      "actor": "Iron Valiant",
+      "target": "Primarina",
+      "base": "Sandaconda",
+      "alternative": "Snorlax",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 12,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Sandaconda|Sandaconda, L84, F|258/258",
+          "|switch|p1a: Sandaconda|Sandaconda, L84, F|258/258"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 12,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Snorlax|Snorlax, L82, F|397/397",
+          "|switch|p1a: Snorlax|Snorlax, L82, F|397/397"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          116
+        ],
+        "speed": [
+          226,
+          147
+        ],
+        "visible": []
+      },
+      "effect": -2,
+      "switches": [
+        0,
+        0
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130100 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130102,
+      "mirror": 1,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 20,
+      "actor": "Cryogonal",
+      "target": "Greninja",
+      "base": "Gumshoos",
+      "alternative": "Keldeo-Resolute",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 20,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Gumshoos|Gumshoos, L95, M|321/321",
+          "|switch|p1a: Gumshoos|Gumshoos, L95, M|321/321"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 20,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Keldeo|Keldeo-Resolute, L79|139/273",
+          "|switch|p1a: Keldeo|Keldeo-Resolute, L79|139/273"
+        ]
+      },
+      "public": {
+        "hp": [
+          95,
+          188
+        ],
+        "speed": [
+          238,
+          241
+        ],
+        "visible": [
+          "Bulk Up"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        7,
+        6
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130102 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130106,
+      "mirror": 0,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 16,
+      "actor": "Palafin",
+      "target": "Basculin-Blue-Striped",
+      "base": "Diancie",
+      "alternative": "Comfey",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 16,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Diancie|Diancie, L82|216/216",
+          "|switch|p1a: Diancie|Diancie, L82|216/216"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 16,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Comfey|Comfey, L85, M|157/225",
+          "|switch|p1a: Comfey|Comfey, L85, M|157/225"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          85
+        ],
+        "speed": [
+          199,
+          218
+        ],
+        "visible": [
+          "Body Press",
+          "Diamond Storm"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        2,
+        3
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130106 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130107,
+      "mirror": 1,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 1,
+      "actor": "Morpeko",
+      "target": "Porygon2",
+      "base": "Ampharos",
+      "alternative": "Sceptile",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 1,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Ampharos|Ampharos, L88, M|302/302",
+          "|switch|p1a: Ampharos|Ampharos, L88, M|302/302"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 1,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Sceptile|Sceptile, L87, M|264/264",
+          "|switch|p1a: Sceptile|Sceptile, L87, M|264/264"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          142
+        ],
+        "speed": [
+          221,
+          144
+        ],
+        "visible": [
+          "Close Combat"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        2,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130107 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130110,
+      "mirror": 1,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 3,
+      "actor": "Dragapult",
+      "target": "Meloetta",
+      "base": "Squawkabilly",
+      "alternative": "Scrafty",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 3,
+        "dmg": 29,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Squawkabilly|Squawkabilly, L85, M|278/278",
+          "|switch|p1a: Squawkabilly|Squawkabilly, L85, M|278/278",
+          "|move|p2a: Meloetta|Psychic|p1a: Squawkabilly",
+          "|-status|p1a: Squawkabilly|brn"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 3,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Scrafty|Scrafty, L83, F|244/244",
+          "|switch|p1a: Scrafty|Scrafty, L83, F|244/244",
+          "|move|p2a: Meloetta|Psychic|p1a: Scrafty",
+          "|-immune|p1a: Scrafty"
+        ]
+      },
+      "public": {
+        "hp": [
+          236,
+          155
+        ],
+        "speed": [
+          263,
+          195
+        ],
+        "visible": []
+      },
+      "effect": -2,
+      "switches": [
+        2,
+        3
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130110 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130112,
+      "mirror": 0,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 6,
+      "actor": "Iron Hands",
+      "target": "Scizor",
+      "base": "Lilligant",
+      "alternative": "Gumshoos",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 6,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Lilligant|Lilligant, L86, F|261/261",
+          "|switch|p1a: Lilligant|Lilligant, L86, F|261/261"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 6,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Gumshoos|Gumshoos, L95, F|321/321",
+          "|switch|p1a: Gumshoos|Gumshoos, L95, F|321/321"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          39
+        ],
+        "speed": [
+          125,
+          148
+        ],
+        "visible": [
+          "Swords Dance",
+          "Wild Charge"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        0,
+        0
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130112 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130112,
+      "mirror": 1,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 3,
+      "actor": "Scizor",
+      "target": "Iron Hands",
+      "base": "Oricorio",
+      "alternative": "Overqwil",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 3,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Oricorio|Oricorio, L84, M|263/263",
+          "|switch|p1a: Oricorio|Oricorio, L84, M|263/263"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 3,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Overqwil|Overqwil, L82, F|274/274",
+          "|switch|p1a: Overqwil|Overqwil, L82, F|274/274"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          323
+        ],
+        "speed": [
+          148,
+          125
+        ],
+        "visible": [
+          "Swords Dance",
+          "Play Rough",
+          "Close Combat"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        0,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130112 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130116,
+      "mirror": 1,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 6,
+      "actor": "Zoroark",
+      "target": "Arcanine",
+      "base": "Armarouge",
+      "alternative": "Ceruledge",
+      "status": "pierde → gana",
+      "resolvedBase": {
+        "turn": 6,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Armarouge|Armarouge, L80, M|267/267",
+          "|switch|p1a: Armarouge|Armarouge, L80, M|267/267"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 6,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Ceruledge|Ceruledge, L78, M|16/245",
+          "|switch|p1a: Ceruledge|Ceruledge, L78, M|16/245"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          243
+        ],
+        "speed": [
+          222,
+          208
+        ],
+        "visible": [
+          "Close Combat"
+        ]
+      },
+      "effect": 2,
+      "switches": [
+        2,
+        3
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130116 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    },
+    {
+      "seed": 448130119,
+      "mirror": 1,
+      "scenario": "remix",
+      "family": "Relevo obligatorio · cambio → cambio",
+      "turn": 10,
+      "actor": "Cloyster",
+      "target": "Gyarados",
+      "base": "Altaria",
+      "alternative": "Hydreigon",
+      "status": "gana → pierde",
+      "resolvedBase": {
+        "turn": 10,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Altaria|Altaria, L89, F|278/278",
+          "|switch|p1a: Altaria|Altaria, L89, F|278/278"
+        ]
+      },
+      "resolvedOther": {
+        "turn": 10,
+        "dmg": 0,
+        "loss": 0,
+        "ko": [
+          0,
+          0
+        ],
+        "swapped": false,
+        "boost": false,
+        "rejected": false,
+        "events": [
+          "|switch|p1a: Hydreigon|Hydreigon, L79, F|151/275",
+          "|switch|p1a: Hydreigon|Hydreigon, L79, F|151/275"
+        ]
+      },
+      "public": {
+        "hp": [
+          0,
+          280
+        ],
+        "speed": [
+          158,
+          174
+        ],
+        "visible": [
+          "Sludge Bomb"
+        ]
+      },
+      "effect": -2,
+      "switches": [
+        1,
+        1
+      ],
+      "command": "node nativo/bifurcar-reto.cjs 448130119 1 remix reference 0 challenge.wasm eval53-1.7.50.wasm"
+    }
+  ]
+}

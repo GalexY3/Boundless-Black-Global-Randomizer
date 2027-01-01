@@ -4,10 +4,37 @@
 
 Genera una ROM de **Boundless Black 2 v1.0.1** con tu semilla y tus reglas. El generador y el actualizador funcionan en el navegador con archivos locales.
 
-- **Último ZIP publicado.** [Descargar el randomizador 1.7.18](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/download/v1.7.18/randomizador-1.7.18.zip).
-- **Cambios de la 1.7.18.** Mejorada la validación de la tabla ARM9 en el actualizador.
-- **Versión de desarrollo.** [Descargar el código de `main` como ZIP](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) para consultar los cambios integrados entre publicaciones.
+- [Descargar el ZIP actual de `main`](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip). Descomprime la carpeta y abre el HTML que corresponda. El generador y el actualizador no requieren instalación.
 - [Historial de cambios y versiones](CHANGELOG.md).
+
+## 1.7.59 · Ruta 14, recompensas e IA Reto experimental
+
+El sorteo de campo y regalos excluye medicinas, repelentes y objetos de huida. La Ruta 14 incluye la megapiedra del evento local. Al actualizar, los catálogos por partida conservan los índices y pueden afectar a tiendas compartidas. En Challenge se ajustan Onda Trueno y los movimientos de apoyo. Las dos series de validación empataron en 863 victorias de 2.200 por versión. [Pruebas, compatibilidad y límites](AVENTURA.md).
+
+## 1.7.58 · IA Reto: Rescate
+
+En individuales, Rescate puede recuperar un cambio voluntario que la IA iba a vetar, tras evaluar las trampas, los PS que quedarían al entrar y los ataques que el rival ya ha mostrado. Respeta las jugadas urgentes, no cambia los relevos forzosos y conserva el historial de 16 acciones. Reto sigue siendo opcional y está desactivado en los cuatro perfiles.
+
+- **Partida en curso:** haz copias de la ROM y del guardado normal. Abre el nuevo [actualizador](actualizar.html), carga las dos copias y conserva las reglas. Mantén el mismo nombre base en ambos archivos y elige **Continuar** en melonDS, no un estado rápido anterior.
+- **Resultados:** en 69.120 combates de Showdown, Rescate obtuvo **+0,12 puntos porcentuales** frente a la 1.7.55 (IC del 95 %: −0,14 a +0,38) y **−0,03** frente al prototipo privado (−0,10 a +0,05). No se demostró superioridad en ninguna comparación. No mide victorias frente a la IA original ni latencia en una DS física. [Método, comprobaciones y binario exacto](nativo/pruebas-showdown.md#1758).
+
+## 1.7.55 · Más precisión al evaluar un cambio
+
+En individuales, **IA Reto** revisa los ataques utilizables al elegir un relevo tras un KO. También puede vetar un cambio defensivo propuesto si el Pokémon que entra no sobrevive o no consigue amenazar al rival. Valora los ataques que ha observado, no las ranuras ocultas del rival. Este ajuste no cambia el evaluador de dobles.
+
+- **Partida en curso:** guarda copias de la ROM y del guardado normal. Ábrelas en `actualizar.html` y conserva las reglas. Usa el mismo nombre base para ambos archivos y elige **Continuar** en melonDS. No cargues un estado rápido de una versión anterior.
+- **Partida nueva:** activa Reto en `Randomizador-Boundless.html` si lo quieres. Sigue desactivado en los cuatro perfiles.
+- **Resultados:** +1,82 puntos porcentuales frente a 1.7.53 en la primera prueba de Showdown y +0,14 en la réplica, que no confirmó una ventaja. [Pruebas y límites](nativo/pruebas-showdown.md#1755).
+
+## 1.7.53 · A quién sacar tras una baja
+
+En individuales, la **IA Reto** calcula cuántos PS le quedarán al relevo después de las trampas y qué ataques ha enseñado el rival. Por ejemplo, si el rival ya ha usado un ataque de prioridad, ser más rápido puede no bastar para rematarlo. Tener un ataque de prioridad débil tampoco garantiza un KO. La IA tiene en cuenta los empates de velocidad y procura conservar una resistencia única para más adelante.
+
+- **Si ya tienes partida:** haz una copia de la ROM y del guardado normal. Abre `actualizar.html`, carga ambas copias y conserva las reglas. Si ya tenías Reto, el actualizador lo reconoce. Deja el archivo `.nds` y el `.sav` con el mismo nombre base y elige **Continuar** en melonDS. No cargues un estado del emulador anterior al parche.
+- **Si empiezas de cero:** abre `Randomizador-Boundless.html` y activa la IA Reto. Sigue desactivada por defecto en los cuatro perfiles.
+- **Si quieres comparar decisiones:** abre la [guía del laboratorio](simulador/README.md). El ZIP del código fuente requiere preparar el simulador; los HTML funcionan por sí solos.
+
+La 1.7.53 ganó el 52,31 % de 4.800 duelos directos contra la 1.7.50 en Showdown. Frente a tres rivales distintos obtuvo el 56,28 %, frente al 56,12 % de la 1.7.50 y el 53,90 % de la 1.7.46. En esta última prueba la diferencia con la 1.7.50 no es concluyente. [Método, resultados y límites](nativo/pruebas-showdown.md#1753).
 
 ## 1.7.47
 

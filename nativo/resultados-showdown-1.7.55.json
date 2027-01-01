@@ -1,0 +1,1556 @@
+{
+  "holdout": {
+    "design": {
+      "seed": 614610000,
+      "pairs": 480,
+      "mirrored": true,
+      "rivals": [
+        "reference",
+        "builder",
+        "counterread"
+      ],
+      "modes": [
+        "normal",
+        "remix"
+      ],
+      "nativeOnly": true,
+      "wasm_sha256": {
+        "base53": "04b3ff5d33dd3cd3634daaa73b58111927c67251e60b574e509b4d4964f6f312",
+        "beta54": "3ce1835384af924f77afdafc69ea66b78ca0f6201d334bc24261472fc8561af5",
+        "base50": "64854716e34059330e5a0a1e502270be581e6856f7eb0055be2110e14534ddb6",
+        "refine_f": "b0254510e1191e757a6bb547abf27e78d98da3f8ef67c1eaaa6a02da069c3671",
+        "veto_v": "12510337d9f36d4cfd0e38b9169d169cb04c861c1f1c69fc9f5b3ce274cde893",
+        "veto_fv": "a4918858f94b3692862c7058aa0986ab26cb03b36932da021bcf14c183a80160"
+      },
+      "bridge_sha256": "ed06255152092a1535c4788834852716bb44af6ff888d1347ac1566502450b7c"
+    },
+    "data": {
+      "base53": {
+        "normal": {
+          "wins": 1721,
+          "losses": 1158,
+          "draws": 1,
+          "switches": 5703,
+          "rejected": 76,
+          "cap": 1,
+          "replacements.chosen": 11491,
+          "replacements.failed": 22,
+          "replacements.hazardKO": 22,
+          "replacements.firstAction": 11469,
+          "replacements.lostWithoutActing": 773,
+          "replacements.acted": 10379,
+          "replacements.immediateKO": 3275,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 106,
+          "defensive.chosen": 5703,
+          "defensive.failed": 106,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 5595,
+          "defensive.lostWithoutActing": 386,
+          "defensive.acted": 5092,
+          "defensive.immediateKO": 1769,
+          "defensive.noHPLossEntry": 2235,
+          "defensive.immediatelySwitched": 0,
+          "p1Rejected": 21,
+          "projectedKO": 8861,
+          "projectedKOSkipped": 53,
+          "return": 1,
+          "setupOnSwitch": 869,
+          "total": 2880,
+          "pct": 59.75694
+        },
+        "remix": {
+          "wins": 1549,
+          "losses": 1327,
+          "draws": 4,
+          "switches": 5472,
+          "rejected": 111,
+          "cap": 4,
+          "replacements.chosen": 11385,
+          "replacements.failed": 25,
+          "replacements.hazardKO": 25,
+          "replacements.firstAction": 11359,
+          "replacements.lostWithoutActing": 533,
+          "replacements.acted": 10432,
+          "replacements.immediateKO": 2003,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 113,
+          "defensive.chosen": 5472,
+          "defensive.failed": 105,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 5366,
+          "defensive.lostWithoutActing": 305,
+          "defensive.acted": 4933,
+          "defensive.immediateKO": 921,
+          "defensive.noHPLossEntry": 2324,
+          "defensive.immediatelySwitched": 4,
+          "p1Rejected": 27,
+          "projectedKO": 7344,
+          "projectedKOSkipped": 49,
+          "return": 2,
+          "setupOnSwitch": 955,
+          "total": 2880,
+          "pct": 53.78472
+        },
+        "all": {
+          "wins": 3270,
+          "losses": 2485,
+          "draws": 5,
+          "switches": 11175,
+          "rejected": 187,
+          "cap": 5,
+          "replacements.chosen": 22876,
+          "replacements.failed": 47,
+          "replacements.hazardKO": 47,
+          "replacements.firstAction": 22828,
+          "replacements.lostWithoutActing": 1306,
+          "replacements.acted": 20811,
+          "replacements.immediateKO": 5278,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 219,
+          "defensive.chosen": 11175,
+          "defensive.failed": 211,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 10961,
+          "defensive.lostWithoutActing": 691,
+          "defensive.acted": 10025,
+          "defensive.immediateKO": 2690,
+          "defensive.noHPLossEntry": 4559,
+          "defensive.immediatelySwitched": 4,
+          "p1Rejected": 48,
+          "projectedKO": 16205,
+          "projectedKOSkipped": 102,
+          "return": 3,
+          "setupOnSwitch": 1824,
+          "total": 5760,
+          "pct": 56.77083
+        }
+      },
+      "beta54": {
+        "normal": {
+          "wins": 1722,
+          "losses": 1157,
+          "draws": 1,
+          "switches": 5632,
+          "rejected": 76,
+          "cap": 1,
+          "replacements.chosen": 11513,
+          "replacements.failed": 23,
+          "replacements.hazardKO": 23,
+          "replacements.firstAction": 11490,
+          "replacements.lostWithoutActing": 772,
+          "replacements.acted": 10405,
+          "replacements.immediateKO": 3286,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 105,
+          "defensive.chosen": 5632,
+          "defensive.failed": 96,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 5534,
+          "defensive.lostWithoutActing": 382,
+          "defensive.acted": 5033,
+          "defensive.immediateKO": 1749,
+          "defensive.noHPLossEntry": 2202,
+          "defensive.immediatelySwitched": 0,
+          "p1Rejected": 21,
+          "projectedKO": 8864,
+          "projectedKOSkipped": 52,
+          "return": 1,
+          "setupOnSwitch": 848,
+          "total": 2880,
+          "pct": 59.79167,
+          "delta": 0.03472,
+          "ci95": [
+            -0.31926,
+            0.3887
+          ]
+        },
+        "remix": {
+          "wins": 1555,
+          "losses": 1321,
+          "draws": 4,
+          "switches": 5374,
+          "rejected": 114,
+          "cap": 4,
+          "replacements.chosen": 11391,
+          "replacements.failed": 25,
+          "replacements.hazardKO": 25,
+          "replacements.firstAction": 11365,
+          "replacements.lostWithoutActing": 530,
+          "replacements.acted": 10437,
+          "replacements.immediateKO": 2021,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 113,
+          "defensive.chosen": 5374,
+          "defensive.failed": 103,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 5270,
+          "defensive.lostWithoutActing": 291,
+          "defensive.acted": 4848,
+          "defensive.immediateKO": 914,
+          "defensive.noHPLossEntry": 2266,
+          "defensive.immediatelySwitched": 4,
+          "p1Rejected": 28,
+          "projectedKO": 7313,
+          "projectedKOSkipped": 49,
+          "return": 2,
+          "setupOnSwitch": 909,
+          "total": 2880,
+          "pct": 53.99306,
+          "delta": 0.20833,
+          "ci95": [
+            -0.17667,
+            0.59334
+          ]
+        },
+        "all": {
+          "wins": 3277,
+          "losses": 2478,
+          "draws": 5,
+          "switches": 11006,
+          "rejected": 190,
+          "cap": 5,
+          "replacements.chosen": 22904,
+          "replacements.failed": 48,
+          "replacements.hazardKO": 48,
+          "replacements.firstAction": 22855,
+          "replacements.lostWithoutActing": 1302,
+          "replacements.acted": 20842,
+          "replacements.immediateKO": 5307,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 218,
+          "defensive.chosen": 11006,
+          "defensive.failed": 199,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 10804,
+          "defensive.lostWithoutActing": 673,
+          "defensive.acted": 9881,
+          "defensive.immediateKO": 2663,
+          "defensive.noHPLossEntry": 4468,
+          "defensive.immediatelySwitched": 4,
+          "p1Rejected": 49,
+          "projectedKO": 16177,
+          "projectedKOSkipped": 101,
+          "return": 3,
+          "setupOnSwitch": 1757,
+          "total": 5760,
+          "pct": 56.89236,
+          "delta": 0.12153,
+          "ci95": [
+            -0.13545,
+            0.37851
+          ]
+        }
+      },
+      "base50": {
+        "normal": {
+          "wins": 1732,
+          "losses": 1147,
+          "draws": 1,
+          "switches": 5558,
+          "rejected": 79,
+          "cap": 1,
+          "replacements.chosen": 11485,
+          "replacements.failed": 19,
+          "replacements.hazardKO": 19,
+          "replacements.firstAction": 11466,
+          "replacements.lostWithoutActing": 863,
+          "replacements.acted": 10345,
+          "replacements.immediateKO": 3385,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 84,
+          "defensive.chosen": 5558,
+          "defensive.failed": 99,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 5457,
+          "defensive.lostWithoutActing": 397,
+          "defensive.acted": 4938,
+          "defensive.immediateKO": 1709,
+          "defensive.noHPLossEntry": 2165,
+          "defensive.immediatelySwitched": 0,
+          "p1Rejected": 23,
+          "projectedKO": 9187,
+          "projectedKOSkipped": 73,
+          "return": 2,
+          "setupOnSwitch": 826,
+          "total": 2880,
+          "pct": 60.13889,
+          "delta": 0.38194,
+          "ci95": [
+            -1.33993,
+            2.10382
+          ]
+        },
+        "remix": {
+          "wins": 1560,
+          "losses": 1318,
+          "draws": 2,
+          "switches": 5376,
+          "rejected": 109,
+          "cap": 2,
+          "replacements.chosen": 11412,
+          "replacements.failed": 31,
+          "replacements.hazardKO": 31,
+          "replacements.firstAction": 11380,
+          "replacements.lostWithoutActing": 577,
+          "replacements.acted": 10473,
+          "replacements.immediateKO": 2133,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 79,
+          "defensive.chosen": 5376,
+          "defensive.failed": 86,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 5288,
+          "defensive.lostWithoutActing": 305,
+          "defensive.acted": 4861,
+          "defensive.immediateKO": 931,
+          "defensive.noHPLossEntry": 2281,
+          "defensive.immediatelySwitched": 3,
+          "p1Rejected": 23,
+          "projectedKO": 7539,
+          "projectedKOSkipped": 58,
+          "return": 1,
+          "setupOnSwitch": 921,
+          "total": 2880,
+          "pct": 54.16667,
+          "delta": 0.38194,
+          "ci95": [
+            -1.23283,
+            1.99672
+          ]
+        },
+        "all": {
+          "wins": 3292,
+          "losses": 2465,
+          "draws": 3,
+          "switches": 10934,
+          "rejected": 188,
+          "cap": 3,
+          "replacements.chosen": 22897,
+          "replacements.failed": 50,
+          "replacements.hazardKO": 50,
+          "replacements.firstAction": 22846,
+          "replacements.lostWithoutActing": 1440,
+          "replacements.acted": 20818,
+          "replacements.immediateKO": 5518,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 163,
+          "defensive.chosen": 10934,
+          "defensive.failed": 185,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 10745,
+          "defensive.lostWithoutActing": 702,
+          "defensive.acted": 9799,
+          "defensive.immediateKO": 2640,
+          "defensive.noHPLossEntry": 4446,
+          "defensive.immediatelySwitched": 3,
+          "p1Rejected": 46,
+          "projectedKO": 16726,
+          "projectedKOSkipped": 131,
+          "return": 3,
+          "setupOnSwitch": 1747,
+          "total": 5760,
+          "pct": 57.15278,
+          "delta": 0.38194,
+          "ci95": [
+            -0.77126,
+            1.53515
+          ]
+        }
+      },
+      "refine_f": {
+        "normal": {
+          "wins": 1749,
+          "losses": 1130,
+          "draws": 1,
+          "switches": 5677,
+          "rejected": 67,
+          "cap": 1,
+          "replacements.chosen": 11375,
+          "replacements.failed": 19,
+          "replacements.hazardKO": 19,
+          "replacements.firstAction": 11356,
+          "replacements.lostWithoutActing": 732,
+          "replacements.acted": 10334,
+          "replacements.immediateKO": 3653,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 86,
+          "defensive.chosen": 5677,
+          "defensive.failed": 107,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 5568,
+          "defensive.lostWithoutActing": 387,
+          "defensive.acted": 5061,
+          "defensive.immediateKO": 1700,
+          "defensive.noHPLossEntry": 2192,
+          "defensive.immediatelySwitched": 0,
+          "p1Rejected": 15,
+          "projectedKO": 9238,
+          "projectedKOSkipped": 60,
+          "return": 1,
+          "setupOnSwitch": 835,
+          "total": 2880,
+          "pct": 60.72917,
+          "delta": 0.97222,
+          "ci95": [
+            -0.56592,
+            2.51037
+          ]
+        },
+        "remix": {
+          "wins": 1597,
+          "losses": 1274,
+          "draws": 9,
+          "switches": 5343,
+          "rejected": 99,
+          "cap": 9,
+          "replacements.chosen": 11178,
+          "replacements.failed": 34,
+          "replacements.hazardKO": 34,
+          "replacements.firstAction": 11143,
+          "replacements.lostWithoutActing": 539,
+          "replacements.acted": 10271,
+          "replacements.immediateKO": 2361,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 67,
+          "defensive.chosen": 5343,
+          "defensive.failed": 93,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 5250,
+          "defensive.lostWithoutActing": 314,
+          "defensive.acted": 4820,
+          "defensive.immediateKO": 893,
+          "defensive.noHPLossEntry": 2247,
+          "defensive.immediatelySwitched": 3,
+          "p1Rejected": 17,
+          "projectedKO": 7721,
+          "projectedKOSkipped": 60,
+          "return": 1,
+          "setupOnSwitch": 917,
+          "total": 2880,
+          "pct": 55.45139,
+          "delta": 1.66667,
+          "ci95": [
+            0.25712,
+            3.07622
+          ]
+        },
+        "all": {
+          "wins": 3346,
+          "losses": 2404,
+          "draws": 10,
+          "switches": 11020,
+          "rejected": 166,
+          "cap": 10,
+          "replacements.chosen": 22553,
+          "replacements.failed": 53,
+          "replacements.hazardKO": 53,
+          "replacements.firstAction": 22499,
+          "replacements.lostWithoutActing": 1271,
+          "replacements.acted": 20605,
+          "replacements.immediateKO": 6014,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 153,
+          "defensive.chosen": 11020,
+          "defensive.failed": 200,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 10818,
+          "defensive.lostWithoutActing": 701,
+          "defensive.acted": 9881,
+          "defensive.immediateKO": 2593,
+          "defensive.noHPLossEntry": 4439,
+          "defensive.immediatelySwitched": 3,
+          "p1Rejected": 32,
+          "projectedKO": 16959,
+          "projectedKOSkipped": 120,
+          "return": 2,
+          "setupOnSwitch": 1752,
+          "total": 5760,
+          "pct": 58.09028,
+          "delta": 1.31944,
+          "ci95": [
+            0.28232,
+            2.35657
+          ]
+        }
+      },
+      "veto_v": {
+        "normal": {
+          "wins": 1729,
+          "losses": 1150,
+          "draws": 1,
+          "switches": 5661,
+          "rejected": 77,
+          "cap": 1,
+          "replacements.chosen": 11480,
+          "replacements.failed": 22,
+          "replacements.hazardKO": 22,
+          "replacements.firstAction": 11458,
+          "replacements.lostWithoutActing": 759,
+          "replacements.acted": 10386,
+          "replacements.immediateKO": 3288,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 102,
+          "defensive.chosen": 5661,
+          "defensive.failed": 93,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 5566,
+          "defensive.lostWithoutActing": 371,
+          "defensive.acted": 5078,
+          "defensive.immediateKO": 1768,
+          "defensive.noHPLossEntry": 2224,
+          "defensive.immediatelySwitched": 0,
+          "p1Rejected": 21,
+          "projectedKO": 8879,
+          "projectedKOSkipped": 53,
+          "return": 1,
+          "setupOnSwitch": 863,
+          "total": 2880,
+          "pct": 60.03472,
+          "delta": 0.27778,
+          "ci95": [
+            0.00573,
+            0.54982
+          ]
+        },
+        "remix": {
+          "wins": 1554,
+          "losses": 1323,
+          "draws": 3,
+          "switches": 5436,
+          "rejected": 111,
+          "cap": 3,
+          "replacements.chosen": 11375,
+          "replacements.failed": 25,
+          "replacements.hazardKO": 25,
+          "replacements.firstAction": 11349,
+          "replacements.lostWithoutActing": 529,
+          "replacements.acted": 10425,
+          "replacements.immediateKO": 2002,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 115,
+          "defensive.chosen": 5436,
+          "defensive.failed": 98,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 5337,
+          "defensive.lostWithoutActing": 291,
+          "defensive.acted": 4918,
+          "defensive.immediateKO": 916,
+          "defensive.noHPLossEntry": 2313,
+          "defensive.immediatelySwitched": 4,
+          "p1Rejected": 27,
+          "projectedKO": 7349,
+          "projectedKOSkipped": 48,
+          "return": 2,
+          "setupOnSwitch": 950,
+          "total": 2880,
+          "pct": 53.95833,
+          "delta": 0.17361,
+          "ci95": [
+            0.02163,
+            0.3256
+          ]
+        },
+        "all": {
+          "wins": 3283,
+          "losses": 2473,
+          "draws": 4,
+          "switches": 11097,
+          "rejected": 188,
+          "cap": 4,
+          "replacements.chosen": 22855,
+          "replacements.failed": 47,
+          "replacements.hazardKO": 47,
+          "replacements.firstAction": 22807,
+          "replacements.lostWithoutActing": 1288,
+          "replacements.acted": 20811,
+          "replacements.immediateKO": 5290,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 217,
+          "defensive.chosen": 11097,
+          "defensive.failed": 191,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 10903,
+          "defensive.lostWithoutActing": 662,
+          "defensive.acted": 9996,
+          "defensive.immediateKO": 2684,
+          "defensive.noHPLossEntry": 4537,
+          "defensive.immediatelySwitched": 4,
+          "p1Rejected": 48,
+          "projectedKO": 16228,
+          "projectedKOSkipped": 101,
+          "return": 3,
+          "setupOnSwitch": 1813,
+          "total": 5760,
+          "pct": 56.99653,
+          "delta": 0.22569,
+          "ci95": [
+            0.07768,
+            0.37371
+          ]
+        }
+      },
+      "veto_fv": {
+        "normal": {
+          "wins": 1764,
+          "losses": 1115,
+          "draws": 1,
+          "switches": 5660,
+          "rejected": 79,
+          "cap": 1,
+          "replacements.chosen": 11392,
+          "replacements.failed": 25,
+          "replacements.hazardKO": 25,
+          "replacements.firstAction": 11367,
+          "replacements.lostWithoutActing": 725,
+          "replacements.acted": 10357,
+          "replacements.immediateKO": 3503,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 81,
+          "defensive.chosen": 5660,
+          "defensive.failed": 95,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 5562,
+          "defensive.lostWithoutActing": 368,
+          "defensive.acted": 5075,
+          "defensive.immediateKO": 1740,
+          "defensive.noHPLossEntry": 2189,
+          "defensive.immediatelySwitched": 0,
+          "p1Rejected": 21,
+          "projectedKO": 9205,
+          "projectedKOSkipped": 62,
+          "return": 2,
+          "setupOnSwitch": 817,
+          "total": 2880,
+          "pct": 61.25,
+          "delta": 1.49306,
+          "ci95": [
+            0.22419,
+            2.76193
+          ]
+        },
+        "remix": {
+          "wins": 1611,
+          "losses": 1262,
+          "draws": 7,
+          "switches": 5350,
+          "rejected": 93,
+          "cap": 7,
+          "replacements.chosen": 11178,
+          "replacements.failed": 31,
+          "replacements.hazardKO": 31,
+          "replacements.firstAction": 11146,
+          "replacements.lostWithoutActing": 531,
+          "replacements.acted": 10275,
+          "replacements.immediateKO": 2241,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 72,
+          "defensive.chosen": 5350,
+          "defensive.failed": 89,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 5261,
+          "defensive.lostWithoutActing": 302,
+          "defensive.acted": 4842,
+          "defensive.immediateKO": 904,
+          "defensive.noHPLossEntry": 2290,
+          "defensive.immediatelySwitched": 4,
+          "p1Rejected": 16,
+          "projectedKO": 7587,
+          "projectedKOSkipped": 57,
+          "return": 1,
+          "setupOnSwitch": 930,
+          "total": 2880,
+          "pct": 55.9375,
+          "delta": 2.15278,
+          "ci95": [
+            0.94388,
+            3.36167
+          ]
+        },
+        "all": {
+          "wins": 3375,
+          "losses": 2377,
+          "draws": 8,
+          "switches": 11010,
+          "rejected": 172,
+          "cap": 8,
+          "replacements.chosen": 22570,
+          "replacements.failed": 56,
+          "replacements.hazardKO": 56,
+          "replacements.firstAction": 22513,
+          "replacements.lostWithoutActing": 1256,
+          "replacements.acted": 20632,
+          "replacements.immediateKO": 5744,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 153,
+          "defensive.chosen": 11010,
+          "defensive.failed": 184,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 10823,
+          "defensive.lostWithoutActing": 670,
+          "defensive.acted": 9917,
+          "defensive.immediateKO": 2644,
+          "defensive.noHPLossEntry": 4479,
+          "defensive.immediatelySwitched": 4,
+          "p1Rejected": 37,
+          "projectedKO": 16792,
+          "projectedKOSkipped": 119,
+          "return": 3,
+          "setupOnSwitch": 1747,
+          "total": 5760,
+          "pct": 58.59375,
+          "delta": 1.82292,
+          "ci95": [
+            0.95119,
+            2.69464
+          ]
+        }
+      }
+    },
+    "comparisonCombined": {
+      "base53": {
+        "normal": {
+          "delta": 1.49306,
+          "ci95": [
+            0.22419,
+            2.76193
+          ]
+        },
+        "remix": {
+          "delta": 2.15278,
+          "ci95": [
+            0.94388,
+            3.36167
+          ]
+        },
+        "all": {
+          "delta": 1.82292,
+          "ci95": [
+            0.95119,
+            2.69464
+          ]
+        }
+      },
+      "beta54": {
+        "normal": {
+          "delta": 1.45833,
+          "ci95": [
+            0.15875,
+            2.75792
+          ]
+        },
+        "remix": {
+          "delta": 1.94444,
+          "ci95": [
+            0.70448,
+            3.18441
+          ]
+        },
+        "all": {
+          "delta": 1.70139,
+          "ci95": [
+            0.81277,
+            2.59001
+          ]
+        }
+      },
+      "base50": {
+        "normal": {
+          "delta": 1.11111,
+          "ci95": [
+            -0.60826,
+            2.83048
+          ]
+        },
+        "remix": {
+          "delta": 1.77083,
+          "ci95": [
+            0.1901,
+            3.35157
+          ]
+        },
+        "all": {
+          "delta": 1.44097,
+          "ci95": [
+            0.30006,
+            2.58189
+          ]
+        }
+      }
+    }
+  },
+  "confirm": {
+    "design": {
+      "seed": 618610000,
+      "pairs": 240,
+      "mirrored": true,
+      "rivals": [
+        "reference",
+        "builder",
+        "counterread"
+      ],
+      "modes": [
+        "normal",
+        "remix"
+      ],
+      "nativeOnly": true,
+      "wasm_sha256": {
+        "base53": "04b3ff5d33dd3cd3634daaa73b58111927c67251e60b574e509b4d4964f6f312",
+        "beta54": "3ce1835384af924f77afdafc69ea66b78ca0f6201d334bc24261472fc8561af5",
+        "base50": "64854716e34059330e5a0a1e502270be581e6856f7eb0055be2110e14534ddb6",
+        "veto_fv": "a4918858f94b3692862c7058aa0986ab26cb03b36932da021bcf14c183a80160"
+      },
+      "bridge_sha256": "ed06255152092a1535c4788834852716bb44af6ff888d1347ac1566502450b7c"
+    },
+    "data": {
+      "base53": {
+        "normal": {
+          "wins": 848,
+          "losses": 592,
+          "draws": 0,
+          "switches": 2852,
+          "rejected": 63,
+          "cap": 0,
+          "replacements.chosen": 5687,
+          "replacements.failed": 8,
+          "replacements.hazardKO": 8,
+          "replacements.firstAction": 5679,
+          "replacements.lostWithoutActing": 397,
+          "replacements.acted": 5127,
+          "replacements.immediateKO": 1509,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 56,
+          "defensive.chosen": 2852,
+          "defensive.failed": 63,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 2789,
+          "defensive.lostWithoutActing": 203,
+          "defensive.acted": 2532,
+          "defensive.immediateKO": 868,
+          "defensive.noHPLossEntry": 1121,
+          "defensive.immediatelySwitched": 0,
+          "p1Rejected": 41,
+          "projectedKO": 4433,
+          "projectedKOSkipped": 33,
+          "return": 0,
+          "setupOnSwitch": 463,
+          "total": 1440,
+          "pct": 58.88889
+        },
+        "remix": {
+          "wins": 774,
+          "losses": 665,
+          "draws": 1,
+          "switches": 2688,
+          "rejected": 52,
+          "cap": 1,
+          "replacements.chosen": 5724,
+          "replacements.failed": 9,
+          "replacements.hazardKO": 9,
+          "replacements.firstAction": 5715,
+          "replacements.lostWithoutActing": 266,
+          "replacements.acted": 5259,
+          "replacements.immediateKO": 1003,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 53,
+          "defensive.chosen": 2688,
+          "defensive.failed": 49,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 2639,
+          "defensive.lostWithoutActing": 149,
+          "defensive.acted": 2433,
+          "defensive.immediateKO": 443,
+          "defensive.noHPLossEntry": 1172,
+          "defensive.immediatelySwitched": 0,
+          "p1Rejected": 9,
+          "projectedKO": 3608,
+          "projectedKOSkipped": 21,
+          "return": 0,
+          "setupOnSwitch": 457,
+          "total": 1440,
+          "pct": 53.75
+        },
+        "all": {
+          "wins": 1622,
+          "losses": 1257,
+          "draws": 1,
+          "switches": 5540,
+          "rejected": 115,
+          "cap": 1,
+          "replacements.chosen": 11411,
+          "replacements.failed": 17,
+          "replacements.hazardKO": 17,
+          "replacements.firstAction": 11394,
+          "replacements.lostWithoutActing": 663,
+          "replacements.acted": 10386,
+          "replacements.immediateKO": 2512,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 109,
+          "defensive.chosen": 5540,
+          "defensive.failed": 112,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 5428,
+          "defensive.lostWithoutActing": 352,
+          "defensive.acted": 4965,
+          "defensive.immediateKO": 1311,
+          "defensive.noHPLossEntry": 2293,
+          "defensive.immediatelySwitched": 0,
+          "p1Rejected": 50,
+          "projectedKO": 8041,
+          "projectedKOSkipped": 54,
+          "return": 0,
+          "setupOnSwitch": 920,
+          "total": 2880,
+          "pct": 56.31944
+        }
+      },
+      "beta54": {
+        "normal": {
+          "wins": 851,
+          "losses": 589,
+          "draws": 0,
+          "switches": 2822,
+          "rejected": 64,
+          "cap": 0,
+          "replacements.chosen": 5683,
+          "replacements.failed": 8,
+          "replacements.hazardKO": 8,
+          "replacements.firstAction": 5675,
+          "replacements.lostWithoutActing": 399,
+          "replacements.acted": 5121,
+          "replacements.immediateKO": 1510,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 54,
+          "defensive.chosen": 2822,
+          "defensive.failed": 66,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 2756,
+          "defensive.lostWithoutActing": 193,
+          "defensive.acted": 2508,
+          "defensive.immediateKO": 865,
+          "defensive.noHPLossEntry": 1094,
+          "defensive.immediatelySwitched": 0,
+          "p1Rejected": 41,
+          "projectedKO": 4451,
+          "projectedKOSkipped": 34,
+          "return": 0,
+          "setupOnSwitch": 445,
+          "total": 1440,
+          "pct": 59.09722,
+          "delta": 0.20833,
+          "ci95": [
+            -0.2,
+            0.61667
+          ]
+        },
+        "remix": {
+          "wins": 775,
+          "losses": 664,
+          "draws": 1,
+          "switches": 2661,
+          "rejected": 54,
+          "cap": 1,
+          "replacements.chosen": 5709,
+          "replacements.failed": 9,
+          "replacements.hazardKO": 9,
+          "replacements.firstAction": 5700,
+          "replacements.lostWithoutActing": 266,
+          "replacements.acted": 5245,
+          "replacements.immediateKO": 1006,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 52,
+          "defensive.chosen": 2661,
+          "defensive.failed": 48,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 2613,
+          "defensive.lostWithoutActing": 151,
+          "defensive.acted": 2404,
+          "defensive.immediateKO": 442,
+          "defensive.noHPLossEntry": 1163,
+          "defensive.immediatelySwitched": 0,
+          "p1Rejected": 11,
+          "projectedKO": 3620,
+          "projectedKOSkipped": 21,
+          "return": 0,
+          "setupOnSwitch": 444,
+          "total": 1440,
+          "pct": 53.81944,
+          "delta": 0.06944,
+          "ci95": [
+            -0.55504,
+            0.69393
+          ]
+        },
+        "all": {
+          "wins": 1626,
+          "losses": 1253,
+          "draws": 1,
+          "switches": 5483,
+          "rejected": 118,
+          "cap": 1,
+          "replacements.chosen": 11392,
+          "replacements.failed": 17,
+          "replacements.hazardKO": 17,
+          "replacements.firstAction": 11375,
+          "replacements.lostWithoutActing": 665,
+          "replacements.acted": 10366,
+          "replacements.immediateKO": 2516,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 106,
+          "defensive.chosen": 5483,
+          "defensive.failed": 114,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 5369,
+          "defensive.lostWithoutActing": 344,
+          "defensive.acted": 4912,
+          "defensive.immediateKO": 1307,
+          "defensive.noHPLossEntry": 2257,
+          "defensive.immediatelySwitched": 0,
+          "p1Rejected": 52,
+          "projectedKO": 8071,
+          "projectedKOSkipped": 55,
+          "return": 0,
+          "setupOnSwitch": 889,
+          "total": 2880,
+          "pct": 56.45833,
+          "delta": 0.13889,
+          "ci95": [
+            -0.23423,
+            0.51201
+          ]
+        }
+      },
+      "base50": {
+        "normal": {
+          "wins": 827,
+          "losses": 613,
+          "draws": 0,
+          "switches": 2740,
+          "rejected": 85,
+          "cap": 0,
+          "replacements.chosen": 5713,
+          "replacements.failed": 7,
+          "replacements.hazardKO": 7,
+          "replacements.firstAction": 5706,
+          "replacements.lostWithoutActing": 409,
+          "replacements.acted": 5171,
+          "replacements.immediateKO": 1641,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 32,
+          "defensive.chosen": 2740,
+          "defensive.failed": 54,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 2685,
+          "defensive.lostWithoutActing": 204,
+          "defensive.acted": 2434,
+          "defensive.immediateKO": 806,
+          "defensive.noHPLossEntry": 1047,
+          "defensive.immediatelySwitched": 0,
+          "p1Rejected": 58,
+          "projectedKO": 4505,
+          "projectedKOSkipped": 27,
+          "return": 0,
+          "setupOnSwitch": 446,
+          "total": 1440,
+          "pct": 57.43056,
+          "delta": -1.45833,
+          "ci95": [
+            -3.80449,
+            0.88783
+          ]
+        },
+        "remix": {
+          "wins": 760,
+          "losses": 679,
+          "draws": 1,
+          "switches": 2588,
+          "rejected": 43,
+          "cap": 1,
+          "replacements.chosen": 5719,
+          "replacements.failed": 13,
+          "replacements.hazardKO": 13,
+          "replacements.firstAction": 5706,
+          "replacements.lostWithoutActing": 300,
+          "replacements.acted": 5225,
+          "replacements.immediateKO": 1084,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 57,
+          "defensive.chosen": 2588,
+          "defensive.failed": 44,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 2544,
+          "defensive.lostWithoutActing": 141,
+          "defensive.acted": 2349,
+          "defensive.immediateKO": 422,
+          "defensive.noHPLossEntry": 1135,
+          "defensive.immediatelySwitched": 0,
+          "p1Rejected": 6,
+          "projectedKO": 3702,
+          "projectedKOSkipped": 30,
+          "return": 0,
+          "setupOnSwitch": 428,
+          "total": 1440,
+          "pct": 52.77778,
+          "delta": -0.97222,
+          "ci95": [
+            -3.07993,
+            1.13548
+          ]
+        },
+        "all": {
+          "wins": 1587,
+          "losses": 1292,
+          "draws": 1,
+          "switches": 5328,
+          "rejected": 128,
+          "cap": 1,
+          "replacements.chosen": 11432,
+          "replacements.failed": 20,
+          "replacements.hazardKO": 20,
+          "replacements.firstAction": 11412,
+          "replacements.lostWithoutActing": 709,
+          "replacements.acted": 10396,
+          "replacements.immediateKO": 2725,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 89,
+          "defensive.chosen": 5328,
+          "defensive.failed": 98,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 5229,
+          "defensive.lostWithoutActing": 345,
+          "defensive.acted": 4783,
+          "defensive.immediateKO": 1228,
+          "defensive.noHPLossEntry": 2182,
+          "defensive.immediatelySwitched": 0,
+          "p1Rejected": 64,
+          "projectedKO": 8207,
+          "projectedKOSkipped": 57,
+          "return": 0,
+          "setupOnSwitch": 874,
+          "total": 2880,
+          "pct": 55.10417,
+          "delta": -1.21528,
+          "ci95": [
+            -2.79355,
+            0.363
+          ]
+        }
+      },
+      "veto_fv": {
+        "normal": {
+          "wins": 848,
+          "losses": 592,
+          "draws": 0,
+          "switches": 2798,
+          "rejected": 66,
+          "cap": 0,
+          "replacements.chosen": 5699,
+          "replacements.failed": 10,
+          "replacements.hazardKO": 10,
+          "replacements.firstAction": 5689,
+          "replacements.lostWithoutActing": 397,
+          "replacements.acted": 5139,
+          "replacements.immediateKO": 1667,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 38,
+          "defensive.chosen": 2798,
+          "defensive.failed": 58,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 2740,
+          "defensive.lostWithoutActing": 195,
+          "defensive.acted": 2495,
+          "defensive.immediateKO": 833,
+          "defensive.noHPLossEntry": 1097,
+          "defensive.immediatelySwitched": 0,
+          "p1Rejected": 43,
+          "projectedKO": 4526,
+          "projectedKOSkipped": 22,
+          "return": 0,
+          "setupOnSwitch": 451,
+          "total": 1440,
+          "pct": 58.88889,
+          "delta": 0.0,
+          "ci95": [
+            -1.79694,
+            1.79694
+          ]
+        },
+        "remix": {
+          "wins": 778,
+          "losses": 660,
+          "draws": 2,
+          "switches": 2623,
+          "rejected": 43,
+          "cap": 2,
+          "replacements.chosen": 5672,
+          "replacements.failed": 8,
+          "replacements.hazardKO": 8,
+          "replacements.firstAction": 5664,
+          "replacements.lostWithoutActing": 263,
+          "replacements.acted": 5235,
+          "replacements.immediateKO": 1116,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 33,
+          "defensive.chosen": 2623,
+          "defensive.failed": 44,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 2579,
+          "defensive.lostWithoutActing": 136,
+          "defensive.acted": 2385,
+          "defensive.immediateKO": 425,
+          "defensive.noHPLossEntry": 1143,
+          "defensive.immediatelySwitched": 0,
+          "p1Rejected": 6,
+          "projectedKO": 3737,
+          "projectedKOSkipped": 28,
+          "return": 0,
+          "setupOnSwitch": 438,
+          "total": 1440,
+          "pct": 54.02778,
+          "delta": 0.27778,
+          "ci95": [
+            -1.23169,
+            1.78725
+          ]
+        },
+        "all": {
+          "wins": 1626,
+          "losses": 1252,
+          "draws": 2,
+          "switches": 5421,
+          "rejected": 109,
+          "cap": 2,
+          "replacements.chosen": 11371,
+          "replacements.failed": 18,
+          "replacements.hazardKO": 18,
+          "replacements.firstAction": 11353,
+          "replacements.lostWithoutActing": 660,
+          "replacements.acted": 10374,
+          "replacements.immediateKO": 2783,
+          "replacements.noHPLossEntry": 0,
+          "replacements.immediatelySwitched": 71,
+          "defensive.chosen": 5421,
+          "defensive.failed": 102,
+          "defensive.hazardKO": 0,
+          "defensive.firstAction": 5319,
+          "defensive.lostWithoutActing": 331,
+          "defensive.acted": 4880,
+          "defensive.immediateKO": 1258,
+          "defensive.noHPLossEntry": 2240,
+          "defensive.immediatelySwitched": 0,
+          "p1Rejected": 49,
+          "projectedKO": 8263,
+          "projectedKOSkipped": 50,
+          "return": 0,
+          "setupOnSwitch": 889,
+          "total": 2880,
+          "pct": 56.45833,
+          "delta": 0.13889,
+          "ci95": [
+            -1.0453,
+            1.32307
+          ]
+        }
+      }
+    },
+    "comparisonCombined": {
+      "base53": {
+        "normal": {
+          "delta": 0.0,
+          "ci95": [
+            -1.79694,
+            1.79694
+          ]
+        },
+        "remix": {
+          "delta": 0.27778,
+          "ci95": [
+            -1.23169,
+            1.78725
+          ]
+        },
+        "all": {
+          "delta": 0.13889,
+          "ci95": [
+            -1.0453,
+            1.32307
+          ]
+        }
+      },
+      "beta54": {
+        "normal": {
+          "delta": -0.20833,
+          "ci95": [
+            -2.01051,
+            1.59384
+          ]
+        },
+        "remix": {
+          "delta": 0.20833,
+          "ci95": [
+            -1.36572,
+            1.78238
+          ]
+        },
+        "all": {
+          "delta": -0.0,
+          "ci95": [
+            -1.18758,
+            1.18758
+          ]
+        }
+      },
+      "base50": {
+        "normal": {
+          "delta": 1.45833,
+          "ci95": [
+            -0.96307,
+            3.87974
+          ]
+        },
+        "remix": {
+          "delta": 1.25,
+          "ci95": [
+            -0.89428,
+            3.39428
+          ]
+        },
+        "all": {
+          "delta": 1.35417,
+          "ci95": [
+            -0.2164,
+            2.92473
+          ]
+        }
+      }
+    }
+  },
+  "arm-stock53": {
+    "gates": 39,
+    "report": {
+      "scoreHook": {
+        "calls": 8175,
+        "thumbStepsP50": 4533,
+        "thumbStepsP95": 6882,
+        "engineCallsP95": 127,
+        "engineCalls": 739324
+      },
+      "switchChoice": {
+        "calls": 589,
+        "thumbStepsP50": 4966,
+        "thumbStepsP95": 6168,
+        "engineCallsP95": 163,
+        "engineCalls": 79591
+      },
+      "setupHook": {
+        "calls": 2,
+        "thumbStepsP50": 52,
+        "thumbStepsP95": 53,
+        "engineCallsP95": 2,
+        "engineCalls": 4
+      },
+      "entryCost": {
+        "calls": 4,
+        "thumbStepsP50": 21,
+        "thumbStepsP95": 102,
+        "engineCallsP95": 8,
+        "engineCalls": 16
+      },
+      "replacements": {
+        "calls": 24,
+        "thumbStepsP50": 3447,
+        "thumbStepsP95": 3906,
+        "engineCallsP95": 110,
+        "engineCalls": 2327
+      },
+      "benchPressure": {
+        "calls": 3,
+        "thumbStepsP50": 657,
+        "thumbStepsP95": 1155,
+        "engineCallsP95": 28,
+        "engineCalls": 54
+      },
+      "needsCharge": {
+        "calls": 8,
+        "thumbStepsP50": 123,
+        "thumbStepsP95": 148,
+        "engineCallsP95": 2,
+        "engineCalls": 10
+      }
+    }
+  },
+  "arm-compact53": {
+    "gates": 39,
+    "report": {
+      "scoreHook": {
+        "calls": 8175,
+        "thumbStepsP50": 4551,
+        "thumbStepsP95": 6891,
+        "engineCallsP95": 127,
+        "engineCalls": 739324
+      },
+      "switchChoice": {
+        "calls": 589,
+        "thumbStepsP50": 4911,
+        "thumbStepsP95": 6031,
+        "engineCallsP95": 163,
+        "engineCalls": 79591
+      },
+      "setupHook": {
+        "calls": 2,
+        "thumbStepsP50": 52,
+        "thumbStepsP95": 53,
+        "engineCallsP95": 2,
+        "engineCalls": 4
+      },
+      "entryCost": {
+        "calls": 4,
+        "thumbStepsP50": 21,
+        "thumbStepsP95": 102,
+        "engineCallsP95": 8,
+        "engineCalls": 16
+      },
+      "replacements": {
+        "calls": 24,
+        "thumbStepsP50": 3447,
+        "thumbStepsP95": 3906,
+        "engineCallsP95": 110,
+        "engineCalls": 2327
+      },
+      "benchPressure": {
+        "calls": 3,
+        "thumbStepsP50": 657,
+        "thumbStepsP95": 1155,
+        "engineCallsP95": 28,
+        "engineCalls": 54
+      },
+      "needsCharge": {
+        "calls": 8,
+        "thumbStepsP50": 123,
+        "thumbStepsP95": 148,
+        "engineCallsP95": 2,
+        "engineCalls": 10
+      }
+    }
+  },
+  "arm-wide55": {
+    "gates": 39,
+    "report": {
+      "scoreHook": {
+        "calls": 8175,
+        "thumbStepsP50": 4533,
+        "thumbStepsP95": 6882,
+        "engineCallsP95": 127,
+        "engineCalls": 739324
+      },
+      "switchChoice": {
+        "calls": 589,
+        "thumbStepsP50": 4989,
+        "thumbStepsP95": 9395,
+        "engineCallsP95": 227,
+        "engineCalls": 86098
+      },
+      "setupHook": {
+        "calls": 2,
+        "thumbStepsP50": 52,
+        "thumbStepsP95": 53,
+        "engineCallsP95": 2,
+        "engineCalls": 4
+      },
+      "entryCost": {
+        "calls": 4,
+        "thumbStepsP50": 21,
+        "thumbStepsP95": 102,
+        "engineCallsP95": 8,
+        "engineCalls": 16
+      },
+      "replacements": {
+        "calls": 24,
+        "thumbStepsP50": 5871,
+        "thumbStepsP95": 6101,
+        "engineCallsP95": 159,
+        "engineCalls": 3219
+      },
+      "benchPressure": {
+        "calls": 3,
+        "thumbStepsP50": 657,
+        "thumbStepsP95": 1155,
+        "engineCallsP95": 28,
+        "engineCalls": 54
+      },
+      "needsCharge": {
+        "calls": 8,
+        "thumbStepsP50": 123,
+        "thumbStepsP95": 148,
+        "engineCallsP95": 2,
+        "engineCalls": 10
+      }
+    }
+  },
+  "layout": {
+    "physicalSizes": [
+      536870912,
+      536870912
+    ],
+    "arm9Identical": true,
+    "fatRecords": 662,
+    "recordsChanged": [
+      170
+    ],
+    "contentsChanged": [
+      167,
+      170
+    ],
+    "ov170": {
+      "oldAI": [
+        494912,
+        494280704,
+        494305280,
+        35124736,
+        29248,
+        32,
+        35135124,
+        35135128,
+        170,
+        50356224
+      ],
+      "newAI": [
+        494912,
+        494313472,
+        494340096,
+        35124736,
+        31808,
+        32,
+        35135124,
+        35135128,
+        170,
+        50358272
+      ],
+      "diffPrefix": [
+        484,
+        485,
+        782,
+        783,
+        1254,
+        1255
+      ]
+    },
+    "ov167ChangedOffsets": [
+      116542,
+      116543
+    ],
+    "siblingsOverlappingAddedRange": [
+      [
+        11,
+        "0x21503c0",
+        "0x21922c0"
+      ],
+      [
+        36,
+        "0x217f600",
+        "0x21e57e0"
+      ]
+    ],
+    "changed": 106373
+  }
+}

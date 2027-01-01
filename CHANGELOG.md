@@ -1,8 +1,35 @@
 # Historial de cambios
 
-Cambios del randomizador para Boundless Black 2. La última versión pública se puede descargar desde [Releases](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.18).
+Cambios del randomizador para Boundless Black 2. [Descargar el ZIP actual de `main`](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) · [Publicaciones anteriores](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases).
 
 La primera etapa del proyecto está documentada desde la versión inicial hasta la 1.5.7. El último problema que se comunicó en esa etapa fue el bloqueo del Recordador de Movimientos, corregido en la 1.5.8.
+
+## 1.7.59 · Ruta 14, recompensas e IA Reto experimental
+
+El sorteo de campo y regalos excluye medicinas, repelentes y objetos de huida. La Ruta 14 incluye la megapiedra del evento local. Al actualizar, los catálogos por partida conservan los índices y pueden afectar a tiendas compartidas. En Challenge se ajustan Onda Trueno y los movimientos de apoyo. Las dos series de validación empataron en 863 victorias de 2.200 por versión. [Pruebas, compatibilidad y límites](AVENTURA.md).
+
+## 1.7.58 · IA Reto: Rescate
+
+- **Cambios voluntarios en individuales:** recupera algunos cambios que el prototipo vetaba, solo cuando la reserva pasa los controles de seguridad y el coste de quedarse parece mayor. La nueva evaluación se limita a los PS, las trampas propias, las subidas visibles y los ataques observados del rival; no usa su identidad oculta bajo Ilusión. No modifica dobles, relevos forzosos ni el historial de 16 acciones.
+- **Instalación:** ambos HTML usan el mismo código Thumb congelado. Se incrementa en 1 KiB el espacio del código de la IA sin aumentar el tamaño de la ROM. Se reconoce la partida de la 1.7.55 sin perder el guardado; una segunda actualización no cambia la ROM. La prueba privada 1.7.57 tiene una marca distinta; las versiones 1.7.56 y 1.7.57 no se publicaron.
+- **Resultados:** 69.120 combates de Showdown en dos reservas independientes. Estimación de **+0,12 pp** frente a 1.7.55 (IC95 %: −0,14 a +0,38) y **−0,03 pp** frente al prototipo privado (−0,10 a +0,05). El criterio de superioridad del experimento no se cumplió; se publica Rescate por elección posterior del mantenedor. No se midió rendimiento en hardware real ni se comparó con la IA original. [Pruebas y trazabilidad](nativo/pruebas-showdown.md#1758).
+
+## 1.7.55 · Evaluación de daño en relevos y cambios defensivos
+
+- **Relevo tras KO:** comprueba PP, requisitos, daño estimado, prioridad, velocidad y trampas antes de valorar un ataque de la reserva. Usa la cobertura rival revelada, sin leer ranuras ocultas. La nueva evaluación no se aplica a dobles.
+- **Cambio voluntario:** vuelve a valorar el cambio defensivo que propone el motor. Puede conservar al activo o elegir una reserva viable si la propuesta no tiene una respuesta utilizable.
+- **Espacio:** reubica la zona de memoria de la IA y amplía el overlay sin recortar el historial de 16 acciones ni eliminar zonas. El tamaño de la ROM no cambia. Generador y actualizador llevan el mismo binario.
+- **Pruebas:** +1,82 puntos de victoria frente a 1.7.53 en el primer banco de Showdown; +0,14 en la réplica, sin ventaja concluyente. [Datos, comandos y límites](nativo/pruebas-showdown.md#1755). Reto se mantiene opcional.
+
+## 1.7.53 · IA Reto en individuales
+
+Cambios acumulados desde la 1.7.46, incluida la rama de pruebas 1.7.47 a 1.7.50:
+
+- **Relevos tras una baja.** Compara los PS que restan tras las trampas, la prioridad de ataques letales con PP y la respuesta que el rival ha mostrado. No da por ganado un empate de velocidad ni valora un duelo contra un objetivo ya debilitado. Mantiene el criterio anterior en dobles.
+- **Cambios voluntarios.** Revisa si un cambio consigue presión real, reduce las lecturas repetidas que fallan y evita potenciarse si un objeto de elección dejaría al atacante bloqueado. Corrige el uso de varios ataques condicionados.
+- **Actualización.** El generador y el actualizador llevan el mismo binario ARM. Se reconocen las revisiones anteriores de Reto hasta 1.7.50 y sus ajustes exportados. Reto sigue siendo opcional. Se comprueba el espacio del código y se rechazan enganches desconocidos.
+- **Laboratorio.** Compara dos versiones con los mismos equipos y órdenes hasta que toman decisiones distintas. El estudio incluye 93 cambios de resultado favorables y desfavorables al sustituir solo la primera orden distinta. Se separan las órdenes rechazadas, las bajas antes de actuar y los KO inmediatos.
+- **Verificación.** [Pruebas reproducibles](nativo/pruebas-showdown.md#1753), con comparación sintética, enfrentamientos directos, tres rivales externos al duelo y comprobaciones del código ARM. Se validó **Continuar** en melonDS, un combate y un relevo real después de una baja. No se distribuyen juegos, guardados ni estados.
 
 ## 1.7.47
 

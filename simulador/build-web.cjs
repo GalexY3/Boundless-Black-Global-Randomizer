@@ -29,16 +29,16 @@ async function main(){
     return {contents:`const root='', {Battle,Dex,Teams}=require('@pkmn/sim'),{TeamGenerators}=require('@pkmn/randoms');
       function assert(ok){if(!ok)throw Error('Error al comprobar el motor')}
       assert.equal=(a,b)=>assert(a===b);
-      const bytes=require('../local/real6/challenge.wasm');
+      const bytes=require('../../local/real6/challenge.wasm');
       `+code.slice(code.indexOf('// Each match')).replace('fs.readFileSync(path.join(root,wasm))','bytes')};
    });
    build.onResolve({filter:/^node:crypto$/},()=>({path:'crypto',namespace:'web'}));
    build.onLoad({filter:/.*/,namespace:'web'},()=>({contents:'exports.randomUUID=()=>crypto.randomUUID()'}));
   }}]
  });
- const js=result.outputFiles[0].text+';\n'+read('simulador/app.js');
+ const js=result.outputFiles[0].text+';\n'+read('simulador/web/app.js');
  const licenses=['@pkmn/sim','@pkmn/streams','ts-chacha20'].map(name=>read(path.join(root,'node_modules',name,'LICENSE'))).join('\n');
- const html=read('simulador/index.html').replace('Local ·','Web ·').replace(/<footer>.*<\/footer>/,
+ const html=read('simulador/web/index.html').replace('Local ·','Web ·').replace(/<footer>.*<\/footer>/,
  '<footer id="storage">La última partida se guarda en este navegador. Solo se publica si tú lo decides. · <a href="https://github.com/GalexY3/Boundless-Black-Global-Randomizer">GitHub</a></footer>')
  .replace('<script src="/app.js"></script>',()=>'<script>'+js.replace(/<\/script/gi,'<\\/script')+'</script>');
  fs.mkdirSync('docs',{recursive:true});

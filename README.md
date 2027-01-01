@@ -1,8 +1,37 @@
 # Boundless Black Global Randomizer
 
-[Download v1.7.18](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/releases/tag/v1.7.18) · [Guía en español](README.es.md) · [Changelog](CHANGELOG.md)
+[Download the current ZIP (main)](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/archive/refs/heads/main.zip) · [Guía en español](README.es.md) · [Changelog](CHANGELOG.md)
 
 Build a seeded run of **Boundless Black 2** for Nintendo DS. The randomizer and updater run in your browser and process files locally. The ZIP contains the tools. Use your own clean **Boundless Black 2 v1.0 or v1.0.1** ROM. Support for v1.0.8 is tracked separately. [Issue #14](https://github.com/GalexY3/Boundless-Black-Global-Randomizer/issues/14)
+
+## 1.7.59 · Route 14, rewards and experimental Challenge AI
+
+Pickup and gift rolls exclude medicine, Repels and escape items. Route 14 includes the local Mega Stone event. Shared per-run tables retain their slot indices and can also affect shops. Challenge adjusts Thunder Wave and support moves. Both versions won 863 of 2,200 validation battles. [Benchmark and limitations in Spanish](AVENTURA.md).
+
+## 1.7.58 · Challenge AI: Rescate
+
+In singles, the Rescate profile can reinstate a proposed voluntary switch after weighing entry hazards, HP left and revealed opposing attacks. It still respects urgent plays, forced replacements and the existing 16-action memory. Challenge AI stays optional and off in the four presets.
+
+- **Existing run:** make copies of your ROM and normal save. Open the new [updater](actualizar.html), add both copies and keep your current rules. Match the output filenames and choose **Continue** in melonDS (not an old save state).
+- **Evidence:** in 69,120 Showdown battles, Rescate scored **+0.12 percentage points** vs 1.7.55 (95% CI −0.14 to +0.38) and **−0.03** vs the private prototype (−0.10 to +0.05). Neither comparison establishes superiority. No benchmark against the original game AI or timing on physical hardware. [Method, checks and exact binary](nativo/pruebas-showdown.md#1758).
+
+## 1.7.55 · Evaluating damage before switching
+
+In singles, **Challenge AI** evaluates available attacks before choosing a replacement after a knockout. It also checks whether a proposed defensive switch can survive entry and apply pressure. It uses revealed moves rather than the opponent's hidden move slots. The new evaluation leaves doubles unchanged.
+
+- **Existing run:** back up your ROM and normal save. Open `actualizar.html`, select copies of both files and keep your current rules. Match their base filenames and choose **Continue** in melonDS, not an old save state.
+- **New run:** Challenge AI remains off in all four presets. Enable it explicitly in `Randomizador-Boundless.html`.
+- **Evidence:** 1.7.55 beat 1.7.53 by 1.82 percentage points in the first Showdown test and by 0.14 in a separate repeat. The repeat did not establish superiority. See the [tests and limitations](nativo/pruebas-showdown.md#1755).
+
+## 1.7.53 · Choosing a replacement after a knockout
+
+In singles, **Challenge AI** compares the HP left after entry hazards with the opposing attacks it has seen. A faster finisher is not safe against a revealed priority move. A weak priority hit does not count as a knockout, and a speed tie is not a guaranteed win. The AI also tries to save a unique resistance for later.
+
+- **Existing run:** back up your ROM and normal save. Open `actualizar.html`, select copies of both files and keep your current rules. A run that already uses Challenge AI is upgraded automatically. Match the names of the new ROM and save and use **Continue** in melonDS, not an old save state.
+- **New run:** open `Randomizador-Boundless.html` and explicitly enable Challenge AI. It is off in all four presets.
+- **Tests:** [methods and results](nativo/pruebas-showdown.md#1753) · [interactive lab](simulador/README.md). The source ZIP includes the offline HTML tools. Running the lab from source also requires Node and the preparation steps in its guide.
+
+In 4,800 direct Showdown battles, 1.7.53 won 52.31% against 1.7.50. Against three other opponents, the win rates were 56.28% (1.7.53), 56.12% (1.7.50) and 53.90% (1.7.46). The latter comparison does not establish a clear advantage over 1.7.50. These are simulator results, not measured in-game win rates.
 
 ## 1.7.47
 

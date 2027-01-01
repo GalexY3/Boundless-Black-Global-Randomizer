@@ -1,5 +1,5 @@
 'use strict';
-const {make}=require('./combate.cjs');
+const {make}=require('./web/combate.cjs');
 let game;
 const key='reto.inProgress.v1';
 function save(){

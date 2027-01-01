@@ -2,7 +2,8 @@
 typedef struct {int id,t,hp,v,stage,drop,last,m[4],seen[4],power[4];} Mon;
 static Mon team[18],*us,*them;
 static u32 roll,turn;
-static int types[600],chart[18][18];
+static int simRemix;
+static int types[1100],chart[18][18];
 static int dmg(Mon *x,Mon *y,int m){
     if(!m||m==14||m==45)return 0;
     int e=chart[types[m]][y->t];
@@ -13,7 +14,7 @@ static int dmg(Mon *x,Mon *y,int m){
 }
 static int peak(Mon *x,Mon *y,int seen){
     int best=0;
-    for(int k=0;k<3;k++)if(!seen||x->seen[k]||!k){
+    for(int k=0;k<3;k++)if(!seen||x->seen[k]||(!k&&!simRemix)){
         int d=dmg(x,y,x->m[k]);if(d>best)best=d;
     }
     return best;
@@ -43,6 +44,13 @@ static int list(u8 *out){
 static u32 currentTurn(void){return turn;}
 #define sim0x21abc78(...) currentTurn()
 #define sim0x21bb340(...) 0
+#define sim0x21bbaa8(...) 0
+#define sim0x21bbac4(...) 0
+#define sim0x21bc1ac(...) 0
+#define sim0x21bbf40(...) 0
+#define sim0x2026bf4(...) 0
+#define sim0x21bace0(...) 0
+#define sim0x21d59b0(...) 0
 #define sim0x21bafa8(x,t1,t2) (*(t1)=*(t2)=M(x)->t)
 #define sim0x219bed4(...) 1
 #define sim0x21b5514(...) 0
@@ -51,7 +59,13 @@ static u32 currentTurn(void){return turn;}
 #define sim0x219c5f8(...) 0
 #define sim0x21b4a24(x,y,z) memset(z,1,4)
 #define sim0x219d188(...) NULL
-#define sim0x21b5880(x,y,z,q) (peak(y,z,0)>=45)
+// This native predicate tests *type*, not damage. Retain it when
+// evaluating historical versions, even for a weak super-effective move.
+static int hasCoverage(Mon *x,Mon *y,int threshold){
+    for(int k=0;k<3;k++)if(chart[types[x->m[k]]][y->t]>=threshold)return 1;
+    return 0;
+}
+#define sim0x21b5880(x,y,z,q) hasCoverage(y,z,q)
 #define sim0x21b5bec(x,y) list(y)
 #define sim0x21b4dc4(...) 0
 #define sim0x219d4f4(x,y) (team+12+(y))

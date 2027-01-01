@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
-const {make}=require('./combate.cjs');
+const {make,compare,policies}=require('./combate.cjs');
 const dir=process.env.RETO_TEST_LOGS||path.join(__dirname,'../local/partidas');
 fs.mkdirSync(dir,{recursive:true});
 let game;
@@ -20,6 +20,11 @@ const server=http.createServer(async(req,res)=>{
   if(req.headers.host!==host||req.headers.origin&&req.headers.origin!=='http://'+host)return send(403,{});
   const route=req.url;
   if(req.method==='GET'){
+   if(route==='/policies')return send(200,policies());
+   if(route==='/fichas-de-decision'){
+    const file=path.join(__dirname,'bifurcaciones.json');
+    return send(200,fs.existsSync(file)?JSON.parse(fs.readFileSync(file,'utf8')):null);
+   }
    if(route==='/state')return send(200,game?.view()||null);
    if(route==='/log'&&game)return send(200,game.log);
    const mime=new Map([['/','text/html'],['/app.js','application/javascript']]).get(route);
@@ -33,6 +38,14 @@ const server=http.createServer(async(req,res)=>{
    const next=make(x);game?.close();game=next;
   }else if(!game||game.log.id!==x.id)return send(409,{error:'La partida ha cambiado. Recarga la página.'});
   else if(route==='/play')game.play(x.cmd,x.note,x.step);
+  else if(route==='/rematch'){
+   const old=game.log,next=make({seed:old.seed,lead:old.lead,mirror:old.mirror,scenario:old.scenario,policy:x.policy||old.policy},undefined,old.teamData);
+   game.close();game=next;
+  }
+  else if(route==='/compare'){
+   const result=compare(game.log,x.policy);
+   game.log.comparisons=[...game.log.comparisons.filter(r=>r.otherHash!==result.otherHash),result].slice(-6);
+  }
   else if(route==='/note'&&Number.isInteger(x.index)&&game.log.turns[x.index])
   {
    const t=game.log.turns[x.index];

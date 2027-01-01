@@ -13,12 +13,12 @@ try{
  let api=boot();
  let st=api('/start',{seed:631881,remix:true});
  assert.equal(api('/log').remix,true);
- const {make}=require('./combate.cjs');
+ const {make}=require('./web/combate.cjs');
  const normal=make({seed:631881}),random=make({seed:631881,remix:true});
  assert.notDeepEqual(normal.log.teams,random.log.teams);
  assert.equal(JSON.stringify(random.log.teams),JSON.stringify(api('/log').teams));
  const imported=make({seed:631881,team:normal.log.teams[1],remix:true});
- const {Teams}=require('../nativo/showdown-adapter.cjs');
+ const {Teams}=require('./web/showdown-adapter.cjs');
  const sets=text=>Teams.import(text).map(({name,...set})=>set);
  assert.deepEqual(sets(imported.log.teams[1]),sets(normal.log.teams[1]));
  for(const x of [normal,random,imported])x.close();

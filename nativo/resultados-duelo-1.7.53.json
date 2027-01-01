@@ -1,0 +1,50 @@
+{
+  "design": {
+    "seed": 439710000,
+    "seeds": 600,
+    "mirroredTeams": true,
+    "swappedControllerSides": true,
+    "nativePolicyOnly": true
+  },
+  "totals": {
+    "normal": {
+      "battles": 2400,
+      "wins53": 1214,
+      "wins50": 1186,
+      "draws": 0,
+      "cap": 0,
+      "rejectedBothSides": 35,
+      "winPct53": 50.5833,
+      "ci95Pct53": [
+        48.516,
+        52.651
+      ]
+    },
+    "remix": {
+      "battles": 2400,
+      "wins53": 1297,
+      "wins50": 1103,
+      "draws": 0,
+      "cap": 0,
+      "rejectedBothSides": 38,
+      "winPct53": 54.0417,
+      "ci95Pct53": [
+        52.168,
+        55.915
+      ]
+    },
+    "all": {
+      "battles": 4800,
+      "wins53": 2511,
+      "wins50": 2289,
+      "draws": 0,
+      "cap": 0,
+      "rejectedBothSides": 73,
+      "winPct53": 52.3125,
+      "ci95Pct53": [
+        50.942,
+        53.683
+      ]
+    }
+  }
+}

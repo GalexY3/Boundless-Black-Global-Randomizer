@@ -1,21 +1,29 @@
 // Run from the repository root. See pruebas-showdown.md for build and assumptions.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const root=path.resolve('local/real6'),lib=n=>require(path.join(root,'node_modules/@pkmn',n));
+// The downloadable lab bundles its own engine, never the developer's local/ tree.
+const bundled=path.resolve(__dirname,'../motor');
+const root=fs.existsSync(path.join(bundled,'challenge.wasm')) ? bundled : path.resolve(__dirname,'../local/real6');
+const lib=n=>require(path.join(root,'node_modules/@pkmn',n));
 const {Battle,Dex,Teams}=lib('sim'),{TeamGenerators}=lib('randoms');
+// This is an announced slot effect, not the opponent's hidden ability. The
+// switch request now selects a fainted ally rather than an ordinary reserve.
+function reviving(p){return !!p?.side.slotConditions?.[p.position]?.revivalblessing;}
 // Each match owns its WASM memory and history.
-function createEngine({start=0,count=1,mode='expert',wasm='challenge.wasm'}={}){
+function createEngine({start=0,count=1,mode='expert',wasm='challenge.wasm',nativePolicyOnly=false}={}){
 const ai=new WebAssembly.Instance(new WebAssembly.Module(fs.readFileSync(path.join(root,wasm)))).exports;
-const [mon,param,damage,layers,chart]=[18*64,1100*28,2200,18,18*19].map((n,i)=>new Int32Array(ai.memory.buffer,ai.address(i),n));
+if(ai.protocol?.()!==3)throw Error('Recompila challenge.wasm. Consulta simulador/README.md.');
+const [mon,param,damage,layers,chart,benchDamage,berries]=[18*64,1100*28,2200,18,18*19,6*2200,4096].map((n,i)=>new Int32Array(ai.memory.buffer,ai.address(i),n));
 const types='Normal Fighting Flying Poison Ground Rock Bug Ghost Steel Fire Water Grass Electric Psychic Ice Dragon Dark Fairy'.split(' ');
 const type=t=>types.includes(t)?types.indexOf(t):18;
 for(let i=0;i<18;i++)for(let j=0;j<=18;j++)
  chart[19*i+j]=j===18?3:Dex.getImmunity(types[i],types[j])?3+Dex.getEffectiveness(types[i],types[j]):0;
+for(const item of Dex.items.all())if(item.isBerry&&item.num>0&&item.num<berries.length)berries[item.num]=1;
 const priorityMoves=[];
 for(const m of Dex.moves.all()){
  if(m.num<1||m.num>=1100||m.isZ||m.isMax)continue;
  if(m.num<920&&m.priority>0&&m.category!=='Status')priorityMoves.push(m);
  const j=m.num*28;param[j]=type(m.type);param[j+2]=m.category==='Physical'?1:m.category==='Special'?2:0;
- param[j+3]=m.basePower;param[j+4]=m.accuracy===true?100:m.accuracy;param[j+6]=m.priority;
+ param[j+3]=m.basePower;param[j+4]=m.accuracy===true?(ai.effectiveAccuracyProtocol?.()?0:100):m.accuracy;param[j+6]=m.priority;
  param[j+26]=m.heal?50:0;param[j+27]=m.target==='self'?7:0;
 }
 // Verify the host consumes JS-supplied scores and move data before every run.
@@ -33,6 +41,27 @@ const stats={start:+start,count:+count,mode,wasm,wins:0,losses:0,draws:0,cap:0,t
 const inc=(o,k)=>o[k]=(o[k]||0)+1;
 const id=x=>x.testId,move=k=>Dex.moves.get(k),opts=p=>p.side.activeRequest?.active?.[0]?.moves||[];
 const legal=m=>!m.disabled&&m.pp!==0;
+const sourceLabel={
+ 'Choice Band':'Cinta Elección','Choice Scarf':'Pañuelo Elección','Choice Specs':'Gafas Elección',
+ 'Gorilla Tactics':'Monotema','Encore':'Otra Vez','Disable':'Anulación','Taunt':'Mofa',
+ 'Torment':'Tormento','Assault Vest':'Chaleco Asalto','Imprison':'Sellar',
+};
+// Display why the engine disabled a slot; never equate a disabled bit with
+// zero PP. Does not change the request or the WASM's legal move mask.
+function availability(p,q,request){
+ const m=move(request.id),slot=p.getMoveData(m.id);
+ const pp=Number.isFinite(request.pp)?request.pp:Number.isFinite(slot?.pp)?slot.pp:null;
+ const maxPP=Number.isFinite(request.maxpp)?request.maxpp:Number.isFinite(slot?.maxpp)?slot.maxpp:null;
+ if(pp===0)return {state:'pp',reason:'PP agotados',pp,maxPP};
+ if(!legal(request)){
+  const source=slot?.disabledSource;
+  const locked=p.volatiles.choicelock?.move||p.volatiles.encore?.move;
+  const cause=sourceLabel[source]||source||null;
+  return {state:'blocked',reason:cause?'Bloqueado por '+cause+(locked&&locked!==m.id?' · solo '+move(locked).name:''):'Bloqueado por el motor; causa no indicada',pp,maxPP,cause,locked:locked&&locked!==m.id?move(locked).name:null};
+ }
+ const condition=fails(p,q,m);
+ return {state:condition?'prerequisite':'ready',reason:condition,pp,maxPP};
+}
 const side=p=>p.side.sideConditions;
 const eff=(m,p)=>Dex.getImmunity(m.type,p.getTypes())?2**Dex.getEffectiveness(m.type,p.getTypes()):0;
 function speed(p){
@@ -96,13 +125,50 @@ function terrainDamage(p,m,d,publicOnly=false){
  return m.type==='Grass'&&p.battle.field.terrain==='grassyterrain'&&grounded(p,publicOnly)
   ?Math.floor(d*1.3):d;
 }
-function fails(p,q,m){
+// Only inspect private prerequisites for the side we control. The incoming
+// threat model can use a public condition but never a foe's hidden set.
+function fails(p,q,m,publicOnly=false){
+ const asleep=x=>x.status==='slp'||(x===p&&!publicOnly?x.ability:x.shown)==='comatose';
+ if(m.id==='snore'||m.id==='sleeptalk'){
+  if(!asleep(p))return 'El usuario no está dormido';
+  if(m.id==='snore'&&q.shown==='soundproof'&&!['moldbreaker','teravolt','turboblaze'].includes(publicOnly?p.shown:p.ability))return 'Insonorizar';
+  if(m.id==='sleeptalk'&&!publicOnly&&!p.moveSlots.some(x=>{
+   const other=move(x.id);
+   return other.id!==m.id&&!other.flags.nosleeptalk&&!other.flags.charge;
+  }))return 'Sin movimientos invocables';
+ }
+ if((m.id==='dreameater'||m.id==='nightmare')&&!asleep(q))return 'El objetivo no está dormido';
+ if(m.id==='nightmare'&&q.volatiles?.nightmare)return 'Pesadilla ya activa';
+ if(m.id==='endeavor'&&p.hp>=q.hp)return 'PS del usuario demasiado altos';
+ if((m.id==='burnup'&&!p.hasType('Fire'))||(m.id==='doubleshock'&&!p.hasType('Electric')))return 'Falta el tipo necesario';
+ if((m.id==='spitup'||m.id==='swallow')&&!p.volatiles?.stockpile)return 'No hay reservas acumuladas';
+ if(m.id==='stockpile'&&p.volatiles?.stockpile?.layers>=3)return 'Acumulación al máximo';
+ if(m.id==='steelroller'&&!p.battle?.field.terrain)return 'Sin campo activo';
+ if(m.id==='auroraveil'&&!['hail','snow'].includes(p.battle?.field.weather))return 'Requiere nieve o granizo';
+ if(m.id==='rest'&&(asleep(p)||p.hp===p.maxhp))return 'Descanso no recuperaría PS';
+ if(m.id==='bellydrum'&&(p.hp<=Math.floor(p.maxhp/2)||p.boosts.atk>=6))return 'Sin PS o Ataque al máximo';
+ if(m.id==='substitute'&&(p.hp<=Math.floor(p.maxhp/4)||p.volatiles?.substitute))return 'No puede crear otro sustituto';
+ if(m.id==='psychoshift'&&(!p.status||q.status))return 'No se puede transferir el estado';
+ if(!publicOnly){
+  if(m.id==='lastresort'){
+   const rest=p.moveSlots.filter(x=>x.id!=='lastresort');
+   if(!rest.length||rest.some(x=>!x.used))return 'Faltan movimientos por usar';
+  }
+  if(m.id==='belch'&&!p.ateBerry)return 'No se ha comido una baya';
+  if(m.id==='recycle'&&(p.item||!p.lastItem))return 'Sin objeto que recuperar';
+  if(['naturalgift','stuffcheeks','fling','bestow'].includes(m.id)){
+   const item=Dex.items.get(p.item);
+   if(!p.item||p.ignoringItem?.()||m.id==='fling'&&!item.fling||
+     (m.id==='naturalgift'||m.id==='stuffcheeks')&&!item.isBerry)return 'Falta un objeto válido';
+  }
+ }
+ if(['helpinghand','followme','ragepowder','allyswitch','afteryou','spotlight','holdhands'].includes(m.id)&&p.battle?.gameType==='singles')return 'No hay compañero';
  if(m.status==='slp'&&m.target==='normal'){
   if(q.status||['insomnia','vitalspirit','sweetveil','comatose'].includes(q.shown))return 'No puede dormirse';
   if(m.flags.powder&&(q.hasType('Grass')||q.shown==='overcoat'))return 'Inmune al polvo';
  }
  if(m.id==='poltergeist'&&q.itemGone)return 'Objeto perdido';
- if((m.id==='fakeout'||m.id==='firstimpression')&&p.activeMoveActions>0)return 'Solo al entrar';
+ if((m.id==='fakeout'||m.id==='firstimpression'||m.id==='matblock')&&p.activeMoveActions>0)return 'Solo al entrar';
  if(m.id==='synchronoise'&&!p.getTypes().some(t=>q.hasType(t)))return 'Sin tipo compartido';
  return '';
 }
@@ -125,6 +191,8 @@ function project(p,q,m){
  if(p.ability==='technician'&&m.basePower&&m.basePower<=60)d*=1.5;
  if(p.ability==='guts'&&p.status&&m.category==='Physical')d*=1.5;
  if(priority(p,m)>0&&p.battle.field.terrain==='psychicterrain'&&grounded(q,true))return 0;
+ if(m.id==='falseswipe'||m.id==='holdback')return Math.max(0,Math.min(q.hp-1,Math.floor(d)));
+ if(m.id==='endeavor')return Math.max(0,q.hp-p.hp);
  return terrainDamage(p,m,Math.floor(d));
 }
 // A boosted attacker on Grassy Terrain may carry priority. Randomized
@@ -153,21 +221,41 @@ function grassyExit(p,q,list){
 let priorityRead;
 function cpuChoice(p,q,forced,roll){
  priorityRead=null;
- mon.fill(0);damage.fill(0);layers.fill(0);
+ mon.fill(0);damage.fill(0);layers.fill(0);benchDamage.fill(0);
  for(const x of [...p.side.pokemon,...q.side.pokemon]){
   const own=x.side===p.side,j=id(x)*64,t=x.getTypes();
   mon[j]=id(x);mon[j+13]=x.hp;
   if(!own&&x!==q)continue;
   mon[j+1]=type(t[0]);mon[j+2]=type(t[1]);mon[j+3]=x.lastSeen||0;mon[j+4]=x.species.num;
   mon[j+5]=own?(x.item==='heavydutyboots'?814:Dex.items.get(x.item).num):0;
+  mon[j+6]=({par:1,slp:2,frz:3,brn:4,psn:5,tox:5})[x.status]||0;
+  for(const [key,num] of Object.entries({nightmare:9,taunt:11,torment:12,disable:13,yawn:14,healblock:15,leechseed:18,embargo:19,ingrain:21,encore:23,magnetrise:30})){
+   if(x.volatiles[key])mon[j+7]|=1<<num;
+  }
+  if(own){
+   mon[j+8]=x.volatiles.stockpile?.layers||0;
+   mon[j+9]=Dex.items.get(x.lastItem||'').num||0;
+   if(x.ateBerry&&!berries[mon[j+9]])mon[j+9]=149;
+   mon[j+10]=x.moveSlots.reduce((mask,v,i)=>mask|(+!!v.used<<i),0);
+   mon[j+11]=({sunnyday:1,raindance:2,sandstorm:4,hail:3,snow:3})[x.battle.field.weather]||0;
+  }
   mon[j+12]=speed(x);
   mon[j+14]=x.maxhp;mon[j+17]=Dex.abilities.get(own?x.ability:x.shown||'').num||0;
   for(const [k,s] of ['atk','def','spa','spd','spe','accuracy','evasion'].entries())mon[j+32+k]=6+x.boosts[s];
   if(own&&x!==p){
-   mon[j+39]=bestHit(x,q)*100>=45*q.maxhp;
+   // The old switch predicate only queried type, not a damage threshold.
+   mon[j+39]=+x.moveSlots.some(v=>v.pp&&move(v.id).category!=='Status'&&eff(move(v.id),q)>1);
+   const row=(id(x)-12)*2200;
+   for(const m of q.shownMoves)if(!fails(q,x,m,true))benchDamage[row+m.num]=terrainDamage(q,m,estimate(q,x,m,true),true);
+   if(Math.max(q.boosts.atk,q.boosts.spa)>=2){
+    for(const m of priorityMoves)benchDamage[row+m.num]=terrainDamage(q,m,estimate(q,x,m,true),true);
+   }
    for(const [i,slot] of x.moveSlots.slice(0,4).entries()){
     const num=move(slot.id).num;
-    if(num>0&&num<1100){mon[j+20+i]=num;mon[j+24+i]=slot.pp;}
+    if(num>0&&num<1100){
+     mon[j+20+i]=num;mon[j+24+i]=slot.pp;
+     if(slot.pp)benchDamage[row+1100+num]=project(x,q,move(slot.id));
+    }
    }
   }
  }
@@ -196,9 +284,16 @@ function cpuChoice(p,q,forced,roll){
  if(Math.max(q.boosts.atk,q.boosts.spa)>=2){
   for(const m of priorityMoves)damage[m.num]=terrainDamage(q,m,estimate(q,p,m,true),true);
  }
- for(const m of q.shownMoves)if(!fails(q,p,m))damage[m.num]=terrainDamage(q,m,estimate(q,p,m,true),true);
+ for(const m of q.shownMoves)if(!fails(q,p,m,true))damage[m.num]=terrainDamage(q,m,estimate(q,p,m,true),true);
+ const timing=process.env.AUDIT48?process.hrtime.bigint():0n;
  const r=ai.decide(id(p),id(q),p.battle.turn,roll,+forced,+!!p.side.activeRequest.active?.[0]?.trapped);
- if(!forced&&r>=0&&r<12){
+ if(timing){
+  const us=Number(process.hrtime.bigint()-timing)/1000;
+  const bin=Math.max(0,Math.min(15,Math.ceil(Math.log2(us))));
+  const bins=stats.wasmTimingUs??=Array(16).fill(0);
+  bins[bin]++;
+ }
+ if(!nativePolicyOnly&&!forced&&r>=0&&r<12){
   const reserve=grassyExit(p,q,list);
   if(reserve){
    priorityRead={risk:'Posible ataque con prioridad en campo de hierba',riskRevealed:knownGlide};
@@ -208,6 +303,7 @@ function cpuChoice(p,q,forced,roll){
  if(process.env.TRACE&&!forced)console.error(id(p),id(q),mon.slice(64*id(p)+42,64*id(p)+50).join(','),p.name,p.hp,q.name,q.hp,list.map(x=>x.id+':'+damage[1100+move(x.id).num]).join(' '),r);
  if(!forced&&mon[64*id(p)+50])stats.aiSwitchReads++;
  if(r>=12)return 'switch '+(p.side.pokemon.findIndex(x=>id(x)===r)+1);
+ if(r<0)inc(stats.events,'nativeFallback');
  if(r<0&&!forced&&!p.side.activeRequest.active?.[0]?.trapped){
   const idx=p.side.pokemon.findIndex(x=>x!==p&&x.hp>0);
   if(idx>=0)return 'switch '+(idx+1);
@@ -252,7 +348,7 @@ function observe(b,from){
   }
  }
 }
-return {ai,mon,param,damage,stats,inc,id,move,opts,legal,side,eff,speed,hazard,estimate,bestHit,danger,statusScore,project,
- priority,cpuChoice,observe,fails,get priorityRead(){return priorityRead;}};
+return {ai,mon,param,damage,benchDamage,stats,inc,id,move,opts,legal,side,eff,speed,hazard,estimate,bestHit,danger,statusScore,project,
+ priority,cpuChoice,observe,fails,availability,get priorityRead(){return priorityRead;}};
 }
-module.exports={Battle,Dex,Teams,TeamGenerators,createEngine,root};
+module.exports={Battle,Dex,Teams,TeamGenerators,createEngine,root,reviving};
