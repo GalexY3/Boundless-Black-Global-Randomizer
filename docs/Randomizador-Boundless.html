@@ -7193,26 +7193,43 @@ async function priceMegaStones(ed){
 
 // Command 154 shares command 153's argument reader and owned() routine.
 // r6 walks the shuffled list, r7 bounds the search. Zero means all owned.
-const COMPETITIVE_ITEMS=[214,219,220,232,234,265,268,269,270,271,272,273,275,281,282,283,284,285,287,297];
+const COMPETITIVE_ITEMS=[214,219,220,232,234,265,268,270,271,272,273,275,281,287,297,538,540,541,813,814,815];
 function competitiveCode(address,items){
-  const code=new Uint8Array(224+items.length*2+4);
+  // owned() returns at byte 218. Reuse its unused stone literals to fit
+  // 21 items in the original 268-byte section, with a word-aligned marker.
+  const table=220;
+  const code=new Uint8Array(((table+items.length*2+3)&~3)+4);
   code.set(heldCode(address,false));
   code.fill(0,32,102);
   // movs r6,r4; movs r7,#count; adr r0,items; lsls r1,r6,#1; ldrh r4,[r0,r1]
-  [0x0026,0x2700+items.length,0xa02e,0x0071,0x5a44].forEach((v,i)=>putWord(code,32+i*2,v));
+  [0x0026,0x2700+items.length,0xa000+(table-40)/4,0x0071,0x5a44].forEach((v,i)=>putWord(code,32+i*2,v));
   bbDexBranch(code,42,address+42,address+112);
   // beq finish; subs r7,1; beq exhausted; adds r6,1; cmp r6,count;
   // blo loop; movs r6,0; b loop; exhausted: movs r4,0; b finish
   [0xd01a,0x3f01,0xd004,0x3601,0x2e00+items.length,0xd3f4,0x2600,0xe7f2,0x2400,0xe011]
     .forEach((v,i)=>putWord(code,46+i*2,v));
-  items.forEach((v,i)=>putWord(code,224+2*i,v));
+  items.forEach((v,i)=>putWord(code,table+2*i,v));
   new DataView(code.buffer).setUint32(code.length-4,0x31504d43,true);
   return code;
 }
 async function installCompetitive(ed,seed){
   const arm=await ed.code("arm9"),overlay=await ed.code("ov12");
   const flags=TM_COMMAND_FLAGS+17,handler=TM_COMMAND_HANDLER+68;
-  if(overlay[flags]===7&&extensionRegions(arm).some(r=>r.address+1===dword(overlay,handler)&&dword(arm,r.start+r.size-4)===0x31504d43))return;
+  const prior=extensionRegions(arm).find(r=>r.address+1===dword(overlay,handler)&&dword(arm,r.start+r.size-4)===0x31504d43);
+  if(overlay[flags]===7&&prior){
+    if(word(arm,prior.start+34)===0x2700+COMPETITIVE_ITEMS.length)return;
+    insist(prior.size===268&&word(arm,prior.start+34)===0x2714&&word(arm,prior.start+36)===0xa02e,
+      "Formato de premios competitivos desconocido.");
+    // Keep the original order of retained rewards and fill only vacated slots.
+    const old=range(20).map(i=>word(arm,prior.start+224+2*i));
+    const additions=shuffle(COMPETITIVE_ITEMS.filter(id=>!old.includes(id)),generator(old.join(","),"competitive"));
+    const next=old.map(id=>COMPETITIVE_ITEMS.includes(id)?id:additions.shift()).concat(additions);
+    const code=competitiveCode(prior.address,next);
+    insist(code.length===prior.size&&next.length===COMPETITIVE_ITEMS.length&&COMPETITIVE_ITEMS.every(id=>next.includes(id)),
+      "Repertorio de premios competitivos desconocido.");
+    arm.set(code,prior.start);
+    return;
+  }
   insist(!overlay[flags]&&!dword(overlay,handler),"El comando de premios estÃ¡ ocupado.");
   const table=dword(arm,0xfb0)-0x2004000,address=dword(arm,0x773f0);
   const code=competitiveCode(address,shuffle([...COMPETITIVE_ITEMS],generator(seed,"competitive")));
